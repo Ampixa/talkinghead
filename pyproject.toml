@@ -28,8 +28,17 @@ dependencies = [
 [project.optional-dependencies]
 tensorrt = ["tensorrt"]
 
+[project.scripts]
+ampixa-talkinghead-web = "ampixa_talkinghead.web:main"
+
 [tool.setuptools.packages.find]
 include = ["ampixa_talkinghead*"]
 
 [tool.setuptools.package-data]
-ampixa_talkinghead = ["mp203_index.json"]
+ampixa_talkinghead = [
+    "mp203_index.json",
+    "web/static/*.html",
+    "web/examples/*.jpg",
+    "web/examples/*.wav",
+    "web/examples/*.md",
+]
