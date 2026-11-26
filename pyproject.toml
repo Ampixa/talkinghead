@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]  # PEP 639 license fields
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ampixa-talkinghead"
+version = "0.1.0"
+description = "Lip-synced talking-head video from one photo and a speech clip; real time on Apple silicon."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "numpy",
+    "scipy",
+    "opencv-python",
+    "librosa",
+    "onnxruntime",
+    "mediapipe>=0.10",
+    "einops",
+    "imageio",
+    "imageio-ffmpeg",
+    "huggingface_hub",
+    "coremltools>=8; sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
+[project.optional-dependencies]
+tensorrt = ["tensorrt"]
+
+[tool.setuptools.packages.find]
+include = ["ampixa_talkinghead*"]
+
+[tool.setuptools.package-data]
+ampixa_talkinghead = ["mp203_index.json"]

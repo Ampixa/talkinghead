@@ -1,0 +1,265 @@
+"""Renderers: (source features, source keypoints, driven keypoints) -> 512 px face crops.
+
+Two renderers, several backends:
+  realtime  slim warp + 2x channel-pruned decoder, distilled from the full renderer with a lip-sync loss
+            Apple silicon -> Core ML; NVIDIA -> TensorRT (engines built from ONNX on first use, cached per GPU);
+            otherwise PyTorch (mps / cuda / cpu).
+  full      distilled warp + the original decoder, PyTorch. Higher quality, slower than real time except on big GPUs.
+
+Every renderer takes a batch of frames: f_s = list of B source volumes (1, 32, 16, 64, 64) float32 (the same object
+repeated for a photo, so it is uploaded once), kp_s / kp_d (B, 21, 3) float32, B <= 4, and returns
+(B, 3, 512, 512) float32 in [0, 1].
+"""
+import hashlib
+import logging
+import platform
+import re
+import subprocess
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from . import weights
+from .nets.spade_generator import SPADEDecoder
+from .nets.warping_network import WarpingNetwork
+
+log = logging.getLogger(__name__)
+
+BATCH = 4  # Core ML / TensorRT decoder batch (measured: batch 4 + child-process compositing = real time on M3/M4 Pro)
+REALTIME_MS = 40.0  # 25 fps
+NE_MIN_PSNR = 40.0  # decoder on the Neural Engine: M4 Pro 51 dB vs PyTorch fp32, M3 Pro 22 dB (wrong output)
+
+
+def load_state(path):
+    """State dict as float32. Handles the int8 weight-only format ({"__q8__": True, "q", "s", "f"}) and fp16 storage."""
+    obj = torch.load(path, map_location="cpu", weights_only=True)
+    if isinstance(obj, dict) and obj.get("__q8__"):
+        out = {k: v.float() if torch.is_floating_point(v) else v for k, v in obj["f"].items()}
+        for k, q in obj["q"].items():
+            out[k] = q.float() * obj["s"][k].float().view(-1, *([1] * (q.dim() - 1)))
+        return out
+    return {k: v.float() if torch.is_tensor(v) and torch.is_floating_point(v) else v for k, v in obj.items()}
+
+
+def build_warp(a):
+    return WarpingNetwork(dense_motion_params={"block_expansion": a["be"], "max_features": a["mf"],
+                                               "num_blocks": a.get("nb", 5), "mask_k": a.get("mask_k", 7),
+                                               "motion_down": a.get("motion_down", 1)})
+
+
+def build_decoder(a):
+    return SPADEDecoder(n_middle=a["n_middle"], **{k: a[k] for k in ("mid_ch", "up0_ch", "out_channels", "spade_hidden",
+                                                                      "spectral") if k in a})
+
+
+def torch_device():
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
+class TorchRenderer:
+    def __init__(self, kind, device):
+        self.device, self.kind = device, kind
+        if kind == "realtime":
+            ck = torch.load(weights.path("realtime/renderer.pt"), map_location="cpu", weights_only=True)
+            warp, dec = build_warp(ck["warp_args"]), build_decoder(ck["dec_args"])
+            warp.load_state_dict({k: v.float() for k, v in ck["warp"].items()})
+            dec.load_state_dict({k: v.float() for k, v in ck["dec"].items()})
+        elif kind == "full":
+            ck = torch.load(weights.path("full/warp_student.pt"), map_location="cpu", weights_only=True)
+            warp, dec = build_warp(ck["args"]), SPADEDecoder()
+            warp.load_state_dict({k: v.float() for k, v in ck["model"].items()})
+            dec.load_state_dict(load_state(weights.path("full/decoder.pth")))
+        else:
+            raise ValueError(f"unknown renderer {kind!r}")
+        self.warp, self.dec = warp.to(device).eval(), dec.to(device).eval()
+        self.batch = BATCH if device != "cpu" else 1
+        self._fs = (None, None)
+
+    def _volumes(self, f_s):
+        if all(f is f_s[0] for f in f_s):  # photo: move its features to the device once
+            if self._fs[0] is not f_s[0]:
+                self._fs = (f_s[0], torch.from_numpy(f_s[0]).to(self.device))
+            return self._fs[1].expand(len(f_s), *f_s[0].shape[1:])
+        return torch.from_numpy(np.concatenate(f_s)).to(self.device)  # video: one volume per frame
+
+    @torch.no_grad()
+    def __call__(self, f_s, kp_s, kp_d):
+        fs = self._volumes(f_s)
+        # fp16 autocast only on GPUs: on CPU fp16 convs are far slower than fp32
+        with torch.autocast(self.device, dtype=torch.float16, enabled=self.device in ("cuda", "mps")):
+            feat = self.warp(fs, torch.from_numpy(kp_s).to(self.device), torch.from_numpy(kp_d).to(self.device))
+            img = self.dec(feat)
+        return img.float().clamp(0, 1).cpu().numpy()
+
+
+class CoreMLRenderer:
+    """Warp on ComputeUnit.ALL everywhere. Decoder on CPU_AND_NE (fastest on M4 Pro) unless its output fails a check
+    against a stored PyTorch reference (on M3 Pro the Neural Engine gives 22 dB, i.e. wrong), then ALL."""
+
+    batch = BATCH
+
+    def __init__(self):
+        import coremltools as ct
+        self.warp = ct.models.MLModel(str(weights.path("coreml/warp.mlpackage")), compute_units=ct.ComputeUnit.ALL)
+        ref = np.load(weights.path("coreml/decoder_ref.npz"))
+        x = np.random.default_rng(int(ref["seed"])).standard_normal((1, 256, 64, 64)).astype(np.float32)
+        y = ref["img"].astype(np.float32)
+        for units in ("CPU_AND_NE", "ALL"):
+            dec = ct.models.MLModel(str(weights.path("coreml/decoder.mlpackage")), compute_units=getattr(ct.ComputeUnit, units))
+            got = next(iter(dec.predict({"feat": x}).values()))
+            psnr = 10 * np.log10(1.0 / max(float(np.mean((got - y) ** 2)), 1e-12))
+            if psnr >= NE_MIN_PSNR:
+                break
+            log.warning("Core ML decoder on %s: %.1f dB vs reference (< %.0f), trying the next compute units", units, psnr, NE_MIN_PSNR)
+        else:
+            raise RuntimeError(f"Core ML decoder output is wrong on every compute unit (last {psnr:.1f} dB)")
+        self.decoder, self.decoder_units, self.decoder_psnr = dec, units, psnr
+        log.info("Core ML decoder on %s (%.1f dB vs reference)", units, psnr)
+
+    def __call__(self, f_s, kp_s, kp_d):
+        feeds = [{"f_s": f_s[i], "kp_s": kp_s[i:i + 1], "kp_d": kp_d[i:i + 1]} for i in range(len(kp_s))]
+        feats = self.warp.predict(feeds)
+        outs = self.decoder.predict([{"feat": next(iter(f.values()))} for f in feats])
+        return np.concatenate([next(iter(o.values())) for o in outs], 0)
+
+
+class TensorRTRenderer:
+    """TensorRT engines built from onnx/{warp_b1,decoder_b4}.onnx on first use, cached per GPU + TensorRT version.
+    NOT yet run end to end: the engines were only benchmarked as separate networks (RTX 3050 Ti laptop)."""
+
+    batch = BATCH
+
+    def __init__(self):
+        import tensorrt as trt
+        self.trt = trt
+        gpu = re.sub(r"[^A-Za-z0-9]+", "_", torch.cuda.get_device_name())
+        cache = Path.home() / ".cache" / "ampixa_talkinghead" / "tensorrt" / f"{gpu}_trt{trt.__version__}"
+        cache.mkdir(parents=True, exist_ok=True)
+        self.runtime = trt.Runtime(trt.Logger(trt.Logger.WARNING))
+        self.warp = self._engine(weights.path("onnx/warp_b1.onnx"), cache)
+        self.decoder = self._engine(weights.path("onnx/decoder_b4.onnx"), cache)
+        self.stream = torch.cuda.Stream()
+        self._fs = (None, None)
+
+    def _engine(self, onnx_path, cache):
+        trt = self.trt
+        data = onnx_path.read_bytes()
+        engine_path = cache / f"{onnx_path.stem}_{hashlib.sha256(data).hexdigest()[:12]}.engine"  # rebuilt if weights change
+        if not engine_path.exists():
+            log.info("building TensorRT engine %s (one-time, a few minutes)", engine_path.name)
+            logger = trt.Logger(trt.Logger.WARNING)
+            builder = trt.Builder(logger)
+            # TensorRT >= 11 is strongly typed only (precision comes from the ONNX); older versions need the FP16 flag
+            strong = not hasattr(trt.BuilderFlag, "FP16")
+            net = builder.create_network(1 << int(trt.NetworkDefinitionCreationFlag.STRONGLY_TYPED) if strong else 0)
+            parser = trt.OnnxParser(net, logger)
+            if not parser.parse(data):
+                raise RuntimeError("ONNX parse failed: " + "; ".join(str(parser.get_error(i)) for i in range(parser.num_errors)))
+            cfg = builder.create_builder_config()
+            cfg.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE, 1 << 30)
+            if not strong:
+                cfg.set_flag(trt.BuilderFlag.FP16)
+            blob = builder.build_serialized_network(net, cfg)
+            if blob is None:
+                raise RuntimeError(f"TensorRT engine build failed for {onnx_path.name} (see log above)")
+            tmp = engine_path.with_suffix(".tmp")
+            tmp.write_bytes(bytes(blob))
+            tmp.replace(engine_path)  # atomic: an interrupted build never leaves a truncated engine behind
+        engine = self.runtime.deserialize_cuda_engine(engine_path.read_bytes())
+        if engine is None:
+            raise RuntimeError(f"cannot load TensorRT engine {engine_path} (delete it to rebuild)")
+        ctx = engine.create_execution_context()
+        bufs = {}
+        for i in range(engine.num_io_tensors):
+            name = engine.get_tensor_name(i)
+            bufs[name] = torch.empty(tuple(engine.get_tensor_shape(name)), dtype=torch.float32, device="cuda")
+            ctx.set_tensor_address(name, bufs[name].data_ptr())
+        return ctx, bufs
+
+    def _run(self, eng, **inputs):
+        ctx, bufs = eng
+        for k, v in inputs.items():
+            bufs[k].copy_(v)
+        if not ctx.execute_async_v3(self.stream.cuda_stream):
+            raise RuntimeError("TensorRT execute failed")
+        return bufs
+
+    @torch.no_grad()
+    def __call__(self, f_s, kp_s, kp_d):
+        n = len(kp_s)
+        with torch.cuda.stream(self.stream):
+            feats = torch.zeros((BATCH, 256, 64, 64), device="cuda")  # decoder engine is fixed at batch 4: pad
+            for i in range(n):
+                if self._fs[0] is not f_s[i]:  # photo: uploaded once; video: once per frame
+                    self._fs = (f_s[i], torch.from_numpy(f_s[i]).cuda())
+                out = self._run(self.warp, f_s=self._fs[1], kp_s=torch.from_numpy(kp_s[i:i + 1]).cuda(),
+                                kp_d=torch.from_numpy(kp_d[i:i + 1]).cuda())
+                feats[i] = out["feat"][0]
+            img = self._run(self.decoder, feat=feats)["img"][:n].clamp(0, 1).cpu()
+        self.stream.synchronize()
+        return img.numpy()
+
+
+def apple_silicon():
+    return platform.system() == "Darwin" and platform.machine() == "arm64"
+
+
+def create(renderer="auto"):
+    """-> (render callable, backend name). renderer: "auto" | "realtime" | "full".
+    auto = realtime on Apple silicon or NVIDIA, full on CPU-only machines (offline tier)."""
+    dev = torch_device()
+    if renderer == "auto":
+        renderer = "realtime" if apple_silicon() or dev == "cuda" else "full"
+    if renderer == "full":
+        return TorchRenderer("full", dev), f"torch-{dev}"
+    if renderer != "realtime":
+        raise ValueError(f"renderer must be 'auto', 'realtime' or 'full', not {renderer!r}")
+    if apple_silicon():
+        try:
+            return CoreMLRenderer(), "coreml"
+        except ImportError:
+            log.warning("coremltools not installed: real-time renderer falls back to PyTorch %s (much slower); "
+                        "pip install coremltools", dev)
+    elif dev == "cuda":
+        try:
+            return TensorRTRenderer(), "tensorrt"
+        except ImportError:
+            log.warning("tensorrt not installed: real-time renderer falls back to PyTorch CUDA; pip install tensorrt")
+    return TorchRenderer("realtime", dev), f"torch-{dev}"
+
+
+def device_report(seconds=2.0, renderer="realtime"):
+    """Time the render networks on this machine with random inputs (model load / engine build not included;
+    paste-back and video encoding run in a separate process during speak() and are not included either).
+    Returns {"tier": "realtime" | "offline", "backend", "renderer", "ms_per_frame", "device"}."""
+    render, backend = create(renderer)
+    rng = np.random.default_rng(0)
+    f_s = [rng.standard_normal((1, 32, 16, 64, 64)).astype(np.float32)] * render.batch
+    kp_s = rng.uniform(-0.6, 0.6, (render.batch, 21, 3)).astype(np.float32)
+    kp_d = (kp_s + rng.normal(0, 0.03, kp_s.shape)).astype(np.float32)
+    render(f_s, kp_s, kp_d)  # warm-up
+    frames, t0 = 0, time.perf_counter()
+    while time.perf_counter() - t0 < seconds:
+        render(f_s, kp_s, kp_d)
+        frames += len(kp_s)
+    ms = 1000 * (time.perf_counter() - t0) / frames
+    used = "full" if backend.startswith("torch") and getattr(render, "kind", "realtime") == "full" else "realtime"
+    return {"tier": "realtime" if used == "realtime" and ms <= REALTIME_MS else "offline", "backend": backend,
+            "renderer": used, "ms_per_frame": round(ms, 1), "device": _device_name()}
+
+
+def _device_name():
+    if torch.cuda.is_available():
+        return torch.cuda.get_device_name()
+    if platform.system() == "Darwin":
+        r = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip()
+        log.warning("sysctl failed (%s); reporting the platform name instead", r.stderr.strip())
+    return f"{platform.system()} {platform.machine()}"

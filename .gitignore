@@ -1,0 +1,15 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+weights/
+*.mp4
+*.engine
+.DS_Store
+.DS_Store
+# browser build: generated or downloaded
+browser/web/py/pkg/
+browser/web/models/
+browser/bench/node_modules/
+browser/bench/package-lock.json
+browser/bench/refs/

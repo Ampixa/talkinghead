@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>talkinghead model check</title>
+<pre id="out">running…</pre>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.js"></script>
+<script>
+// Every web/models graph in onnxruntime-web, on WebGPU and on WASM: load, run, max abs error vs bench/refs, ms/run.
+// Serve the repo root: python3 -m http.server -> /bench/models.html  (?models=a,b  ?eps=webgpu,wasm)
+const Q = new URLSearchParams(location.search);
+const MODELS = (Q.get("models") || "stitch,hubert_out,appearance,motion_extractor,hubert_body,lmdm,warp,decoder").split(",");
+const EPS = (Q.get("eps") || "webgpu,wasm").split(",");
+const NCHW = new Set((Q.get("nchw") ?? "warp,appearance").split(","));
+const out = document.getElementById("out");
+const log = (s) => { out.textContent += "\n" + s; console.log(s); };
+const ARR = {float32: Float32Array, int64: BigInt64Array};
+const load = async (path, dtype) => new ARR[dtype](await (await fetch(path)).arrayBuffer());
+
+async function check(name, ep) {
+  const meta = await (await fetch(`refs/${name}.json`)).json();
+  // warp needs NCHW (3D pooling is NHWC-unsupported in ORT WebGPU); everything else is faster in the default NHWC
+  const opts = ep === "webgpu" ? {name: "webgpu", preferredLayout: NCHW.has(name) ? "NCHW" : "NHWC"} : ep;
+  const t0 = performance.now();
+  const sess = await ort.InferenceSession.create(`../web/models/${name}.onnx`, {executionProviders: [opts]});
+  const loadMs = performance.now() - t0;
+  const feeds = {};
+  for (const [k, m] of Object.entries(meta.inputs)) feeds[k] = new ort.Tensor(m.dtype, await load(`refs/${name}.${k}.bin`, m.dtype), m.shape);
+  let r = await sess.run(feeds);
+  const errs = [];
+  for (const [k, m] of Object.entries(meta.outputs)) {
+    const ref = await load(`refs/${name}.${k}.bin`, m.dtype), got = r[k].data;
+    let e = 0, s = 0;
+    for (let i = 0; i < ref.length; i++) { e = Math.max(e, Math.abs(got[i] - ref[i])); s = Math.max(s, Math.abs(ref[i])); }
+    errs.push(`${k} ${e.toExponential(1)}/${s.toFixed(2)}`);
+  }
+  for (let i = 0; i < 3; i++) r = await sess.run(feeds);  // WebGPU keeps compiling pipelines over the first runs
+  const N = 10, t1 = performance.now();
+  for (let i = 0; i < N; i++) r = await sess.run(feeds);
+  const ms = (performance.now() - t1) / N;
+  await sess.release();
+  log(`${name.padEnd(17)} ${ep.padEnd(6)} run ${ms.toFixed(1).padStart(7)} ms  load ${loadMs.toFixed(0).padStart(5)} ms  err/scale: ${errs.join(", ")}`);
+}
+
+(async () => {
+  for (const name of MODELS) for (const ep of EPS) {
+    try { await check(name, ep); } catch (e) { log(`${name.padEnd(17)} ${ep.padEnd(6)} ERROR ${String(e && e.message || e).slice(0, 200)}`); }
+  }
+  log("DONE");
+})();
+</script>

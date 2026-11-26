@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>talkinghead engine test</title>
+<pre id="out">running…</pre>
+<script>
+  // module load/parse failures never reach the module's try/catch; report them so the runner stops waiting
+  addEventListener("error", (e) => { document.getElementById("out").textContent += "\nERROR " + e.message; });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.webgpu.min.js"></script>
+<script type="module">
+// Headless end-to-end check: ?face=examples/face06.jpg&audio=examples/english_female_1.wav&seed=1
+// Prints timings; leaves the mp4 as base64 in window.__mp4 for bench/run.mjs to save.
+import {Engine} from "./engine.js";
+const Q = new URLSearchParams(location.search), out = document.getElementById("out");
+const log = (s) => { out.textContent += "\n" + s; console.log(s); };
+const file = async (p) => new File([await (await fetch(p)).blob()], p.split("/").pop());
+try {
+  let last = "";
+  const eng = new Engine({onStatus: (s) => { if (!s.startsWith("rendering frame") || s.endsWith("0 / " + s.split("/ ")[1])) log("· " + s); last = s; }});
+  await eng.init();
+  log(`init ${eng.timings.init_s.toFixed(1)} s (package ${eng.packageRevision.slice(0, 9)})`);
+  await eng.register(await file(Q.get("face") || "examples/face06.jpg"));
+  log(`register ${eng.timings.register_s.toFixed(2)} s`);
+  const blob = await eng.speak(await file(Q.get("audio") || "examples/english_female_1.wav"), {seed: +(Q.get("seed") || 1)});
+  log("speak " + JSON.stringify(eng.timings.speak));
+  {
+    const a = eng.debug.mono16k, n = eng.debug.plan.n, kd = eng.debug.plan.kp_d;
+    let ss = 0; for (const v of a) ss += v * v;
+    // mean over the 63 coordinates of each coordinate's std over time
+    let sd = 0;
+    for (let c = 0; c < 63; c++) { let m = 0, q = 0; for (let i = 0; i < n; i++) { const v = kd[i * 63 + c]; m += v; q += v * v; } m /= n; sd += Math.sqrt(Math.max(q / n - m * m, 0)); }
+    log(`audio16k samples ${a.length} rms ${Math.sqrt(ss / a.length).toFixed(5)} | kp_d mean temporal std ${(sd / 63).toFixed(5)} | kp_d[0..5] ${Array.from(kd.slice(0, 6)).map((v) => v.toFixed(4))}`);
+  }
+  const b = new Uint8Array(await blob.arrayBuffer());
+  let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  window.__mp4 = btoa(s);
+  log(`mp4 ${b.length} bytes`);
+  log("DONE");
+} catch (e) {
+  console.error(e);
+  log("ERROR " + (e && e.stack || e));
+}
+</script>
