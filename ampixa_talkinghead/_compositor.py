@@ -9,17 +9,29 @@ Protocol on stdin (pickle stream): [(img_rgb, M_c2o)] for a photo (sent once) or
 frame (source_index, chw, source) with chw = (3, 512, 512) float16 in [0, 1] and source = (img_rgb, M_c2o) for a
 video frame (sent with each job so a long video is never held twice) or None for the photo; then None.
 """
+import os
 import pickle
 import queue
 import subprocess
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import imageio
 import numpy as np
 
 from .ops.get_mask import get_mask
+
+
+BLEND_THREADS = max(1, min(6, os.cpu_count() or 1))
+
+
+def _thread_pool():
+    """BLEND_THREADS workers for the paste-back blend, or False where threads are unavailable (Pyodide)."""
+    if sys.platform == "emscripten":
+        return False
+    return ThreadPoolExecutor(max_workers=BLEND_THREADS, thread_name_prefix="putback")
 
 
 def blend(mask, warped, base):
@@ -35,6 +47,7 @@ class PutBack:
     def __init__(self):
         self.mask = np.ascontiguousarray(get_mask(512, 512, 0.9, 0.9)[:, :, 0])
         self.key = None
+        self.pool = None  # created on first paste-back (the browser build only uses _prepare)
 
     def _prepare(self, h, w, M):
         mask = cv2.warpAffine(self.mask, M, dsize=(w, h), flags=cv2.INTER_LINEAR).clip(0, 1)
@@ -65,8 +78,51 @@ class PutBack:
             return out
         x0, x1, y0, y1 = self.roi
         warped = cv2.remap(render, self.map1, self.map2, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
-        out[y0:y1, x0:x1] = blend(self.mask_roi, warped, frame_rgb[y0:y1, x0:x1])
+        self._blend_into(out[y0:y1, x0:x1], warped, frame_rgb[y0:y1, x0:x1])
         return out
+
+    def to_hwc(self, chw):
+        """(3, 512, 512) float16 in [0, 1] -> (512, 512, 3) float32 in [0, 255]; the same values as
+        np.transpose(chw.astype(np.float32), (1, 2, 0)).clip(0, 1) * 255, in row bands on the thread pool."""
+        if self.pool is None:
+            self.pool = _thread_pool()
+        if not self.pool:
+            return np.transpose(chw.astype(np.float32), (1, 2, 0)).clip(0, 1) * 255
+        out = np.empty(chw.shape[1:] + chw.shape[:1], np.float32)
+
+        def band(rows):
+            x = out[rows]
+            x[:] = np.transpose(chw[:, rows], (1, 2, 0))
+            np.clip(x, 0, 1, out=x)
+            x *= 255
+
+        self._bands(band, len(out))
+        return out
+
+    def _bands(self, fn, n):
+        edges = np.linspace(0, n, BLEND_THREADS + 1).astype(int)
+        list(self.pool.map(fn, [slice(a, b) for a, b in zip(edges[:-1], edges[1:])]))
+
+    def _blend_into(self, dst, warped, base):
+        """blend() written into dst, split into row bands on a thread pool (numpy releases the GIL). Bit-identical to
+        blend(): the same float32 operations in the same order. One thread took ~52 ms for a 764 px face on a Ryzen 5
+        5600H, which kept the TensorRT render loop at ~80 ms/frame; 6 threads take ~10 ms (render loop 44 ms/frame there; 40 with to_hwc threaded too)."""
+        if self.pool is None:
+            self.pool = _thread_pool()
+        if not self.pool:
+            dst[:] = blend(self.mask_roi, warped, base)
+            return
+        m = self.mask_roi[..., None]
+
+        def band(rows):
+            a = warped[rows] * m[rows]
+            b = base[rows].astype(np.float32)
+            b *= 1.0 - m[rows]
+            a += b
+            np.clip(a, 0, 255, out=a)
+            dst[rows] = a  # float32 -> uint8 assignment truncates, as astype(np.uint8) does
+
+        self._bands(band, len(dst))
 
 
 def video_writer(path):
@@ -85,7 +141,7 @@ def main(path):
     try:
         while (job := pickle.load(stream)) is not None:
             fi, chw, src = job
-            img = np.transpose(chw.astype(np.float32), (1, 2, 0)).clip(0, 1) * 255
+            img = pb.to_hwc(chw)
             frame_rgb, M = src if src is not None else sources[fi]
             writer.append_data(pb(frame_rgb, img, M))
     finally:
