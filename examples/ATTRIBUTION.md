@@ -33,3 +33,10 @@ All faces are anonymous adults from Wikimedia Commons; audio is from Google FLEU
 | audio/english_male_2.wav | en_us | male | 9.1 | MetroPlus is more comfortable and less crowded but slightly more expensive, though still cheaper than normal metro tickets in Europe. |
 | audio/english_female_1.wav | en_us | female | 12.4 | The approach to obtaining information was different. No longer did pressure reside within individual recall, but the ability to recall text became more of a focus. |
 | audio/english_female_2.wav | en_us | female | 8.6 | Hsieh implied during the election that Ma might flee the country during a time of crisis. |
+
+## Demo GIFs (docs/demo)
+
+Each demo is the listed photo or painting animated with talkinghead (changed from the original) and driven by a FLEURS
+clip (CC BY 4.0) or a sanoTTS voice. Faces from this folder keep their licence above; videos made from CC BY-SA photos
+are shared under CC BY-SA. `04_alisha_rai_nepali.gif` shows Alisha Rai; that photo is not from Wikimedia Commons and is
+not covered by this repository's licence.
