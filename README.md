@@ -162,19 +162,9 @@ this release uses MediaPipe, which scored 0.11 LSE-C lower on average in a 6-cas
 
 ## How it was trained
 
-talkinghead is distilled from [Ditto](https://github.com/antgroup/ditto-talkinghead). Each smaller network learned to
-reproduce the original network's outputs:
-
-- **Audio encoder** (18.1M parameters; replaces HuBERT-large, 315.4M): trained on teacher features for open-licence
-  speech: LibriSpeech train-clean-100 (CC BY 4.0) and OpenSLR 54 Nepali (CC BY-SA 4.0), roughly 30 h of each language.
-  FLEURS Nepali/English (CC BY 4.0) was added to the pool later; the final run's exact file list was not kept, so
-  whether it included FLEURS is not recorded. A scraped TTS set with no consent record was excluded.
-- **Motion model** (19.4M; one network pass instead of the original's 100 per window): trained on 29.5 h of the original
-  model's motion for the same speech, plus 10 h with random emotion settings.
-- **Renderer** (warp 12.7M + decoder 15.5M): trained to match the original renderer on 2,495 portraits from Wikimedia Commons,
-  chosen as Creative Commons-licensed (the per-image licence list was not kept), then fine-tuned with a lip-sync (SyncNet) loss.
-
-The evaluation clips (OpenSLR 43/83, HDTF) were not used for training.
+Every large network in Ditto was replaced with a smaller student trained to copy it, on open-licence speech and
+Wikimedia Commons portraits. [TRAIN.md](TRAIN.md) gives the recipe stage by stage: data, targets, settings, results
+and the check each stage had to pass.
 
 ## Responsible use
 
