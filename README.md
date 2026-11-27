@@ -160,6 +160,31 @@ this release uses MediaPipe, which scored 0.11 LSE-C lower on average in a 6-cas
   - The GPU was a shared, time-sliced cloud GPU, and the methods were timed on different numbers of clips.
   - Wav2Lip and LatentSync dub a real video (they see the true head motion). talkinghead and Ditto animate one photo.
 
+## How it was trained
+
+talkinghead is distilled from [Ditto](https://github.com/antgroup/ditto-talkinghead). Each smaller network learned to
+reproduce the original network's outputs:
+
+- **Audio encoder** (18.1M parameters; replaces HuBERT-large, 315.4M): trained on teacher features for open-licence
+  speech: LibriSpeech train-clean-100 (CC BY 4.0), OpenSLR 54 Nepali (CC BY-SA 4.0) and FLEURS Nepali/English
+  (CC BY 4.0). Roughly 30 h each of Nepali and English (the exact final training list was not kept). A scraped TTS set with no
+  consent record was excluded.
+- **Motion model** (19.4M; one network pass instead of the original's 100 per window): trained on 29.5 h of the original
+  model's motion for the same speech, plus 10 h with random emotion settings.
+- **Renderer** (warp 12.7M + decoder 15.5M): trained to match the original renderer on 2,495 Creative Commons portraits
+  from Wikimedia Commons, then fine-tuned with a lip-sync (SyncNet) loss.
+
+The evaluation clips (OpenSLR 43/83, HDTF) were not used for training.
+
+## Responsible use
+
+This makes a photo of a person appear to say words they never said. Only animate photos you have the right to use,
+of people who agree to it, or public-domain artworks. Don't use it to deceive, impersonate, harass or defraud.
+
+Every video written by `speak()` carries the MP4 metadata tag
+`comment=AI-generated video (ampixa talkinghead, ...)`. That tag is easy to strip; it is a label, not a watermark.
+There is no visible or invisible watermark. If you publish a video, say that it is AI-generated.
+
 ## Face crop
 
 The crop and eye state come from MediaPipe's face landmarker. The image is retried in windows and at

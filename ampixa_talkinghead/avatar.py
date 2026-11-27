@@ -336,7 +336,8 @@ class Avatar:
         render_s = time.perf_counter() - t0
         try:
             subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-i", str(video), "-i", audio,
-                            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", str(out)],
+                            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
+                            "-metadata", "comment=AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)", str(out)],
                            check=True, capture_output=True, text=True)
         except subprocess.CalledProcessError as e:
             raise RuntimeError(f"ffmpeg mux failed: {e.stderr.strip()}") from e
