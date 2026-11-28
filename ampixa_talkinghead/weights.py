@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 
 ENV = "AMPIXA_TH_WEIGHTS"
 HF_REPO = "ampixa/talkinghead"  # public: https://huggingface.co/ampixa/talkinghead
-HF_REVISION = "4e02c982dae1924c907ea22ecd2d7fe7f1b79e3a"  # the published weights; bump deliberately with each release
+HF_REVISION = "4b65dd2b5df7c69264302a086d09dd999f26a185"  # the published weights; bump deliberately with each release
 
 
 def path(rel):

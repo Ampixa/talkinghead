@@ -231,7 +231,7 @@ class TorchRenderer:
 
 class CoreMLRenderer:
     """Warp on ComputeUnit.ALL everywhere. Decoder on CPU_AND_NE (fastest on M4 Pro) unless its output fails a check
-    against a stored PyTorch reference (on M3 Pro the Neural Engine gives 22 dB, i.e. wrong), then ALL."""
+    against a stored PyTorch reference (on macOS 14 and M3 Pro the Neural Engine output is wrong), then ALL and GPU."""
 
     batch = BATCH
 
@@ -360,7 +360,7 @@ def create(renderer="auto"):
                             "pip install coremltools")
             except RuntimeError as e:  # e.g. old macOS cannot load the package opset
                 log.warning("Core ML renderer unavailable on this macOS (%s); falling back to PyTorch. "
-                            "Core ML needs macOS 15 or later.", str(e).splitlines()[0][:160])
+                            "Core ML needs macOS 14 or later.", str(e).splitlines()[0][:160])
         dev = torch_device()
         kind = "full" if renderer == "full" else "realtime"
         return TorchRenderer(kind, dev), f"torch-{dev}"

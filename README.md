@@ -33,7 +33,7 @@ pip install "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkin
 
 Weights download from [huggingface.co/ampixa/talkinghead](https://huggingface.co/ampixa/talkinghead) on first use, only
 the files your backend needs (no account or token). Offline: download that repo and set `AMPIXA_TH_WEIGHTS=/path/to/it`.
-Python 3.10+, ffmpeg on PATH.
+Python 3.10+, ffmpeg on PATH. The Core ML path requires Apple silicon with macOS 14 or later.
 
 ## Quick start
 
@@ -110,8 +110,9 @@ How the backend is chosen:
 
 - **Apple silicon**: Core ML. The warp network runs on all compute units. The decoder runs on the Neural
   Engine if its output matches a stored reference (checked once per load); otherwise it moves to all
-  compute units. On M3 Pro the Neural Engine gives wrong output for this decoder. Frames go through in
-  batches of 4, with paste-back and the hardware H.264 encoder in a child process.
+  compute units and then the GPU. On macOS 14 the Neural Engine output is wrong, so the accuracy check skips it and
+  uses the GPU. On M3 Pro the Neural Engine also gives wrong output for this decoder. Frames go through in batches
+  of 4, with paste-back and the hardware H.264 encoder in a child process.
 - **NVIDIA**: TensorRT engines are built from ONNX on first use and cached per GPU in
   `~/.cache/ampixa_talkinghead/tensorrt/`. Without `tensorrt` installed, PyTorch CUDA is used.
 - **Everything else**: PyTorch on CPU with the full renderer (offline tier; install the `[torch]` extra).
