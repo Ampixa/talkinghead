@@ -1,0 +1,54 @@
+"""Run Ditto's exact SyncNet CLI over an e2e_onnx_gate.py report."""
+import argparse
+import json
+import subprocess
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--e2e-report", type=Path, required=True)
+    parser.add_argument("--video-dir", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--python", default="/Users/cdjk/github/ditto/.venv/bin/python")
+    parser.add_argument("--scorer", default="/Users/cdjk/github/ditto/tools/syncnet_score.py")
+    args = parser.parse_args()
+    cases = json.loads(args.e2e_report.read_text())
+    result = {}
+    deltas = []
+    for name, case in cases.items():
+        scores = {}
+        for backend in ("torch", "onnx"):
+            video = args.video_dir / f"{name}_{backend}.mp4"
+            command = [args.python, args.scorer, "--video", str(video), "--audio", case["audio"]]
+            completed = subprocess.run(command, capture_output=True, text=True, check=False)
+            if completed.returncode:
+                raise RuntimeError(
+                    f"SyncNet failed for {name}/{backend} with exit {completed.returncode}:\n"
+                    f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}"
+                )
+            lines = [line for line in completed.stdout.splitlines() if line.strip()]
+            if not lines:
+                raise RuntimeError(f"SyncNet produced no result for {name}/{backend}")
+            try:
+                scores[backend] = json.loads(lines[-1])
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(f"invalid SyncNet result for {name}/{backend}: {lines[-1]!r}") from exc
+        delta = scores["onnx"]["lse_c"] - scores["torch"]["lse_c"]
+        scores["lse_c_delta"] = delta
+        result[name] = scores
+        deltas.append(delta)
+        print(name, json.dumps(scores, sort_keys=True), flush=True)
+    result["gate"] = {
+        "mean_lse_c_delta": sum(deltas) / len(deltas),
+        "minimum_lse_c_delta": min(deltas),
+        "passes": sum(deltas) / len(deltas) >= -0.1 and min(deltas) >= -0.3,
+    }
+    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(result["gate"], sort_keys=True))
+    if not result["gate"]["passes"]:
+        raise SystemExit("SyncNet gate failed")
+
+
+if __name__ == "__main__":
+    main()

@@ -6,6 +6,9 @@ faster than CoreMLExecutionProvider for motion extraction, HuBERT, LMDM and
 stitching, tied for appearance extraction, and avoided Core ML compilation time.
 """
 import logging
+import platform
+import subprocess
+import threading
 
 import numpy as np
 import onnxruntime as ort
@@ -17,12 +20,55 @@ log = logging.getLogger(__name__)
 HOP25 = 640
 T_MAX = 999
 _PROVIDERS = ("CPUExecutionProvider",)
+_GLOBAL_POOL_LOCK = threading.Lock()
+_GLOBAL_POOL_READY = False
+
+
+def _performance_cores():
+    if platform.system() == "Darwin" and platform.machine() == "arm64":
+        result = subprocess.run(
+            ["sysctl", "-n", "hw.perflevel0.physicalcpu"], capture_output=True, text=True, check=False
+        )
+        if result.returncode == 0:
+            try:
+                performance_cores = int(result.stdout.strip())
+            except ValueError:
+                log.warning("cannot parse performance-core count from sysctl output %r", result.stdout.strip())
+            else:
+                if performance_cores > 0:
+                    return performance_cores
+        else:
+            log.warning("cannot query performance-core count with sysctl: %s", result.stderr.strip())
+    return 0
+
+
+def _ensure_global_pool():
+    """Share one ORT pool across sessions instead of creating a competing pool per logical stage."""
+    global _GLOBAL_POOL_READY
+    with _GLOBAL_POOL_LOCK:
+        if _GLOBAL_POOL_READY:
+            return
+        # Limiting Apple silicon to its performance cores is 20-30% faster than spilling onto efficiency cores.
+        try:
+            ort.set_global_thread_pool_sizes(_performance_cores(), 1)
+        except RuntimeError as exc:
+            if "Global thread pools have already been created" not in str(exc):
+                raise RuntimeError(f"cannot configure ONNX Runtime global thread pools: {exc}") from exc
+            log.info("using the ONNX Runtime global thread pool configured by the host application")
+        _GLOBAL_POOL_READY = True
+
+
+def _session_options():
+    options = ort.SessionOptions()
+    options.use_per_session_threads = False
+    return options
 
 
 class Networks:
     """Lazy, validated ONNX Runtime sessions for the desktop pipeline."""
 
     def __init__(self):
+        _ensure_global_pool()
         available = set(ort.get_available_providers())
         missing = set(_PROVIDERS) - available
         if missing:
@@ -34,7 +80,7 @@ class Networks:
         if session is None:
             path = weights.path(f"web/{name}.onnx")
             try:
-                session = ort.InferenceSession(str(path), providers=list(_PROVIDERS))
+                session = ort.InferenceSession(str(path), sess_options=_session_options(), providers=list(_PROVIDERS))
             except (OSError, ValueError, RuntimeError) as exc:
                 raise RuntimeError(f"cannot load ONNX network {name!r} from {path}: {exc}") from exc
             actual = tuple(session.get_providers())

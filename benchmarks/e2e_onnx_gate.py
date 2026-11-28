@@ -1,0 +1,134 @@
+"""Render and compare the eight required ONNX/PyTorch end-to-end cases."""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import imageio
+import numpy as np
+
+
+def render_worker(args):
+    from ampixa_talkinghead import Avatar
+
+    started = time.perf_counter()
+    avatar = Avatar(args.face, network_backend=args.backend)
+    setup_s = time.perf_counter() - started
+    avatar.speak(args.audio, args.video, seed=1)
+    print(json.dumps({"setup_s": round(setup_s, 3), **avatar.last_stats}, separators=(",", ":")))
+
+
+def video_psnr(reference, candidate):
+    left = imageio.get_reader(reference)
+    right = imageio.get_reader(candidate)
+    count = 0
+    squared_error = 0.0
+    frame_psnr = []
+    try:
+        while True:
+            try:
+                a = left.get_next_data().astype(np.float32) / 255.0
+            except (IndexError, StopIteration):
+                try:
+                    right.get_next_data()
+                except (IndexError, StopIteration):
+                    break
+                raise RuntimeError(f"candidate {candidate} has more frames than reference {reference}")
+            try:
+                b = right.get_next_data().astype(np.float32) / 255.0
+            except (IndexError, StopIteration) as exc:
+                raise RuntimeError(f"candidate {candidate} has fewer frames than reference {reference}") from exc
+            if a.shape != b.shape:
+                raise RuntimeError(f"frame {count} shape differs: {a.shape} vs {b.shape}")
+            mse = float(np.mean((a - b) ** 2))
+            squared_error += mse
+            frame_psnr.append(float(-10 * np.log10(max(mse, 1e-30))))
+            count += 1
+    finally:
+        left.close()
+        right.close()
+    if not count:
+        raise RuntimeError(f"reference video {reference} contains no frames")
+    return {
+        "frames": count,
+        "global_db": float(-10 * np.log10(max(squared_error / count, 1e-30))),
+        "frame_mean_db": float(np.mean(frame_psnr)),
+        "frame_min_db": float(np.min(frame_psnr)),
+    }
+
+
+def orchestrate(args):
+    root = Path(__file__).resolve().parents[1]
+    cases = {
+        "face04_nepali_male_1": (root / "examples/faces/face04.jpg", root / "examples/audio/nepali_male_1.wav"),
+        "face04_english_female_2": (root / "examples/faces/face04.jpg", root / "examples/audio/english_female_2.wav"),
+        "face15_nepali_male_1": (root / "examples/faces/face15.jpg", root / "examples/audio/nepali_male_1.wav"),
+        "face15_english_female_2": (root / "examples/faces/face15.jpg", root / "examples/audio/english_female_2.wav"),
+        "face06_nepali_male_1": (root / "examples/faces/face06.jpg", root / "examples/audio/nepali_male_1.wav"),
+        "face06_english_female_2": (root / "examples/faces/face06.jpg", root / "examples/audio/english_female_2.wav"),
+        "monalisa_nepali_male_1": (Path("/Users/cdjk/github/ditto/runs/showcase/faces/monalisa.jpg"),
+                                    root / "examples/audio/nepali_male_1.wav"),
+        "monalisa_english_female_2": (Path("/Users/cdjk/github/ditto/runs/showcase/faces/monalisa.jpg"),
+                                       root / "examples/audio/english_female_2.wav"),
+    }
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    result = {}
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(root)
+    env["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+    for name, (face, audio) in cases.items():
+        if not face.is_file() or not audio.is_file():
+            raise FileNotFoundError(f"missing input for {name}: face={face}, audio={audio}")
+        entry = {"face": str(face), "audio": str(audio)}
+        videos = {}
+        for backend in ("torch", "onnx"):
+            video = args.output_dir / f"{name}_{backend}.mp4"
+            command = [sys.executable, str(Path(__file__).resolve()), "--worker", "--backend", backend,
+                       "--face", str(face), "--audio", str(audio), "--video", str(video)]
+            completed = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, check=False)
+            if completed.returncode:
+                raise RuntimeError(
+                    f"{name}/{backend} failed with exit {completed.returncode}:\n"
+                    f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}"
+                )
+            lines = [line for line in completed.stdout.splitlines() if line.strip()]
+            if not lines:
+                raise RuntimeError(f"{name}/{backend} produced no worker result")
+            try:
+                entry[backend] = json.loads(lines[-1])
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(f"invalid worker result for {name}/{backend}: {lines[-1]!r}") from exc
+            videos[backend] = video
+        entry["psnr"] = video_psnr(videos["torch"], videos["onnx"])
+        result[name] = entry
+        print(name, json.dumps(entry["psnr"], sort_keys=True), flush=True)
+    text = json.dumps(result, indent=2, sort_keys=True)
+    args.output_json.write_text(text + "\n")
+    print(text)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--worker", action="store_true")
+    parser.add_argument("--backend", choices=("onnx", "torch"))
+    parser.add_argument("--face", type=Path)
+    parser.add_argument("--audio", type=Path)
+    parser.add_argument("--video", type=Path)
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--output-json", type=Path)
+    args = parser.parse_args()
+    if args.worker:
+        if not all((args.backend, args.face, args.audio, args.video)):
+            parser.error("--worker requires --backend, --face, --audio and --video")
+        render_worker(args)
+    else:
+        if not args.output_dir or not args.output_json:
+            parser.error("comparison mode requires --output-dir and --output-json")
+        orchestrate(args)
+
+
+if __name__ == "__main__":
+    main()
