@@ -13,6 +13,7 @@ import gc
 import json
 import logging
 import math
+import os
 import random
 import subprocess
 import time
@@ -23,17 +24,11 @@ import imageio
 import imageio_ffmpeg
 import librosa
 import numpy as np
-import torch
 
 from . import renderers, weights
 from ._compositor import Compositor
 from .detector import FaceLandmarks
 from .gestures import auto_gestures, gesture_offsets
-from .nets.appearance_feature_extractor import AppearanceFeatureExtractor
-from .nets.hubert_student import HOP25, Student
-from .nets.lmdm.model import MotionDecoder
-from .nets.motion_extractor import MotionExtractor
-from .nets.stitching_network import StitchingNetwork
 from .ops.audio2motion import Audio2Motion
 from .ops.condition_handler import ConditionHandler, _mirror_index
 from .ops.crop import crop_image
@@ -46,7 +41,9 @@ log = logging.getLogger(__name__)
 # Label order of the 8-way emotion input (upstream code comment; not independently verified on renders).
 EMOTIONS = ("angry", "disgust", "fear", "happy", "neutral", "sad", "surprise", "contempt")
 FPS, SR = 25, 16000
+HOP25 = 640
 T_MAX = 999  # the one-step motion model is always queried at the last diffusion step
+NETWORK_BACKEND_ENV = "AMPIXA_TH_NETWORK_BACKEND"
 
 
 def load_defaults():
@@ -83,30 +80,38 @@ def _emotion(e, default):
 def _seed(seed):
     random.seed(seed)
     np.random.seed(seed)
-    torch.manual_seed(seed)
 
 
-class _OneStepMotion:
+class _TorchOneStepMotion:
     """Motion model (distilled to one step): the interface ops.audio2motion.Audio2Motion expects."""
 
     seq_frames = 80
 
-    def __init__(self):
+    def __init__(self, noise):
+        try:
+            import torch
+            from .nets.lmdm.model import MotionDecoder
+        except ImportError as exc:
+            raise ImportError("the PyTorch network backend requires ampixa-talkinghead[torch]") from exc
         ck = torch.load(weights.path("common/lmdm_student.pt"), map_location="cpu", weights_only=True)
         a = ck["args"]
         self.net = MotionDecoder(nfeats=265, seq_len=self.seq_frames, latent_dim=a["d"], ff_size=a["ff"],
                                  num_layers=a["layers"], num_heads=8, dropout=0.1, cond_feature_dim=1103)
         renderers.copy_state(self.net, ck["model"], "motion student checkpoint")
         self.net.eval()
+        self._noise = noise
 
     def setup(self, sampling_timesteps):
         pass
 
-    @torch.no_grad()
     def __call__(self, kp_cond, aud_cond, sampling_timesteps):
-        x_T = torch.randn((1, self.seq_frames, 265))
+        import torch
+        if sampling_timesteps != 1:
+            raise ValueError(f"one-step PyTorch LMDM requires sampling_timesteps=1, got {sampling_timesteps}")
+        x_T = torch.from_numpy(self._noise())
         t = torch.full((1,), T_MAX)
-        return self.net(x_T, torch.from_numpy(kp_cond), torch.from_numpy(aud_cond), t, cond_drop_prob=0).numpy()
+        with torch.no_grad():
+            return self.net(x_T, torch.from_numpy(kp_cond), torch.from_numpy(aud_cond), t, cond_drop_prob=0).numpy()
 
 
 class Avatar:
@@ -119,13 +124,34 @@ class Avatar:
     "realtime" or "full" (see renderers.py).
     """
 
-    def __init__(self, source, detector=None, renderer="auto"):
+    def __init__(self, source, detector=None, renderer="auto", network_backend="auto"):
         self.kw = load_defaults()
         self.detect = detector
         self.renderer_choice = renderer
+        self.network_backend = self._select_network_backend(network_backend, renderer)
         self._render, self.backend = None, None
         self._audio, self._motion, self._stitch = None, None, None
+        self._networks = None
+        self._noise = None
         self.info = self._register(str(source))
+
+    @staticmethod
+    def _select_network_backend(requested, renderer):
+        selected = os.environ.get(NETWORK_BACKEND_ENV, requested).lower()
+        if selected not in ("auto", "onnx", "torch"):
+            raise ValueError(
+                f"network_backend must be 'auto', 'onnx' or 'torch', not {selected!r} "
+                f"(including {NETWORK_BACKEND_ENV})"
+            )
+        if selected == "auto":
+            return "onnx" if renderers.apple_silicon() and renderer in ("auto", "realtime") else "torch"
+        return selected
+
+    def _onnx_networks(self):
+        if self._networks is None:
+            from .onnx_runtime import Networks
+            self._networks = Networks()
+        return self._networks
 
     # ---- avatar setup ----
     def _load_frames(self, source):
@@ -159,13 +185,22 @@ class Avatar:
 
     def _register(self, source):
         frames, is_image = self._load_frames(source)
-        dev = renderers.torch_device()
-        me = MotionExtractor()
-        renderers.load_state_into(me, weights.path("common/motion_extractor.pth"))
-        me.eval()
-        ae = AppearanceFeatureExtractor()
-        renderers.load_state_into(ae, weights.path("common/appearance_extractor.pth"))
-        ae = ae.to(dev).eval()
+        torch = me = ae = None
+        dev = "cpu"
+        if self.network_backend == "torch":
+            try:
+                import torch
+                from .nets.appearance_feature_extractor import AppearanceFeatureExtractor
+                from .nets.motion_extractor import MotionExtractor
+            except ImportError as exc:
+                raise ImportError("the PyTorch network backend requires ampixa-talkinghead[torch]") from exc
+            dev = renderers.torch_device()
+            me = MotionExtractor()
+            renderers.load_state_into(me, weights.path("common/motion_extractor.pth"))
+            me.eval()
+            ae = AppearanceFeatureExtractor()
+            renderers.load_state_into(ae, weights.path("common/appearance_extractor.pth"))
+            ae = ae.to(dev).eval()
         info = {k: [] for k in ("x_s_info_lst", "f_s_lst", "M_c2o_lst", "eye_open_lst", "eye_ball_lst")}
         face, lmk, eyes = FaceLandmarks(), None, None
         try:
@@ -189,16 +224,21 @@ class Avatar:
                 elif eyes is None:
                     raise ValueError(f"no face found in the aligned crop of {source} (eye state); is the face occluded?")
                 rgb256 = cv2.resize(img_crop, (256, 256), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
-                x = torch.from_numpy(rgb256.transpose(2, 0, 1)[None].copy())
-                with torch.no_grad():
-                    # motion extractor on CPU with fp16 autocast, exactly as the downstream models were trained and
-                    # evaluated (plain fp32 differs by up to ~1.7 in scale on random input; on MPS pose/scale drift)
-                    with torch.autocast("cpu", dtype=torch.float16):
-                        pred = me(x)
-                    # fp16 autocast on GPUs (as evaluated); fp32 on CPU-only machines (CPU fp16 convs: ~53 s/photo)
-                    with torch.autocast(dev, dtype=torch.float16, enabled=dev != "cpu"):
-                        f_s = ae(x.to(dev)).float().cpu().numpy()
-                kp = {k: v.float().numpy() for k, v in zip(("pitch", "yaw", "roll", "t", "exp", "scale", "kp"), pred)}
+                x_np = rgb256.transpose(2, 0, 1)[None].copy()
+                if self.network_backend == "onnx":
+                    kp, f_s = self._onnx_networks().extract_source(x_np)
+                else:
+                    x = torch.from_numpy(x_np)
+                    with torch.no_grad():
+                        # Motion extraction deliberately preserves the historical fp16 LayerNorm overflow.
+                        with torch.autocast("cpu", dtype=torch.float16):
+                            pred = me(x)
+                        with torch.autocast(dev, dtype=torch.float16, enabled=dev != "cpu"):
+                            f_s = ae(x.to(dev)).float().cpu().numpy()
+                    kp = {
+                        k: v.float().numpy()
+                        for k, v in zip(("pitch", "yaw", "roll", "t", "exp", "scale", "kp"), pred)
+                    }
                 kp["exp"], kp["kp"] = kp["exp"].reshape(1, -1), kp["kp"].reshape(1, -1)
                 info["x_s_info_lst"].append(kp)
                 info["f_s_lst"].append(f_s if is_image else f_s.astype(np.float16))  # video: 4 MB/frame instead of 8
@@ -209,7 +249,9 @@ class Avatar:
             face.close()
         del me, ae
         gc.collect()
-        if dev == "mps":  # the MPS caching allocator otherwise keeps the freed setup models resident
+        if self.network_backend == "onnx":
+            self._onnx_networks().release("motion_extractor", "appearance")
+        elif dev == "mps":  # the MPS caching allocator otherwise keeps the freed setup models resident
             torch.mps.empty_cache()
         info["sc"] = info["x_s_info_lst"][0]["kp"].flatten()
         if len(frames) > 1 and self.kw["smo_k_s"] > 1:
@@ -239,9 +281,15 @@ class Avatar:
             raise ValueError(f"{audio} contains no audio")
         n = math.ceil(len(wav) / SR * FPS)
         feat = self._audio_features(wav, n)
-        if self._motion is None:  # build before seeding, so the first and later calls draw the same noise
-            self._motion = _OneStepMotion()
         _seed(seed)
+        noise_rng = np.random.default_rng(seed)
+        self._noise = lambda: noise_rng.standard_normal((1, 80, 265), dtype=np.float32)
+        if self._motion is None:
+            if self.network_backend == "onnx":
+                from .onnx_runtime import OneStepMotion
+                self._motion = OneStepMotion(self._onnx_networks(), lambda: self._noise())
+            else:
+                self._motion = _TorchOneStepMotion(lambda: self._noise())
         motion = self._motion_seq(feat, _emotion(emotion, self.kw["emo"]))
         t1 = time.perf_counter()
         spec = []
@@ -256,7 +304,14 @@ class Avatar:
         return out
 
     def _audio_features(self, wav, n):
+        if self.network_backend == "onnx":
+            return self._onnx_networks().audio_features(wav, n)
         if self._audio is None:
+            try:
+                import torch
+                from .nets.hubert_student import Student
+            except ImportError as exc:
+                raise ImportError("the PyTorch network backend requires ampixa-talkinghead[torch]") from exc
             ck = torch.load(weights.path("common/hubert_student.pt"), map_location="cpu", weights_only=True)
             a = ck["args"]
             m = Student(d=a["d"], layers=a["layers"], ff=a["ff"])
@@ -289,16 +344,24 @@ class Avatar:
         kw, info = self.kw, self.info
         if self._render is None:
             self._render, self.backend = renderers.create(self.renderer_choice)
-            st = StitchingNetwork()
-            sd = torch.load(weights.path("common/stitch_network.pth"), map_location="cpu", weights_only=True)["retarget_shoulder"]
-            st.load_state_dict({k.replace("module.", ""): v.float() for k, v in sd.items()})
-            st.eval()
+            if self.network_backend == "onnx":
+                self._stitch = self._onnx_networks().stitch
+            else:
+                try:
+                    import torch
+                    from .nets.stitching_network import StitchingNetwork
+                except ImportError as exc:
+                    raise ImportError("the PyTorch network backend requires ampixa-talkinghead[torch]") from exc
+                st = StitchingNetwork()
+                sd = torch.load(weights.path("common/stitch_network.pth"), map_location="cpu", weights_only=True)["retarget_shoulder"]
+                st.load_state_dict({k.replace("module.", ""): v.float() for k, v in sd.items()})
+                st.eval()
 
-            def stitch(kp_s, kp_d):
-                with torch.no_grad():
-                    return st(torch.from_numpy(kp_s), torch.from_numpy(kp_d)).numpy()
+                def stitch(kp_s, kp_d):
+                    with torch.no_grad():
+                        return st(torch.from_numpy(kp_s), torch.from_numpy(kp_d)).numpy()
 
-            self._stitch = stitch
+                self._stitch = stitch
         ctrl = dict(kw["overall_ctrl_info"])
         if head_motion != 1.0:
             ctrl["pose_gain"] = float(head_motion)

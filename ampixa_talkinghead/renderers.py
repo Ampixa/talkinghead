@@ -23,17 +23,25 @@ import time
 from pathlib import Path
 
 import numpy as np
-import torch
 
 from . import weights
-from .nets.spade_generator import SPADEDecoder
-from .nets.warping_network import WarpingNetwork
 
 log = logging.getLogger(__name__)
 
 BATCH = 4  # Core ML / TensorRT decoder batch (measured: batch 4 + child-process compositing = real time on M3/M4 Pro)
 REALTIME_MS = 40.0  # 25 fps
 NE_MIN_PSNR = 40.0  # decoder on the Neural Engine: M4 Pro 51 dB vs PyTorch fp32, M3 Pro 22 dB (wrong output)
+
+
+def _torch():
+    try:
+        import torch
+    except ImportError as exc:
+        raise ImportError(
+            "this renderer requires PyTorch; install ampixa-talkinghead[torch] "
+            "(ampixa-talkinghead[tensorrt] includes it)"
+        ) from exc
+    return torch
 
 
 def _coreml_proxy():
@@ -97,6 +105,7 @@ class _CoreMLModel:
 
 def load_state(path):
     """State dict as float32. Handles the int8 weight-only format ({"__q8__": True, "q", "s", "f"}) and fp16 storage."""
+    torch = _torch()
     obj = torch.load(path, map_location="cpu", weights_only=True)
     if isinstance(obj, dict) and obj.get("__q8__"):
         out = {k: v.float() if torch.is_floating_point(v) else v for k, v in obj["f"].items()}
@@ -108,6 +117,7 @@ def load_state(path):
 
 def copy_state(module, state, description="checkpoint"):
     """Validate and copy a state dict one tensor at a time, without materialising a second converted state dict."""
+    torch = _torch()
     targets = module.state_dict()
     expected, supplied = set(targets), set(state)
     missing, unexpected = sorted(expected - supplied), sorted(supplied - expected)
@@ -127,6 +137,7 @@ def copy_state(module, state, description="checkpoint"):
 
 def load_state_into(module, path):
     """Load fp16 or int8 weight-only storage directly into a module, converting only one tensor at a time."""
+    torch = _torch()
     obj = torch.load(path, map_location="cpu", weights_only=True)
     if not isinstance(obj, dict) or not obj.get("__q8__"):
         copy_state(module, obj, str(path))
@@ -157,17 +168,20 @@ def load_state_into(module, path):
 
 
 def build_warp(a):
+    from .nets.warping_network import WarpingNetwork
     return WarpingNetwork(dense_motion_params={"block_expansion": a["be"], "max_features": a["mf"],
                                                "num_blocks": a.get("nb", 5), "mask_k": a.get("mask_k", 7),
                                                "motion_down": a.get("motion_down", 1)})
 
 
 def build_decoder(a):
+    from .nets.spade_generator import SPADEDecoder
     return SPADEDecoder(n_middle=a["n_middle"], **{k: a[k] for k in ("mid_ch", "up0_ch", "out_channels", "spade_hidden",
                                                                       "spectral") if k in a})
 
 
 def torch_device():
+    torch = _torch()
     if torch.cuda.is_available():
         return "cuda"
     if torch.backends.mps.is_available():
@@ -177,6 +191,7 @@ def torch_device():
 
 class TorchRenderer:
     def __init__(self, kind, device):
+        torch = _torch()
         self.device, self.kind = device, kind
         if kind == "realtime":
             ck = torch.load(weights.path("realtime/renderer.pt"), map_location="cpu", weights_only=True)
@@ -184,6 +199,7 @@ class TorchRenderer:
             warp.load_state_dict({k: v.float() for k, v in ck["warp"].items()})
             dec.load_state_dict({k: v.float() for k, v in ck["dec"].items()})
         elif kind == "full":
+            from .nets.spade_generator import SPADEDecoder
             ck = torch.load(weights.path("full/warp_student.pt"), map_location="cpu", weights_only=True)
             warp, dec = build_warp(ck["args"]), SPADEDecoder()
             warp.load_state_dict({k: v.float() for k, v in ck["model"].items()})
@@ -195,19 +211,21 @@ class TorchRenderer:
         self._fs = (None, None)
 
     def _volumes(self, f_s):
+        torch = _torch()
         if all(f is f_s[0] for f in f_s):  # photo: move its features to the device once
             if self._fs[0] is not f_s[0]:
                 self._fs = (f_s[0], torch.from_numpy(f_s[0]).to(self.device))
             return self._fs[1].expand(len(f_s), *f_s[0].shape[1:])
         return torch.from_numpy(np.concatenate(f_s)).to(self.device)  # video: one volume per frame
 
-    @torch.no_grad()
     def __call__(self, f_s, kp_s, kp_d):
-        fs = self._volumes(f_s)
-        # fp16 autocast only on GPUs: on CPU fp16 convs are far slower than fp32
-        with torch.autocast(self.device, dtype=torch.float16, enabled=self.device in ("cuda", "mps")):
-            feat = self.warp(fs, torch.from_numpy(kp_s).to(self.device), torch.from_numpy(kp_d).to(self.device))
-            img = self.dec(feat)
+        torch = _torch()
+        with torch.no_grad():
+            fs = self._volumes(f_s)
+            # fp16 autocast only on GPUs: on CPU fp16 convs are far slower than fp32
+            with torch.autocast(self.device, dtype=torch.float16, enabled=self.device in ("cuda", "mps")):
+                feat = self.warp(fs, torch.from_numpy(kp_s).to(self.device), torch.from_numpy(kp_d).to(self.device))
+                img = self.dec(feat)
         return img.float().clamp(0, 1).cpu().numpy()
 
 
@@ -250,6 +268,8 @@ class TensorRTRenderer:
 
     def __init__(self):
         import tensorrt as trt
+        torch = _torch()
+        self.torch = torch
         self.trt = trt
         gpu = re.sub(r"[^A-Za-z0-9]+", "_", torch.cuda.get_device_name())
         cache = Path.home() / ".cache" / "ampixa_talkinghead" / "tensorrt" / f"{gpu}_trt{trt.__version__}"
@@ -261,6 +281,7 @@ class TensorRTRenderer:
         self._fs = (None, None)
 
     def _engine(self, onnx_path, cache):
+        torch = self.torch
         trt = self.trt
         data = onnx_path.read_bytes()
         engine_path = cache / f"{onnx_path.stem}_{hashlib.sha256(data).hexdigest()[:12]}.engine"  # rebuilt if weights change
@@ -303,18 +324,19 @@ class TensorRTRenderer:
             raise RuntimeError("TensorRT execute failed")
         return bufs
 
-    @torch.no_grad()
     def __call__(self, f_s, kp_s, kp_d):
+        torch = self.torch
         n = len(kp_s)
-        with torch.cuda.stream(self.stream):
-            feats = torch.zeros((BATCH, 256, 64, 64), device="cuda")  # decoder engine is fixed at batch 4: pad
-            for i in range(n):
-                if self._fs[0] is not f_s[i]:  # photo: uploaded once; video: once per frame
-                    self._fs = (f_s[i], torch.from_numpy(f_s[i]).cuda())
-                out = self._run(self.warp, f_s=self._fs[1], kp_s=torch.from_numpy(kp_s[i:i + 1]).cuda(),
-                                kp_d=torch.from_numpy(kp_d[i:i + 1]).cuda())
-                feats[i] = out["feat"][0]
-            img = self._run(self.decoder, feat=feats)["img"][:n].clamp(0, 1).cpu()
+        with torch.no_grad():
+            with torch.cuda.stream(self.stream):
+                feats = torch.zeros((BATCH, 256, 64, 64), device="cuda")  # decoder engine is fixed at batch 4: pad
+                for i in range(n):
+                    if self._fs[0] is not f_s[i]:  # photo: uploaded once; video: once per frame
+                        self._fs = (f_s[i], torch.from_numpy(f_s[i]).cuda())
+                    out = self._run(self.warp, f_s=self._fs[1], kp_s=torch.from_numpy(kp_s[i:i + 1]).cuda(),
+                                    kp_d=torch.from_numpy(kp_d[i:i + 1]).cuda())
+                    feats[i] = out["feat"][0]
+                img = self._run(self.decoder, feat=feats)["img"][:n].clamp(0, 1).cpu()
         self.stream.synchronize()
         return img.numpy()
 
@@ -326,23 +348,29 @@ def apple_silicon():
 def create(renderer="auto"):
     """-> (render callable, backend name). renderer: "auto" | "realtime" | "full".
     auto = realtime on Apple silicon or NVIDIA, full on CPU-only machines (offline tier)."""
+    if renderer not in ("auto", "realtime", "full"):
+        raise ValueError(f"renderer must be 'auto', 'realtime' or 'full', not {renderer!r}")
+
+    if apple_silicon():
+        if renderer in ("auto", "realtime"):
+            try:
+                return CoreMLRenderer(), "coreml"
+            except ImportError:
+                log.warning("coremltools not installed: real-time renderer falls back to PyTorch (much slower); "
+                            "pip install coremltools")
+            except RuntimeError as e:  # e.g. old macOS cannot load the package opset
+                log.warning("Core ML renderer unavailable on this macOS (%s); falling back to PyTorch. "
+                            "Core ML needs macOS 15 or later.", str(e).splitlines()[0][:160])
+        dev = torch_device()
+        kind = "full" if renderer == "full" else "realtime"
+        return TorchRenderer(kind, dev), f"torch-{dev}"
+
     dev = torch_device()
     if renderer == "auto":
-        renderer = "realtime" if apple_silicon() or dev == "cuda" else "full"
+        renderer = "realtime" if dev == "cuda" else "full"
     if renderer == "full":
         return TorchRenderer("full", dev), f"torch-{dev}"
-    if renderer != "realtime":
-        raise ValueError(f"renderer must be 'auto', 'realtime' or 'full', not {renderer!r}")
-    if apple_silicon():
-        try:
-            return CoreMLRenderer(), "coreml"
-        except ImportError:
-            log.warning("coremltools not installed: real-time renderer falls back to PyTorch %s (much slower); "
-                        "pip install coremltools", dev)
-        except RuntimeError as e:  # e.g. macOS 14: the packages use the Core ML 8 opset, which needs macOS 15+
-            log.warning("Core ML renderer unavailable on this macOS (%s); falling back to PyTorch %s. "
-                        "Core ML needs macOS 15 or later.", str(e).splitlines()[0][:160], dev)
-    elif dev == "cuda":
+    if dev == "cuda":
         try:
             return TensorRTRenderer(), "tensorrt"
         except ImportError:
@@ -371,11 +399,12 @@ def device_report(seconds=2.0, renderer="realtime"):
 
 
 def _device_name():
-    if torch.cuda.is_available():
-        return torch.cuda.get_device_name()
     if platform.system() == "Darwin":
         r = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True)
         if r.returncode == 0 and r.stdout.strip():
             return r.stdout.strip()
         log.warning("sysctl failed (%s); reporting the platform name instead", r.stderr.strip())
+    torch = _torch()
+    if torch.cuda.is_available():
+        return torch.cuda.get_device_name()
     return f"{platform.system()} {platform.machine()}"
