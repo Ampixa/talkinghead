@@ -80,8 +80,9 @@ The original motion model is a diffusion transformer (47.8M). It turns audio fea
    - Total 19.4M parameters.
 3. **Train.** L1 on the predicted motion, with the 6 mouth dimensions weighted 4×. Batch 64, learning rate 2e-4,
    30k steps.
-4. **Emotion fine-tune.** 10k more steps at learning rate 1e-4. The extra data is windows made with random emotion
-   settings: 10 h of audio, 64,608 windows. Without it the student follows the emotion control only weakly.
+4. **Emotion fine-tune.** Train L2 for 10k more steps at learning rate 1e-4 on 64,608 training windows in total.
+   These combine the template windows with random-emotion windows generated from 10 h of audio (6,464 utterances).
+   Without this fine-tune the student follows the emotion control only weakly.
 5. **Result:** the emotion control reaches 70–95% of the teacher's effect, up from 40–80%. The student predicts the
    average motion, so it is slightly smoother than any single teacher sample.
 6. **Seven-case gate.** Before emotion fine-tuning, L2 with student audio features passed (mean +0.158 LSE-C,
