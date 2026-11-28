@@ -23,7 +23,10 @@ class ConvFrontEnd(nn.Module):
         for l in self.conv_layers:
             x = l["conv"](x)
             x = l["layer_norm"](x.transpose(1, 2)).transpose(1, 2)
-            x = F.gelu(x)
+            if self.training:
+                x = F.gelu(x)
+            else:
+                torch.ops.aten.gelu_.default(x)  # reuse the full-size frontend activation during inference
         return x.transpose(1, 2)  # [B, T50, 512]
 
 
