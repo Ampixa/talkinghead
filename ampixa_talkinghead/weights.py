@@ -4,6 +4,7 @@ Layout (see MANIFEST.json in the weights folder):
   common/    avatar setup, audio and motion models (every platform)
   coreml/    real-time renderer for Apple silicon (+ decoder_ref.npz for the compute-unit check)
   onnx/      real-time renderer for TensorRT (engines are built from these on first use; *.ref.npz not downloaded)
+  web/       small pipeline networks for ONNX Runtime and the browser (plus browser-only warp/decoder)
   realtime/  real-time renderer as PyTorch weights (fallback when Core ML / TensorRT are unavailable)
   full/      full-quality renderer (PyTorch)
 """

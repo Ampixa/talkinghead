@@ -26,8 +26,9 @@ avatar.speak("speech.wav", "out2.mp4", emotion="happy", head_motion=1.2, gesture
 ## Install
 
 ```bash
-pip install "git+https://github.com/Ampixa/talkinghead.git"                                  # Apple silicon / CPU
-pip install "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git"   # NVIDIA
+pip install "git+https://github.com/Ampixa/talkinghead.git"                                  # Apple silicon (no PyTorch)
+pip install "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git"       # CPU / PyTorch fallback
+pip install "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git"    # NVIDIA (includes PyTorch)
 ```
 
 Weights download from [huggingface.co/ampixa/talkinghead](https://huggingface.co/ampixa/talkinghead) on first use, only
@@ -69,8 +70,10 @@ The examples are Wikimedia Commons photos and FLEURS speech clips; see `examples
 
 ## Options
 
-`Avatar(source, renderer="auto")`: `source` is a photo or a video (25 fps; frames play forward and back to cover
-the audio).
+`Avatar(source, renderer="auto", network_backend="auto")`: `source` is a photo or a video (25 fps; frames play
+forward and back to cover the audio). On Apple silicon, `network_backend="auto"` runs face motion, appearance,
+HuBERT, LMDM and stitching with ONNX Runtime while the renderer uses Core ML, so PyTorch is not loaded. Set
+`network_backend="torch"` (or `AMPIXA_TH_NETWORK_BACKEND=torch`) for A/B testing; that requires the `[torch]` extra.
 
 | renderer | what | where it runs |
 |---|---|---|
@@ -111,7 +114,7 @@ How the backend is chosen:
   batches of 4, with paste-back and the hardware H.264 encoder in a child process.
 - **NVIDIA**: TensorRT engines are built from ONNX on first use and cached per GPU in
   `~/.cache/ampixa_talkinghead/tensorrt/`. Without `tensorrt` installed, PyTorch CUDA is used.
-- **Everything else**: PyTorch on CPU with the full renderer (offline tier).
+- **Everything else**: PyTorch on CPU with the full renderer (offline tier; install the `[torch]` extra).
 
 ## Measured
 
