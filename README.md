@@ -126,16 +126,16 @@ How the backend is chosen:
 | render loop, M4 Pro (Core ML) | 36.5 ms/frame | 12.2 s Nepali clip |
 | render loop, M3 Pro (Core ML) | 39.9 ms/frame | same clip, historical project log |
 | render loop, M2 Ultra (Core ML), macOS 14.6 | 31.6 ms/frame | 213 frames, decoder on CPU+GPU (57.5 dB against reference after NE and ALL each scored 8.9 dB) |
-| whole `speak()` call, M4 Pro | 10.48–10.50 s first call, 7.47–7.52 s second call | weights cached locally, face04 × nepali_male_1 (213 frames) |
-| parent peak RSS, M4 Pro | 943–956 MB | maximum RSS of the rendering Python process during its first `speak()` |
-| process-tree peak RSS, M4 Pro | 1,134–1,163 MB | maximum per-sample sum of parent and live descendants, including compositor and ffmpeg |
+| whole `speak()` call, M4 Pro | 10.47–10.50 s first call, 7.47–7.54 s second call | weights cached locally, face04 × nepali_male_1 (213 frames) |
+| parent peak RSS, M4 Pro | 943–961 MB | maximum RSS of the rendering Python process during its first `speak()` |
+| process-tree peak RSS, M4 Pro | 1,134–1,279 MB | maximum per-sample sum of parent and live descendants, including compositor and ffmpeg |
 | render loop, RTX 3050 Ti laptop (TensorRT) | 40.3 ms/frame median | three calls on two clips (40.0–40.5 ms/frame), later runs up to 44.4. Networks alone took 25.7 ms/frame |
 | whole `speak()` call, RTX 3050 Ti laptop | 10.6 s for an 8.5 s clip | the very first call takes ~3 min: it builds the TensorRT engines |
 | model download | 172.9 MB (Apple), 168 MB (TensorRT) | Apple weights total 172,921,077 bytes, or 172,927,247 bytes including the manifest. Full-quality set 248 MB |
 
 The M4 Pro memory measurements used the same example on macOS 26.5.2 with ONNX Runtime and Core ML. The sampler
 reads RSS in decimal MB with psutil, then waits 3 ms before sampling again. Shared pages can appear in multiple
-processes' RSS. The range shows variation across fresh processes. Whole-call timings come from separate runs
+processes' RSS. Each range covers four fresh processes. Whole-call timings come from separate runs
 without the RSS sampler. [Memory benchmark](benchmarks/rss_gate.py)
 
 The render loop times stitching, warp, decoding and submission to the compositor. Paste-back and encoding run
