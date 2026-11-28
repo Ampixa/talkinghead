@@ -241,18 +241,29 @@ class CoreMLRenderer:
 
     def __init__(self):
         self.warp = _CoreMLModel(weights.path("coreml/warp.mlpackage"), "ALL")
-        ref = np.load(weights.path("coreml/decoder_ref.npz"))
-        x = np.random.default_rng(int(ref["seed"])).standard_normal((1, 256, 64, 64)).astype(np.float32)
-        y = ref["img"].astype(np.float32)
-        for units in ("CPU_AND_NE", "ALL", "CPU_AND_GPU"):  # macOS 14 (k2, M2 Ultra): NE output wrong, GPU correct
-            dec = _CoreMLModel(weights.path("coreml/decoder.mlpackage"), units)
-            got = next(iter(dec.predict({"feat": x}).values()))
-            psnr = 10 * np.log10(1.0 / max(float(np.mean((got - y) ** 2)), 1e-12))
-            if psnr >= NE_MIN_PSNR:
-                break
-            log.warning("Core ML decoder on %s: %.1f dB vs reference (< %.0f), trying the next compute units", units, psnr, NE_MIN_PSNR)
+        with np.load(weights.path("coreml/decoder_ref.npz")) as ref:
+            x = np.random.default_rng(int(ref["seed"])).standard_normal((1, 256, 64, 64)).astype(np.float32)
+            y = ref["img"].astype(np.float32)
+        path = weights.path("coreml/decoder.mlpackage")
+        failures = []
+        first_error = None
+        for units in ("CPU_AND_NE", "ALL", "CPU_AND_GPU"):
+            try:
+                dec = _CoreMLModel(path, units)
+                got = next(iter(dec.predict({"feat": x}).values()))
+                psnr = 10 * np.log10(1.0 / max(float(np.mean((got - y) ** 2)), 1e-12))
+            except Exception as exc:
+                if first_error is None:
+                    first_error = exc
+                reason = f"{type(exc).__name__}: {exc}"
+            else:
+                if psnr >= NE_MIN_PSNR:
+                    break
+                reason = f"{psnr:.1f} dB vs reference (minimum {NE_MIN_PSNR:.0f} dB)"
+            failures.append(f"{units}: {reason}")
+            log.warning("Core ML decoder rejected %s: %s", units, reason)
         else:
-            raise RuntimeError(f"Core ML decoder output is wrong on every compute unit (last {psnr:.1f} dB)")
+            raise RuntimeError("Core ML decoder failed on every compute unit: " + "; ".join(failures)) from first_error
         self.decoder, self.decoder_units, self.decoder_psnr = dec, units, psnr
         log.info("Core ML decoder on %s (%.1f dB vs reference)", units, psnr)
 
@@ -355,19 +366,17 @@ def create(renderer="auto"):
     if renderer not in ("auto", "realtime", "full"):
         raise ValueError(f"renderer must be 'auto', 'realtime' or 'full', not {renderer!r}")
 
-    if apple_silicon():
-        if renderer in ("auto", "realtime"):
+    if apple_silicon() and renderer in ("auto", "realtime"):
+        try:
+            return CoreMLRenderer(), "coreml"
+        except (ImportError, RuntimeError) as coreml_error:
+            log.warning("Core ML renderer unavailable (%s); trying the slower PyTorch renderer", coreml_error)
             try:
-                return CoreMLRenderer(), "coreml"
-            except ImportError:
-                log.warning("coremltools not installed: real-time renderer falls back to PyTorch (much slower); "
-                            "pip install coremltools")
-            except RuntimeError as e:  # e.g. old macOS cannot load the package opset
-                log.warning("Core ML renderer unavailable on this macOS (%s); falling back to PyTorch. "
-                            "Core ML needs macOS 14 or later.", str(e).splitlines()[0][:160])
-        dev = torch_device()
-        kind = "full" if renderer == "full" else "realtime"
-        return TorchRenderer(kind, dev), f"torch-{dev}"
+                dev = torch_device()
+                return TorchRenderer("realtime", dev), f"torch-{dev}"
+            except Exception as fallback_error:
+                raise RuntimeError(f"Core ML renderer failed: {coreml_error}. "
+                                   f"PyTorch fallback failed: {fallback_error}") from fallback_error
 
     dev = torch_device()
     if renderer == "auto":
