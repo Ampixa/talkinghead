@@ -84,24 +84,32 @@ def orchestrate(args):
             raise FileNotFoundError(f"missing input for {name}: face={face}, audio={audio}")
         entry = {"face": str(face), "audio": str(audio)}
         videos = {}
-        for backend in ("torch", "onnx"):
-            video = args.output_dir / f"{name}_{backend}.mp4"
+        variants = (
+            ("torch", args.reference_backend, args.reference_weights),
+            ("onnx", args.candidate_backend, args.candidate_weights),
+        )
+        for label, backend, weight_root in variants:
+            video = args.output_dir / f"{name}_{label}.mp4"
             command = [sys.executable, str(Path(__file__).resolve()), "--worker", "--backend", backend,
                        "--face", str(face), "--audio", str(audio), "--video", str(video)]
-            completed = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, check=False)
+            worker_env = env.copy()
+            if weight_root is not None:
+                worker_env["AMPIXA_TH_WEIGHTS"] = str(weight_root)
+            completed = subprocess.run(command, cwd=root, env=worker_env, capture_output=True, text=True, check=False)
             if completed.returncode:
                 raise RuntimeError(
-                    f"{name}/{backend} failed with exit {completed.returncode}:\n"
+                    f"{name}/{label} ({backend}) failed with exit {completed.returncode}:\n"
                     f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}"
                 )
             lines = [line for line in completed.stdout.splitlines() if line.strip()]
             if not lines:
-                raise RuntimeError(f"{name}/{backend} produced no worker result")
+                raise RuntimeError(f"{name}/{label} ({backend}) produced no worker result")
             try:
-                entry[backend] = json.loads(lines[-1])
+                entry[label] = {"backend": backend, "weights": str(weight_root) if weight_root else None,
+                                **json.loads(lines[-1])}
             except json.JSONDecodeError as exc:
-                raise RuntimeError(f"invalid worker result for {name}/{backend}: {lines[-1]!r}") from exc
-            videos[backend] = video
+                raise RuntimeError(f"invalid worker result for {name}/{label} ({backend}): {lines[-1]!r}") from exc
+            videos[label] = video
         entry["psnr"] = video_psnr(videos["torch"], videos["onnx"])
         result[name] = entry
         print(name, json.dumps(entry["psnr"], sort_keys=True), flush=True)
@@ -119,6 +127,10 @@ def main():
     parser.add_argument("--video", type=Path)
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--output-json", type=Path)
+    parser.add_argument("--reference-backend", choices=("onnx", "torch"), default="torch")
+    parser.add_argument("--candidate-backend", choices=("onnx", "torch"), default="onnx")
+    parser.add_argument("--reference-weights", type=Path)
+    parser.add_argument("--candidate-weights", type=Path)
     args = parser.parse_args()
     if args.worker:
         if not all((args.backend, args.face, args.audio, args.video)):
