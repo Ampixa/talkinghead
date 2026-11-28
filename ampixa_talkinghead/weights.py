@@ -21,24 +21,20 @@ HF_REVISION = "4b65dd2b5df7c69264302a086d09dd999f26a185"  # the published weight
 
 def path(rel):
     """Absolute path of one weights file / package, e.g. path("common/lmdm_student.pt")."""
-    group = rel.split("/", 1)[0]
-    p = _root(group) / rel
-    if not p.exists():
-        raise FileNotFoundError(f"weights file {rel} not found under {p.parent} (set {ENV} to a complete weights folder)")
-    return p
-
-
-def _root(group):
     local = os.environ.get(ENV)
     if local:
         root = Path(local).expanduser()
         if not root.is_dir():
             raise FileNotFoundError(f"{ENV}={local} is not a directory")
-        return root
-    return _download(group)
+    else:
+        root = _download(rel)
+    p = root / rel
+    if not p.exists():
+        raise FileNotFoundError(f"weights file {rel} not found under {p.parent} (set {ENV} to a complete weights folder)")
+    return p
 
 
-def _download(group):
+def _download(rel):
     try:
         from huggingface_hub import snapshot_download
     except ImportError as e:
@@ -47,7 +43,9 @@ def _download(group):
     # local_dir = real files, not the HF cache's symlinks: Core ML cannot compile an .mlpackage whose weight.bin is a
     # symlink ("weight.bin doesn't exist"), found on the first clean install from GitHub + HF (2026-11-26).
     local_dir = Path(os.environ.get("AMPIXA_TH_CACHE", Path.home() / ".cache" / "ampixa_talkinghead" / "weights"))
-    log.info("fetching %s/* from Hugging Face %s into %s", group, HF_REPO, local_dir)
-    return Path(snapshot_download(HF_REPO, revision=HF_REVISION, allow_patterns=[f"{group}/*", "MANIFEST.json"],
-                                  ignore_patterns=["*.ref.npz"],  # ONNX accuracy references: export checks only
-                                  local_dir=local_dir))
+    # Fetch the requested file only. A package such as *.mlpackage is a directory in the repository, so include its
+    # descendants too. Expanding this to the top-level group made Apple download browser-only renderer graphs and
+    # obsolete PyTorch checkpoints; excluding every *.ref.npz also accidentally omitted coreml/decoder_ref.npz.
+    patterns = [rel, f"{rel}/*", "MANIFEST.json"]
+    log.info("fetching %s from Hugging Face %s into %s", rel, HF_REPO, local_dir)
+    return Path(snapshot_download(HF_REPO, revision=HF_REVISION, allow_patterns=patterns, local_dir=local_dir))
