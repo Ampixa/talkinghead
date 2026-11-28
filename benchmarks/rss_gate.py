@@ -1,9 +1,10 @@
-"""Measure parent RSS and pipeline timings with 3 ms sampling."""
+"""Sample parent and process-tree RSS during speak(), with a 3 ms wait between samples."""
 import argparse
 import gc
 import json
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import psutil
@@ -38,26 +39,39 @@ def main():
     setup_s = time.perf_counter() - started
     setup_rss = rss_mb(process)
 
-    peak = setup_rss
     stop = threading.Event()
 
     def sample():
-        nonlocal peak
-        while not stop.wait(0.003):
-            peak = max(peak, process.memory_info().rss / 1e6)
+        parent_peak = tree_peak = setup_rss
+        while not stop.is_set():
+            parent = process.memory_info().rss / 1e6
+            tree = parent
+            for child in process.children(recursive=True):
+                try:
+                    tree += child.memory_info().rss / 1e6
+                except psutil.NoSuchProcess:
+                    continue  # A compositor or encoder can exit between enumeration and measurement.
+            parent_peak = max(parent_peak, parent)
+            tree_peak = max(tree_peak, tree)
+            stop.wait(0.003)
+        return parent_peak, tree_peak
 
-    monitor = threading.Thread(target=sample, daemon=True)
-    monitor.start()
-    try:
-        avatar.speak(args.audio, args.output_video, seed=1)
-    finally:
-        stop.set()
-        monitor.join()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        monitor = pool.submit(sample)
+        started = time.perf_counter()
+        try:
+            avatar.speak(args.audio, args.output_video, seed=1)
+            first_speak_s = time.perf_counter() - started
+        finally:
+            stop.set()
+        parent_peak, tree_peak = monitor.result()
     result = {
         "backend": args.backend,
         "import_rss_mb": round(imported),
         "avatar_rss_mb": round(setup_rss),
-        "speak_peak_rss_mb": round(peak),
+        "speak_peak_rss_mb": round(parent_peak),
+        "speak_tree_peak_rss_mb": round(tree_peak),
+        "first_speak_s": round(first_speak_s, 3),
         "setup_s": round(setup_s, 3),
         **avatar.last_stats,
     }
