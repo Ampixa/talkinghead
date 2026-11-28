@@ -51,9 +51,13 @@ def _coreml_proxy():
     extension MLModel uses internally. Resolve it from installed distribution metadata instead of assuming a
     site-packages layout. If an application imported coremltools first, reuse that registered extension type.
     """
-    for name in ("coremltools.libcoremlpython", "libcoremlpython"):
+    # Public MLModel imports this qualified name. Using a different extension name
+    # initializes pybind11 a second time and breaks subsequent public predictions.
+    bridge_name = "coremltools.libcoremlpython"
+    for name in (bridge_name, "libcoremlpython"):
         module = sys.modules.get(name)
         if module is not None and hasattr(module, "_MLModelProxy"):
+            sys.modules.setdefault(bridge_name, module)
             return module._MLModelProxy
 
     try:
@@ -70,18 +74,18 @@ def _coreml_proxy():
     if len(candidates) != 1:
         raise ImportError(f"expected one coremltools runtime extension, found {len(candidates)}")
     extension = distribution.locate_file(candidates[0])
-    spec = importlib.util.spec_from_file_location("libcoremlpython", extension)
+    spec = importlib.util.spec_from_file_location(bridge_name, extension)
     if spec is None or spec.loader is None:
         raise ImportError(f"cannot load the Core ML runtime extension at {extension}")
-    module = importlib.util.module_from_spec(spec)
     try:
+        module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     except (ImportError, OSError) as e:
         raise ImportError(f"cannot load the Core ML runtime extension at {extension}: {e}") from e
     proxy = getattr(module, "_MLModelProxy", None)
     if proxy is None:
         raise ImportError(f"Core ML runtime extension at {extension} has no _MLModelProxy")
-    sys.modules["libcoremlpython"] = module
+    sys.modules[bridge_name] = module
     return proxy
 
 
