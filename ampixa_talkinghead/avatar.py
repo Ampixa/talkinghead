@@ -97,7 +97,7 @@ class _OneStepMotion:
         a = ck["args"]
         self.net = MotionDecoder(nfeats=265, seq_len=self.seq_frames, latent_dim=a["d"], ff_size=a["ff"],
                                  num_layers=a["layers"], num_heads=8, dropout=0.1, cond_feature_dim=1103)
-        self.net.load_state_dict({k: v.float() for k, v in ck["model"].items()})
+        renderers.copy_state(self.net, ck["model"], "motion student checkpoint")
         self.net.eval()
 
     def setup(self, sampling_timesteps):
@@ -162,10 +162,10 @@ class Avatar:
         frames, is_image = self._load_frames(source)
         dev = renderers.torch_device()
         me = MotionExtractor()
-        me.load_state_dict(renderers.load_state(weights.path("common/motion_extractor.pth")))
+        renderers.load_state_into(me, weights.path("common/motion_extractor.pth"))
         me.eval()
         ae = AppearanceFeatureExtractor()
-        ae.load_state_dict(renderers.load_state(weights.path("common/appearance_extractor.pth")))
+        renderers.load_state_into(ae, weights.path("common/appearance_extractor.pth"))
         ae = ae.to(dev).eval()
         info = {k: [] for k in ("x_s_info_lst", "f_s_lst", "M_c2o_lst", "eye_open_lst", "eye_ball_lst")}
         face, lmk, eyes = FaceLandmarks(), None, None
@@ -261,7 +261,7 @@ class Avatar:
             ck = torch.load(weights.path("common/hubert_student.pt"), map_location="cpu", weights_only=True)
             a = ck["args"]
             m = Student(d=a["d"], layers=a["layers"], ff=a["ff"])
-            m.load_state_dict({k: v.float() for k, v in ck["model"].items()})
+            renderers.copy_state(m, ck["model"], "HuBERT student checkpoint")
             self._audio = m.eval()
         y = np.pad(wav, (0, max(0, n * HOP25 + 400 - len(wav))))
         with torch.no_grad():

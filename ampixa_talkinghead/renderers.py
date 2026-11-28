@@ -106,6 +106,56 @@ def load_state(path):
     return {k: v.float() if torch.is_tensor(v) and torch.is_floating_point(v) else v for k, v in obj.items()}
 
 
+def copy_state(module, state, description="checkpoint"):
+    """Validate and copy a state dict one tensor at a time, without materialising a second converted state dict."""
+    targets = module.state_dict()
+    expected, supplied = set(targets), set(state)
+    missing, unexpected = sorted(expected - supplied), sorted(supplied - expected)
+    if missing or unexpected:
+        raise RuntimeError(f"invalid {description}: missing keys {missing}; unexpected keys {unexpected}")
+    with torch.no_grad():
+        for key, target in targets.items():
+            source = state[key]
+            if not torch.is_tensor(source):
+                raise TypeError(f"invalid {description}: {key!r} is {type(source).__name__}, not a tensor")
+            if source.shape != target.shape:
+                raise RuntimeError(f"invalid {description}: {key!r} has shape {tuple(source.shape)}, "
+                                   f"expected {tuple(target.shape)}")
+            source = source.float() if torch.is_floating_point(source) else source
+            target.copy_(source)
+
+
+def load_state_into(module, path):
+    """Load fp16 or int8 weight-only storage directly into a module, converting only one tensor at a time."""
+    obj = torch.load(path, map_location="cpu", weights_only=True)
+    if not isinstance(obj, dict) or not obj.get("__q8__"):
+        copy_state(module, obj, str(path))
+        return
+    quantized, scales, full = obj["q"], obj["s"], obj["f"]
+    overlap = set(quantized) & set(full)
+    if overlap:
+        raise RuntimeError(f"invalid quantized checkpoint {path}: duplicate keys {sorted(overlap)}")
+    targets = module.state_dict()
+    supplied = set(quantized) | set(full)
+    missing, unexpected = sorted(set(targets) - supplied), sorted(supplied - set(targets))
+    if missing or unexpected:
+        raise RuntimeError(f"invalid quantized checkpoint {path}: missing keys {missing}; unexpected keys {unexpected}")
+    with torch.no_grad():
+        for key, target in targets.items():
+            if key in quantized:
+                q, scale = quantized[key], scales.get(key)
+                if scale is None:
+                    raise RuntimeError(f"invalid quantized checkpoint {path}: {key!r} has no scale")
+                source = q.float() * scale.float().view(-1, *([1] * (q.dim() - 1)))
+            else:
+                source = full[key]
+                source = source.float() if torch.is_floating_point(source) else source
+            if source.shape != target.shape:
+                raise RuntimeError(f"invalid quantized checkpoint {path}: {key!r} has shape {tuple(source.shape)}, "
+                                   f"expected {tuple(target.shape)}")
+            target.copy_(source)
+
+
 def build_warp(a):
     return WarpingNetwork(dense_motion_params={"block_expansion": a["be"], "max_features": a["mf"],
                                                "num_blocks": a.get("nb", 5), "mask_k": a.get("mask_k", 7),
