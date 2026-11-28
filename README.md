@@ -1,6 +1,6 @@
 # talkinghead
 
-Turn one photo and a speech clip into a lip-synced talking-head video. Real time on a laptop, 169 MB, English and Nepali.
+Turn one photo and a speech clip into a lip-synced talking-head video. English and Nepali, with a 172.9 MB model download for real-time rendering on Apple silicon.
 
 **[ampixa.com/talkinghead](https://ampixa.com/talkinghead)** · [try it in your browser](https://ampixa.com/talkinghead/demo) · [weights on Hugging Face](https://huggingface.co/ampixa/talkinghead) · Apache-2.0
 
@@ -18,9 +18,9 @@ avatar.speak("speech.wav", "out2.mp4", emotion="happy", head_motion=1.2, gesture
 ```
 
 - **Real time on Apple silicon**: render loop 36.5 ms/frame on M4 Pro and 39.9 ms/frame on M3 Pro (25 fps video).
-  On an M4 Pro a whole `speak()` call takes about 7.4 s for an 8.5 s clip once the models are loaded.
-- **NVIDIA**: TensorRT render loop 40 ms/frame on an RTX 3050 Ti laptop GPU.
-- **Small**: the real-time model set is a 169 MB download (Core ML) or 168 MB (ONNX for TensorRT); the full-quality set is 248 MB.
+  See the measurements below for whole-call times on the bundled 8.5 s Nepali example.
+- **NVIDIA**: TensorRT render loop 40.0–44.4 ms/frame on an RTX 3050 Ti laptop GPU across recorded runs.
+- **Small**: the real-time model set is a 172.9 MB download (Core ML) or 168 MB (ONNX for TensorRT); the full-quality set is 248 MB.
 - **Lip sync close to the original Ditto, not equal to it**: see [Measured](#measured) for what was measured on which build.
 
 ## Install
@@ -110,8 +110,8 @@ How the backend is chosen:
 
 - **Apple silicon**: Core ML. The warp network runs on all compute units. The decoder runs on the Neural
   Engine if its output matches a stored reference (checked once per load); otherwise it moves to all
-  compute units and then the GPU. On macOS 14 the Neural Engine output is wrong, so the accuracy check skips it and
-  uses the GPU. On M3 Pro the Neural Engine also gives wrong output for this decoder. Frames go through in batches
+  compute units and then the GPU. On the M2 Ultra tested with macOS 14.6, the first two configurations failed the
+  accuracy check and CPU+GPU passed. On M3 Pro the Neural Engine also gives wrong output for this decoder. Frames go through in batches
   of 4, with paste-back and the hardware H.264 encoder in a child process.
 - **NVIDIA**: TensorRT engines are built from ONNX on first use and cached per GPU in
   `~/.cache/ampixa_talkinghead/tensorrt/`. Without `tensorrt` installed, PyTorch CUDA is used.
@@ -124,20 +124,28 @@ How the backend is chosen:
 | | real-time renderer | notes |
 |---|---|---|
 | render loop, M4 Pro (Core ML) | 36.5 ms/frame | 12.2 s Nepali clip |
-| render loop, M3 Pro (Core ML) | 39.9 ms/frame | same clip |
-| whole `speak()` call, M4 Pro | 7.4 s for an 8.5 s clip; 12.9 s on the first call | first call loads the models; `examples/` face04 |
-| parent RSS, M4 Pro | 576 MB after `Avatar()`; 1.12 GB peak in `speak()` | mbp2, macOS 26.5.2; face04 + 8.5 s Nepali clip; 3 ms psutil sampling |
-| compositor RSS, M4 Pro | 158 MB Python child; 98 MB ffmpeg encoder | separate processes, not included in parent RSS |
-| render loop, RTX 3050 Ti laptop (TensorRT) | 40.0-40.5 ms/frame (25 fps, just) | networks alone 25.7 ms; Ryzen 5 5600H CPU does paste-back + encoding |
+| render loop, M3 Pro (Core ML) | 39.9 ms/frame | same clip, historical project log |
+| render loop, M2 Ultra (Core ML), macOS 14.6 | 31.6 ms/frame | 213 frames, decoder on CPU+GPU (57.5 dB against reference after NE and ALL each scored 8.9 dB) |
+| whole `speak()` call, M4 Pro | 10.48–10.50 s first call, 7.47–7.52 s second call | weights cached locally, face04 × nepali_male_1 (213 frames) |
+| parent peak RSS, M4 Pro | 943–956 MB | maximum RSS of the rendering Python process during its first `speak()` |
+| process-tree peak RSS, M4 Pro | 1,134–1,163 MB | maximum per-sample sum of parent and live descendants, including compositor and ffmpeg |
+| render loop, RTX 3050 Ti laptop (TensorRT) | 40.3 ms/frame median | three calls on two clips (40.0–40.5 ms/frame), later runs up to 44.4. Networks alone took 25.7 ms/frame |
 | whole `speak()` call, RTX 3050 Ti laptop | 10.6 s for an 8.5 s clip | the very first call takes ~3 min: it builds the TensorRT engines |
-| model download | 169 MB (Core ML), 168 MB (ONNX) | full-quality set 248 MB |
+| model download | 172.9 MB (Apple), 168 MB (TensorRT) | Apple weights total 172,921,077 bytes, or 172,927,247 bytes including the manifest. Full-quality set 248 MB |
 
-The render loop covers warp, decoder, paste-back and encoding. Audio, motion and model loading are not included; the
-`speak()` rows include them.
+The M4 Pro memory measurements used the same example on macOS 26.5.2 with ONNX Runtime and Core ML. The sampler
+reads RSS in decimal MB with psutil, then waits 3 ms before sampling again. Shared pages can appear in multiple
+processes' RSS. The range shows variation across fresh processes. Whole-call timings come from separate runs
+without the RSS sampler. [Memory benchmark](benchmarks/rss_gate.py)
 
-Lip sync of this exact release (SyncNet LSE-C, higher = more confident sync) has only been checked on single cases so
-far: 4.93 vs 5.12 for the original Ditto on one Nepali case (a small face in a full-body photo). A full benchmark
-of this release is planned.
+The render loop times stitching, warp, decoding and submission to the compositor. Paste-back and encoding run
+concurrently. The loop timer stops before the compositor drains and the audio is muxed. Whole-call times include
+audio, motion, any lazy model loading, compositor drain and muxing. Face setup happens in `Avatar()` before the call.
+
+On the small-face Nepali case, this release scored 4.91 SyncNet LSE-C against 5.12 for original Ditto. An earlier
+build scored 4.93 on the same input. The bundled face04 × Nepali example scores 4.77. Higher LSE-C indicates more
+confident sync. The eight-case [backend comparison](benchmarks/e2e_onnx_gate.py) tests ONNX against PyTorch. A
+full comparison of this release against original Ditto is still pending.
 
 ### Earlier builds
 
@@ -147,10 +155,9 @@ this release uses MediaPipe, which scored 0.11 LSE-C lower on average in a 6-cas
 - **vs the original Ditto, 15 face x clip cases** (Nepali + English, one seed): LSE-C 5.23 vs 5.31. This build had the
   full-quality renderer and the motion model without emotion control.
 - **7-case gate against the original Ditto** (change in LSE-C, mean and lower 95% bound):
-  - full-quality renderer: +0.01 (lower bound -0.24);
-  - real-time renderer shipped here: -0.51 (lower bound -0.77).
-  - The real-time renderer fails the gate (a lower bound below -0.25), and was accepted on visual review. It ran with
-    the original HuBERT audio features, not this release's audio encoder.
+  - full-quality renderer with the student audio encoder and pre-emotion L2 motion model: +0.01 (lower bound -0.24);
+  - real-time renderer shipped here, evaluated with original HuBERT features and pre-emotion L2: -0.51 (lower bound -0.77).
+  - The real-time renderer fails the gate (a lower bound below -0.25), and was accepted on visual review. The two renderer gates used different audio features.
   - A successor renderer scored -0.41 but lost 0.8 LSE-C on a small-face photo and was not shipped.
 - **Against other lip-sync models, 12 HDTF clips, one RTX 4090.** The talkinghead column is that unshipped successor
   renderer, run on PyTorch CUDA fp16:
@@ -160,17 +167,22 @@ this release uses MediaPipe, which scored 0.11 LSE-C lower on average in a 6-cas
 | SyncNet LSE-C (12 clips) | 7.94 | 8.38 | 9.59 | **9.97** | 8.75 |
 | identity (face-embedding similarity to the source) | **0.96** | **0.96** | 0.90 | 0.91 | |
 | ms / frame, whole pipeline (median) | **43.4** (12 clips) | 69.9 (3 clips) | 85.0 (7 clips) | 552 (1 clip) | |
-| peak GPU memory | **1.2 GB** | 1.3 GB | 19.5 GB | 14 GB | |
+| peak GPU memory | **1.16 GiB** | 1.26 GiB | 19.5 GB | 14 GB (logged) | |
 
   - The timing covers face preprocessing, generation, paste-back and writing; model loading is excluded.
-  - The GPU was a shared, time-sliced cloud GPU, and the methods were timed on different numbers of clips.
+  - On the shared, time-sliced RTX 4090, the earlier talkinghead build took 43.4 ms/frame (12-clip median).
+    The project log records 552 ms/frame and 14 GB for one LatentSync clip. That gives about 12.7× the frame rate.
+    The timed clip sets differed from each other and from the 12 common clips used for quality.
+  - Talkinghead used 1.16 GiB of peak allocated GPU memory. LatentSync's logged peak was about 11.3× as large
+    if “14 GB” was decimal, or about 12× if the log meant GiB.
   - Wav2Lip and LatentSync dub a real video (they see the true head motion). talkinghead and Ditto animate one photo.
 
 ## How it was trained
 
-Every large network in Ditto was replaced with a smaller student trained to copy it, on open-licence speech and
-Wikimedia Commons portraits. [TRAIN.md](TRAIN.md) gives the recipe stage by stage: data, targets, settings, results
-and the check each stage had to pass.
+The audio encoder, motion generator and warp are smaller students trained to copy Ditto. Both tiers keep its
+appearance, motion-extraction and stitching weights. The full renderer keeps the original decoder, while the real-time
+renderer uses a pruned decoder. The training record gives the data, settings, gate results and the reasons the
+emotion-capable motion model and real-time renderer shipped after missing their numerical gate. [Training record](TRAIN.md)
 
 ## Responsible use
 
