@@ -1,6 +1,6 @@
 """Shrink exported ONNX graphs for download without changing a single weight value.
 
-  python browser/export/compress_weights.py [--lossy-fp16] web/models/*.onnx
+  python browser/export/compress_weights.py [--lossy-fp16 | --lossy-int8] web/models/*.onnx
 
 The package ships its weights as int8 x per-channel fp16 scale ("__q8__", see renderers.load_state) or as fp16, and
 expands them to fp32 at load. torch.onnx.export stores those fp32 expansions (2-4x larger). For every fp32 initializer
@@ -38,8 +38,32 @@ def as_q8(w, axis):
     return q, s
 
 
-def compress(path, lossy_fp16=False):
-    """lossy_fp16: store every remaining large fp32 weight as fp16 (rounding); the caller must measure the error."""
+def quantize_int8(w):
+    """Return the lowest-MSE symmetric per-axis int8 approximation of ``w``."""
+    best = None
+    for axis in sorted({0, w.ndim - 1}):
+        moved = np.moveaxis(w, axis, 0)
+        flat = moved.reshape(w.shape[axis], -1)
+        scale = np.max(np.abs(flat), axis=1).astype(np.float32) / 127.0
+        scale[scale == 0] = 1.0
+        q_flat = np.clip(np.rint(flat / scale[:, None]), -127, 127).astype(np.int8)
+        restored = q_flat.astype(np.float32) * scale[:, None]
+        mse = float(np.mean((restored - flat) ** 2, dtype=np.float64))
+        q = np.moveaxis(q_flat.reshape(moved.shape), 0, axis)
+        if best is None or mse < best[0]:
+            best = (mse, q, scale, axis)
+    return best[1:]
+
+
+def compress(path, lossy_fp16=False, lossy_int8=False):
+    """Compress weights, optionally rounding all remaining large fp32 weights.
+
+    ``lossy_fp16`` stores unmatched weights as fp16. ``lossy_int8`` instead uses
+    symmetric per-axis int8 weights with a float32 DequantizeLinear scale. The
+    caller must measure end-to-end error for either lossy mode.
+    """
+    if lossy_fp16 and lossy_int8:
+        raise ValueError("lossy_fp16 and lossy_int8 are mutually exclusive")
     m = onnx.load(str(path))
     g = m.graph
     new_inits, new_nodes, stats = [], [], {"q8": 0, "fp16": 0, "fp32": 0}
@@ -68,6 +92,13 @@ def compress(path, lossy_fp16=False):
             break
         if done:
             continue
+        if lossy_int8:
+            q, s, axis = quantize_int8(w)
+            new_inits += [numpy_helper.from_array(q, name + "__q"), numpy_helper.from_array(s, name + "__s")]
+            new_nodes.append(helper.make_node("DequantizeLinear", [name + "__q", name + "__s"], [name], axis=axis,
+                                              name=name + "__dq"))
+            stats["q8"] += 1
+            continue
         h = w.astype(np.float16)
         if lossy_fp16 and not np.isfinite(h).all():
             raise ValueError(f"{name}: fp16 overflow, cannot store lossy fp16")
@@ -92,7 +123,14 @@ def compress(path, lossy_fp16=False):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if len(sys.argv) < 2:
-        sys.exit("usage: compress_weights.py model.onnx [...]")
+        sys.exit("usage: compress_weights.py [--lossy-fp16 | --lossy-int8] model.onnx [...]")
     lossy = "--lossy-fp16" in sys.argv
-    for p in [a for a in sys.argv[1:] if a != "--lossy-fp16"]:
-        compress(Path(p), lossy_fp16=lossy)
+    lossy_int8 = "--lossy-int8" in sys.argv
+    if lossy and lossy_int8:
+        sys.exit("--lossy-fp16 and --lossy-int8 are mutually exclusive")
+    options = {"--lossy-fp16", "--lossy-int8"}
+    paths = [a for a in sys.argv[1:] if a not in options]
+    if not paths:
+        sys.exit("at least one model path is required")
+    for p in paths:
+        compress(Path(p), lossy_fp16=lossy, lossy_int8=lossy_int8)
