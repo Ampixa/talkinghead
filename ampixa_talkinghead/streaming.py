@@ -328,9 +328,9 @@ class StreamSession:
         return self._noises[window]
 
     def _cache_chunk_lips(self, chunk: np.ndarray) -> None:
-        if len(self._pcm) % HOP25 or len(chunk) % HOP25:
-            raise ValueError("lip_mode='chunk' requires push boundaries aligned to 640-sample video frames")
-        frames = len(chunk) // HOP25
+        if len(self._pcm) % HOP25:
+            raise ValueError("lip_mode='chunk' requires each new push to start on a 640-sample video-frame boundary")
+        frames = math.ceil(len(chunk) / HOP25)
         features = self.avatar._audio_features(chunk, frames)
         local_rng = np.random.default_rng(self.seed)
         self.avatar._noise = lambda: local_rng.standard_normal((1, 80, 265), dtype=np.float32)
