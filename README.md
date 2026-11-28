@@ -119,6 +119,12 @@ the default returns all 25 fps. Crop-only applications may set
 `stitching=False` to skip the paste-back boundary correction network; do not
 disable it for `output="pasteback"`.
 
+For fixed, video-frame-aligned TTS units, `lip_mode="chunk"` can use each
+unit's local audio prediction for lip expression while the normal 80/70-frame
+stream still carries pose and motion state. This costs one extra motion-model
+call per push and requires every push boundary to be a multiple of 640 samples;
+the default `"continuous"` mode is cheaper and independent of push boundaries.
+
 The latency contract reflects the networks rather than hiding their buffering:
 
 - The audio encoder needs four 50 fps frames (80 ms) of future audio. The
