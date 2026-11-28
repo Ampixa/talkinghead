@@ -3,12 +3,11 @@
 Pipeline per speak(): audio features (HuBERT student) -> motion (one-step motion model) -> render (see renderers.py)
 -> paste-back + H.264 in a child process (_compositor.py) -> mux the audio.
 
-Memory: everything runs in this process (no stage subprocesses). The research pipeline ran each stage as a
-subprocess because the original audio model alone took 2 GB; with the distilled models one process is simpler and
-avoids re-importing torch per stage, at the cost of a higher peak. Measured on M4 Pro, 12.2 s clip, Core ML: peak RSS
-~0.75 GB after Avatar(), ~1.66 GB during speak() (the audio model's activations, ~0.85 GB, stay in the CPU allocator),
-vs ~1.15 GB for the largest single research stage. Only the compositor runs in a child process (see _compositor.py).
-The renderer stays loaded so repeated speak() calls skip its model load / Core ML compile.
+Memory: everything except compositing runs in this process. Measured on mbp2 (Apple M4 Pro, macOS 26.5.2), face04
+and the 8.5 s Nepali example use 576 MB RSS after Avatar() and peak at 1.12 GB in the parent during speak(). The
+compositor Python child peaks at 158 MB and its separate ffmpeg encoder at 98 MB. These are 3 ms psutil samples;
+allocator state causes run-to-run variation. The renderer stays loaded so repeated speak() calls skip model load and
+Core ML compilation.
 """
 import gc
 import json

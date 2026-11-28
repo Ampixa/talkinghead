@@ -122,6 +122,8 @@ How the backend is chosen:
 | render loop, M4 Pro (Core ML) | 36.5 ms/frame | 12.2 s Nepali clip |
 | render loop, M3 Pro (Core ML) | 39.9 ms/frame | same clip |
 | whole `speak()` call, M4 Pro | 7.4 s for an 8.5 s clip; 12.9 s on the first call | first call loads the models; `examples/` face04 |
+| parent RSS, M4 Pro | 576 MB after `Avatar()`; 1.12 GB peak in `speak()` | mbp2, macOS 26.5.2; face04 + 8.5 s Nepali clip; 3 ms psutil sampling |
+| compositor RSS, M4 Pro | 158 MB Python child; 98 MB ffmpeg encoder | separate processes, not included in parent RSS |
 | render loop, RTX 3050 Ti laptop (TensorRT) | 40.0-40.5 ms/frame (25 fps, just) | networks alone 25.7 ms; Ryzen 5 5600H CPU does paste-back + encoding |
 | whole `speak()` call, RTX 3050 Ti laptop | 10.6 s for an 8.5 s clip | the very first call takes ~3 min: it builds the TensorRT engines |
 | model download | 169 MB (Core ML), 168 MB (ONNX) | full-quality set 248 MB |
