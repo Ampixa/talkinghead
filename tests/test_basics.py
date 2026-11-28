@@ -5,6 +5,7 @@ import numpy as np
 from ampixa_talkinghead._compositor import PutBack
 from ampixa_talkinghead.gestures import gesture_offsets
 from ampixa_talkinghead.ops.get_mask import get_mask
+from ampixa_talkinghead.streaming import StreamSession
 
 
 def test_putback_matches_full_frame_blend():
@@ -23,6 +24,18 @@ def test_putback_matches_full_frame_blend():
 def test_gestures():
     g = gesture_offsets([{"t": 1.0, "type": "nod", "dur": 0.8, "amp": 8}], 100)
     assert len(g) == 100 and not g[0] and "delta_pitch" in g[30]
+
+
+def test_stream_pcm_validation():
+    got = StreamSession._convert_pcm(np.array([-32768, 0, 32767], dtype=np.int16))
+    np.testing.assert_allclose(got, [-1.0, 0.0, 32767 / 32768])
+    np.testing.assert_allclose(StreamSession._convert_pcm(b"\x00\x80\xff\x7f"), got[[0, 2]])
+    with np.testing.assert_raises_regex(ValueError, "even"):
+        StreamSession._convert_pcm(b"x")
+    with np.testing.assert_raises_regex(ValueError, "mono"):
+        StreamSession._convert_pcm(np.zeros((2, 2), dtype=np.float32))
+    with np.testing.assert_raises_regex(ValueError, r"\[-1, 1\]"):
+        StreamSession._convert_pcm(np.array([1.1], dtype=np.float32))
 
 
 if __name__ == "__main__":

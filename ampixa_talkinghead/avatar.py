@@ -260,6 +260,17 @@ class Avatar:
         return info
 
     # ---- speak ----
+    def stream(self, **kwargs):
+        """Create a stateful 16 kHz mono PCM streaming session.
+
+        See :class:`ampixa_talkinghead.streaming.StreamSession` for the input,
+        output and buffering contract.  An Avatar permits one live session at a
+        time because the loaded motion model owns the session's noise callback.
+        """
+        from .streaming import StreamSession
+
+        return StreamSession(self, **kwargs)
+
     def speak(self, audio, out, emotion=None, head_motion=None, gestures=None, seed=1):
         """Render `audio` (any format librosa reads; resampled to 16 kHz) to the mp4 `out`. Returns out as a Path.
 
@@ -345,26 +356,7 @@ class Avatar:
 
     def _render_video(self, motion, n, gest, head_motion, out, audio):
         kw, info = self.kw, self.info
-        if self._render is None:
-            self._render, self.backend = renderers.create(self.renderer_choice)
-            if self.network_backend == "onnx":
-                self._stitch = self._onnx_networks().stitch
-            else:
-                try:
-                    import torch
-                    from .nets.stitching_network import StitchingNetwork
-                except ImportError as exc:
-                    raise ImportError("the PyTorch network backend requires ampixa-talkinghead[torch]") from exc
-                st = StitchingNetwork()
-                sd = torch.load(weights.path("common/stitch_network.pth"), map_location="cpu", weights_only=True)["retarget_shoulder"]
-                st.load_state_dict({k.replace("module.", ""): v.float() for k, v in sd.items()})
-                st.eval()
-
-                def stitch(kp_s, kp_d):
-                    with torch.no_grad():
-                        return st(torch.from_numpy(kp_s), torch.from_numpy(kp_d)).numpy()
-
-                self._stitch = stitch
+        self._ensure_renderer()
         ctrl = dict(kw["overall_ctrl_info"])
         if head_motion != 1.0:
             ctrl["pose_gain"] = float(head_motion)
@@ -409,3 +401,29 @@ class Avatar:
         finally:
             video.unlink(missing_ok=True)
         return {"render_s": round(render_s, 2), "ms_per_frame": round(1000 * loop_s / len(motion), 1)}
+
+    def _ensure_renderer(self):
+        """Load the renderer and stitching network once for file or stream output."""
+        if self._render is not None:
+            return
+        self._render, self.backend = renderers.create(self.renderer_choice)
+        if self.network_backend == "onnx":
+            self._stitch = self._onnx_networks().stitch
+            return
+        try:
+            import torch
+            from .nets.stitching_network import StitchingNetwork
+        except ImportError as exc:
+            raise ImportError("the PyTorch network backend requires ampixa-talkinghead[torch]") from exc
+        stitch_model = StitchingNetwork()
+        state = torch.load(
+            weights.path("common/stitch_network.pth"), map_location="cpu", weights_only=True
+        )["retarget_shoulder"]
+        stitch_model.load_state_dict({key.replace("module.", ""): value.float() for key, value in state.items()})
+        stitch_model.eval()
+
+        def stitch(kp_s, kp_d):
+            with torch.no_grad():
+                return stitch_model(torch.from_numpy(kp_s), torch.from_numpy(kp_d)).numpy()
+
+        self._stitch = stitch

@@ -94,6 +94,51 @@ HuBERT, LMDM and stitching with ONNX Runtime while the renderer uses Core ML, so
 
 `avatar.last_stats` holds the timings of the last `speak()` call.
 
+## Streaming PCM
+
+`Avatar.stream()` accepts 16 kHz mono PCM and returns frames without writing a
+temporary audio or video file:
+
+```python
+session = avatar.stream(seed=1, output="crop")
+for pcm_int16 in tts_chunks:
+    for rendered in session.push(pcm_int16):
+        send_rgb(rendered.index, rendered.crop)  # 512x512 RGB uint8
+for rendered in session.flush():
+    send_rgb(rendered.index, rendered.crop)
+```
+
+PCM may be little-endian int16 bytes, an `int16` numpy array, or a finite float
+array in `[-1, 1]`. `output="pasteback"` returns source-sized RGB frames in
+`rendered.frame`; `output="both"` returns both forms. A session is sequential,
+owns its Avatar until `flush()`, `end()`, or `close()`, and rejects concurrent
+calls instead of corrupting model state. `session.stats` reports first-frame and
+per-push timings. `output_fps=20` deterministically omits every fifth timeline
+frame for a lower-cost live preview while retaining the original frame indices;
+the default returns all 25 fps.
+
+The latency contract reflects the networks rather than hiding their buffering:
+
+- The audio encoder needs four 50 fps frames (80 ms) of future audio. The
+  default also holds two 25 fps motion frames, so a new output frame has about
+  160 ms of acoustic/motion context before inference time.
+- Motion is predicted in 80-frame windows. Consecutive windows advance 70
+  frames, fuse their ten-frame overlap, and carry `Audio2Motion` state through
+  `res`. Before a complete window is available, the session deterministically
+  pads and refines its provisional future; already returned frames are never
+  revised. `motion_lookahead_frames` exposes the latency/quality tradeoff.
+- Core ML and TensorRT render at most four frames per call. A short partial
+  batch may be returned when that is the only stable output, including at
+  startup and flush.
+- Motion noise and blinks are seeded. Scripted gestures are deterministic.
+  The file API's `gestures="auto"` needs the complete clip, so streaming rejects
+  it instead of silently producing a different gesture sequence. If the final
+  length is known, pass `expected_samples` to match the file API's seeded blink
+  timeline; otherwise a deterministic long-running timeline is used.
+
+`flush()` is required: it marks the last encoder context as final and renders
+the tail. Dropping a session with `close()` intentionally discards that tail.
+
 ## Which tier does this machine get?
 
 ```python
