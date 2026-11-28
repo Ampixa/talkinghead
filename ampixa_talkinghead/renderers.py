@@ -47,7 +47,7 @@ def _torch():
 def _coreml_proxy():
     """Load only coremltools' native runtime bridge, not its converter stack.
 
-    Importing the public package eagerly imports converters and costs roughly 130 MB RSS. The bridge is the same
+    Importing the public package eagerly imports its converters and their optional dependencies. The bridge is the same
     extension MLModel uses internally. Resolve it from installed distribution metadata instead of assuming a
     site-packages layout. If an application imported coremltools first, reuse that registered extension type.
     """

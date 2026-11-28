@@ -11,7 +11,8 @@ The whole pipeline in a browser tab: [ampixa.com/talkinghead/demo](https://ampix
 | per-frame warp → decoder → paste-back → H.264 + AAC mp4 | `web/engine.js`, WebCodecs, mp4-muxer |
 
 Models load from [huggingface.co/ampixa/talkinghead](https://huggingface.co/ampixa/talkinghead) (`web/`, `common/`),
-pinned to a commit, and are kept in the browser's Cache Storage after the first visit (168 MB).
+pinned to a commit, and are kept in the browser's Cache Storage after the first visit. The eight ONNX graphs total
+167.9 MB. With the face landmarker and defaults, the model download is 171.7 MB (171,700,729 bytes).
 
 Requirements: WebGPU, WebCodecs and WebAssembly JSPI (recent desktop Chrome or Edge). The page needs a CSP that allows
 `cdn.jsdelivr.net` scripts, `'wasm-unsafe-eval'`, and `connect-src` to `huggingface.co` / `*.hf.co`.

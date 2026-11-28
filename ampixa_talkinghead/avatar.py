@@ -3,11 +3,8 @@
 Pipeline per speak(): audio features (HuBERT student) -> motion (one-step motion model) -> render (see renderers.py)
 -> paste-back + H.264 in a child process (_compositor.py) -> mux the audio.
 
-Memory: everything except compositing runs in this process. Measured on mbp2 (Apple M4 Pro, macOS 26.5.2), face04
-and the 8.5 s Nepali example use 576 MB RSS after Avatar() and peak at 1.12 GB in the parent during speak(). The
-compositor Python child peaks at 158 MB and its separate ffmpeg encoder at 98 MB. These are 3 ms psutil samples;
-allocator state causes run-to-run variation. The renderer stays loaded so repeated speak() calls skip model load and
-Core ML compilation.
+The renderer stays loaded across speak() calls. See README.md for measured parent and process-tree RSS,
+or run benchmarks/rss_gate.py with a representative face and audio clip.
 """
 import gc
 import json
