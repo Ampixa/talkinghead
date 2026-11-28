@@ -32,7 +32,6 @@ AUDIO_LOOKAHEAD_50FPS = 4
 AUDIO_LOOKAHEAD_SAMPLES = AUDIO_LOOKAHEAD_50FPS * (SR // 50)
 AUDIO_RECOMPUTE_CONTEXT = 20  # 25 fps frames; covers transformer + positional-convolution history
 STREAM_OUTPUTS = ("crop", "pasteback", "both")
-LIP_MODES = ("continuous", "chunk")
 
 
 @dataclass(frozen=True)
@@ -80,7 +79,6 @@ class StreamSession:
         motion_lookahead_frames: int = 2,
         output_fps: int = FPS,
         stitching: bool = True,
-        lip_mode: str = "continuous",
     ):
         if output not in STREAM_OUTPUTS:
             raise ValueError(f"output must be one of {STREAM_OUTPUTS}, not {output!r}")
@@ -102,8 +100,6 @@ class StreamSession:
             raise ValueError(f"output_fps must be 20 or {FPS}, not {output_fps!r}")
         if not isinstance(stitching, bool):
             raise TypeError("stitching must be a boolean")
-        if lip_mode not in LIP_MODES:
-            raise ValueError(f"lip_mode must be one of {LIP_MODES}, not {lip_mode!r}")
         if getattr(avatar, "_stream_session", None) is not None:
             raise RuntimeError("this Avatar already has an active streaming session; flush or close it first")
 
@@ -114,7 +110,6 @@ class StreamSession:
         self.motion_lookahead_frames = motion_lookahead_frames
         self.output_fps = output_fps
         self.stitching = stitching
-        self.lip_mode = lip_mode
         self._gesture_spec = list(gestures or [])
         self._pcm = np.empty(0, dtype=np.float32)
         self._feature_cache: np.ndarray | None = None
@@ -131,8 +126,6 @@ class StreamSession:
         self._noises: list[np.ndarray] = []
         self._committed_result: np.ndarray | None = None
         self._next_window = 0
-        self._lip_deltas: dict[int, np.ndarray] = {}
-        self._continuous_d0_exp: np.ndarray | None = None
         self._putback = PutBack() if output in ("pasteback", "both") else None
 
         if head_motion is None:
@@ -144,10 +137,9 @@ class StreamSession:
         self._condition = ConditionHandler(
             use_emo=True, use_sc=True, use_eye_open=True, use_eye_ball=True, seq_frames=80
         )
-        self._emotion = _emotion(emotion, avatar.kw["emo"])
         self._condition.setup(
             avatar.info,
-            self._emotion,
+            _emotion(emotion, avatar.kw["emo"]),
             eye_f0_mode=avatar.kw["eye_f0_mode"],
             ch_info=avatar.kw["ch_info"],
         )
@@ -237,8 +229,6 @@ class StreamSession:
             chunk = self._convert_pcm(pcm_chunk)
             if not len(chunk):
                 return []
-            if self.lip_mode == "chunk":
-                self._cache_chunk_lips(chunk)
             self._pcm = np.concatenate((self._pcm, chunk))
             encoder_stable = max(0, (len(self._pcm) - AUDIO_LOOKAHEAD_SAMPLES) // HOP25)
             stable = max(0, encoder_stable - self.motion_lookahead_frames)
@@ -327,19 +317,6 @@ class StreamSession:
             self._noises.append(self._noise_rng.standard_normal((1, 80, 265), dtype=np.float32))
         return self._noises[window]
 
-    def _cache_chunk_lips(self, chunk: np.ndarray) -> None:
-        if len(self._pcm) % HOP25:
-            raise ValueError("lip_mode='chunk' requires each new push to start on a 640-sample video-frame boundary")
-        frames = math.ceil(len(chunk) / HOP25)
-        features = self.avatar._audio_features(chunk, frames)
-        local_rng = np.random.default_rng(self.seed)
-        self.avatar._noise = lambda: local_rng.standard_normal((1, 80, 265), dtype=np.float32)
-        local = self.avatar._motion_seq(features, self._emotion)[:frames]
-        first = local[0]["exp"]
-        start = len(self._pcm) // HOP25
-        for offset, item in enumerate(local):
-            self._lip_deltas[start + offset] = item["exp"] - first
-
     def _window_condition(self, condition: np.ndarray, start: int) -> np.ndarray:
         window = condition[start:start + self._a2m.seq_frames]
         if not len(window):
@@ -412,11 +389,6 @@ class StreamSession:
         prepared = []
         for offset, item in enumerate(motion):
             index = first_index + offset
-            if self.lip_mode == "chunk" and index in self._lip_deltas:
-                if self._continuous_d0_exp is None:
-                    self._continuous_d0_exp = item["exp"].copy()
-                item = dict(item)
-                item["exp"] = self._continuous_d0_exp + self._lip_deltas.pop(index)
             source = _mirror_index(index, source_count)
             keypoints = self._motion_stitch(
                 info["x_s_info_lst"][source], item, **all_gestures[index]
