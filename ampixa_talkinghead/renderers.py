@@ -11,10 +11,14 @@ repeated for a photo, so it is uploaded once), kp_s / kp_d (B, 21, 3) float32, B
 (B, 3, 512, 512) float32 in [0, 1].
 """
 import hashlib
+import importlib.machinery
+import importlib.metadata
+import importlib.util
 import logging
 import platform
 import re
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -30,6 +34,65 @@ log = logging.getLogger(__name__)
 BATCH = 4  # Core ML / TensorRT decoder batch (measured: batch 4 + child-process compositing = real time on M3/M4 Pro)
 REALTIME_MS = 40.0  # 25 fps
 NE_MIN_PSNR = 40.0  # decoder on the Neural Engine: M4 Pro 51 dB vs PyTorch fp32, M3 Pro 22 dB (wrong output)
+
+
+def _coreml_proxy():
+    """Load only coremltools' native runtime bridge, not its converter stack.
+
+    Importing the public package eagerly imports converters and costs roughly 130 MB RSS. The bridge is the same
+    extension MLModel uses internally. Resolve it from installed distribution metadata instead of assuming a
+    site-packages layout. If an application imported coremltools first, reuse that registered extension type.
+    """
+    for name in ("coremltools.libcoremlpython", "libcoremlpython"):
+        module = sys.modules.get(name)
+        if module is not None and hasattr(module, "_MLModelProxy"):
+            return module._MLModelProxy
+
+    try:
+        distribution = importlib.metadata.distribution("coremltools")
+    except importlib.metadata.PackageNotFoundError as e:
+        raise ImportError("Core ML rendering requires coremltools") from e
+    suffixes = tuple(importlib.machinery.EXTENSION_SUFFIXES)
+    candidates = [
+        path for path in (distribution.files or ())
+        if path.parent.name == "coremltools"
+        and path.name.startswith("libcoremlpython")
+        and path.name.endswith(suffixes)
+    ]
+    if len(candidates) != 1:
+        raise ImportError(f"expected one coremltools runtime extension, found {len(candidates)}")
+    extension = distribution.locate_file(candidates[0])
+    spec = importlib.util.spec_from_file_location("libcoremlpython", extension)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load the Core ML runtime extension at {extension}")
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except (ImportError, OSError) as e:
+        raise ImportError(f"cannot load the Core ML runtime extension at {extension}: {e}") from e
+    proxy = getattr(module, "_MLModelProxy", None)
+    if proxy is None:
+        raise ImportError(f"Core ML runtime extension at {extension} has no _MLModelProxy")
+    sys.modules["libcoremlpython"] = module
+    return proxy
+
+
+class _CoreMLModel:
+    """Small inference-only wrapper over coremltools' native Core ML bridge."""
+
+    def __init__(self, path, compute_units):
+        try:
+            self.proxy = _coreml_proxy()(str(path), compute_units, "", {}, None)
+        except (TypeError, RuntimeError) as e:
+            raise RuntimeError(f"cannot load Core ML model {path} on {compute_units}: {e}") from e
+
+    def predict(self, inputs):
+        try:
+            if isinstance(inputs, list):
+                return self.proxy.batchPredict(inputs)
+            return self.proxy.predict(inputs, None)
+        except (TypeError, RuntimeError) as e:
+            raise RuntimeError(f"Core ML prediction failed: {e}") from e
 
 
 def load_state(path):
@@ -105,13 +168,12 @@ class CoreMLRenderer:
     batch = BATCH
 
     def __init__(self):
-        import coremltools as ct
-        self.warp = ct.models.MLModel(str(weights.path("coreml/warp.mlpackage")), compute_units=ct.ComputeUnit.ALL)
+        self.warp = _CoreMLModel(weights.path("coreml/warp.mlpackage"), "ALL")
         ref = np.load(weights.path("coreml/decoder_ref.npz"))
         x = np.random.default_rng(int(ref["seed"])).standard_normal((1, 256, 64, 64)).astype(np.float32)
         y = ref["img"].astype(np.float32)
         for units in ("CPU_AND_NE", "ALL", "CPU_AND_GPU"):  # macOS 14 (k2, M2 Ultra): NE output wrong, GPU correct
-            dec = ct.models.MLModel(str(weights.path("coreml/decoder.mlpackage")), compute_units=getattr(ct.ComputeUnit, units))
+            dec = _CoreMLModel(weights.path("coreml/decoder.mlpackage"), units)
             got = next(iter(dec.predict({"feat": x}).values()))
             psnr = 10 * np.log10(1.0 / max(float(np.mean((got - y) ** 2)), 1e-12))
             if psnr >= NE_MIN_PSNR:
