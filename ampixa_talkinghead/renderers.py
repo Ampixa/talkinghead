@@ -110,7 +110,7 @@ class CoreMLRenderer:
         ref = np.load(weights.path("coreml/decoder_ref.npz"))
         x = np.random.default_rng(int(ref["seed"])).standard_normal((1, 256, 64, 64)).astype(np.float32)
         y = ref["img"].astype(np.float32)
-        for units in ("CPU_AND_NE", "ALL"):
+        for units in ("CPU_AND_NE", "ALL", "CPU_AND_GPU"):  # macOS 14 (k2, M2 Ultra): NE output wrong, GPU correct
             dec = ct.models.MLModel(str(weights.path("coreml/decoder.mlpackage")), compute_units=getattr(ct.ComputeUnit, units))
             got = next(iter(dec.predict({"feat": x}).values()))
             psnr = 10 * np.log10(1.0 / max(float(np.mean((got - y) ** 2)), 1e-12))
@@ -227,6 +227,9 @@ def create(renderer="auto"):
         except ImportError:
             log.warning("coremltools not installed: real-time renderer falls back to PyTorch %s (much slower); "
                         "pip install coremltools", dev)
+        except RuntimeError as e:  # e.g. macOS 14: the packages use the Core ML 8 opset, which needs macOS 15+
+            log.warning("Core ML renderer unavailable on this macOS (%s); falling back to PyTorch %s. "
+                        "Core ML needs macOS 15 or later.", str(e).splitlines()[0][:160], dev)
     elif dev == "cuda":
         try:
             return TensorRTRenderer(), "tensorrt"
