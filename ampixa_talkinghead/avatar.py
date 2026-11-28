@@ -306,9 +306,12 @@ class Avatar:
     def _audio_features(self, wav, n):
         if self.network_backend == "onnx":
             return self._onnx_networks().audio_features(wav, n)
+        try:
+            import torch
+        except ImportError as exc:
+            raise ImportError("the PyTorch network backend requires ampixa-talkinghead[torch]") from exc
         if self._audio is None:
             try:
-                import torch
                 from .nets.hubert_student import Student
             except ImportError as exc:
                 raise ImportError("the PyTorch network backend requires ampixa-talkinghead[torch]") from exc
