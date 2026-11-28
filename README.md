@@ -115,7 +115,9 @@ owns its Avatar until `flush()`, `end()`, or `close()`, and rejects concurrent
 calls instead of corrupting model state. `session.stats` reports first-frame and
 per-push timings. `output_fps=20` deterministically omits every fifth timeline
 frame for a lower-cost live preview while retaining the original frame indices;
-the default returns all 25 fps.
+the default returns all 25 fps. Crop-only applications may set
+`stitching=False` to skip the paste-back boundary correction network; do not
+disable it for `output="pasteback"`.
 
 The latency contract reflects the networks rather than hiding their buffering:
 

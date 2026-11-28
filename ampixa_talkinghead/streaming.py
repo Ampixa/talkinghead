@@ -78,6 +78,7 @@ class StreamSession:
         expected_samples: int | None = None,
         motion_lookahead_frames: int = 2,
         output_fps: int = FPS,
+        stitching: bool = True,
     ):
         if output not in STREAM_OUTPUTS:
             raise ValueError(f"output must be one of {STREAM_OUTPUTS}, not {output!r}")
@@ -97,6 +98,8 @@ class StreamSession:
             raise ValueError("motion_lookahead_frames must be an integer from 0 through 79")
         if output_fps not in (20, FPS):
             raise ValueError(f"output_fps must be 20 or {FPS}, not {output_fps!r}")
+        if not isinstance(stitching, bool):
+            raise TypeError("stitching must be a boolean")
         if getattr(avatar, "_stream_session", None) is not None:
             raise RuntimeError("this Avatar already has an active streaming session; flush or close it first")
 
@@ -106,6 +109,7 @@ class StreamSession:
         self.expected_samples = None if expected_samples is None else int(expected_samples)
         self.motion_lookahead_frames = motion_lookahead_frames
         self.output_fps = output_fps
+        self.stitching = stitching
         self._gesture_spec = list(gestures or [])
         self._pcm = np.empty(0, dtype=np.float32)
         self._feature_cache: np.ndarray | None = None
@@ -182,7 +186,7 @@ class StreamSession:
             delta_eye_open_n=kw["delta_eye_open_n"],
             fade_out_keys=tuple(kw["fade_out_keys"]),
             fade_type=kw["fade_type"],
-            flag_stitching=kw["flag_stitching"],
+            flag_stitching=kw["flag_stitching"] and self.stitching,
             is_image_flag=avatar.info["is_image_flag"],
             x_s_info=avatar.info["x_s_info_lst"][0],
             d0=None,
