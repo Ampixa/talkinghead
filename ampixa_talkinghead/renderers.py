@@ -186,27 +186,32 @@ def build_decoder(a):
                                                                       "spectral") if k in a})
 
 
-def torch_device():
+def torch_device(attempts=None):
     torch = _torch()
+    reason = "PyTorch reports no available CUDA device"
     if torch.cuda.is_available():
         try:
             major, minor = torch.cuda.get_device_capability()
             arches = torch.cuda.get_arch_list()
-            # Cubins are forward-compatible within a major compute capability. PTX
-            # can JIT on higher capabilities. An empty list needs a real kernel probe.
+            # Cubins are forward-compatible within a major capability. Generic PTX
+            # can JIT on higher capabilities. Probe unrecognized architecture tags.
             supported = not arches
             for arch in arches:
                 match = re.fullmatch(r"(sm|compute)_(\d+)(\d)", arch)
-                if match:
-                    target = int(match[2]), int(match[3])
-                    supported |= (target <= (major, minor) and (match[1] == "compute" or target[0] == major))
+                if match is None:
+                    supported = True
+                    break
+                target = int(match[2]), int(match[3])
+                supported |= target <= (major, minor) and (match[1] == "compute" or target[0] == major)
             if supported:
                 torch.ones(1, device="cuda").add_(1).item()
                 return "cuda"
-            log.warning("PyTorch wheel has %s, cannot execute sm_%d%d; bypassing torch CUDA and TensorRT",
-                        arches, major, minor)
+            reason = f"PyTorch wheel has {arches}, cannot execute sm_{major}{minor}"
         except (RuntimeError, OSError) as exc:
-            log.warning("PyTorch CUDA kernel probe failed: %s; bypassing torch CUDA and TensorRT", exc)
+            reason = f"PyTorch CUDA kernel probe failed: {exc}"
+        log.warning("%s; bypassing torch CUDA and TensorRT", reason)
+    if attempts is not None:
+        attempts.append({"backend": "torch-cuda", "status": "skipped", "reason": reason})
     if torch.backends.mps.is_available():
         return "mps"
     return "cpu"
@@ -417,7 +422,7 @@ class _RendererChain:
         if apple and renderer != "full":
             yield "coreml", CoreMLRenderer
         try:
-            dev = torch_device()
+            dev = torch_device(self.attempts)
         except (ImportError, RuntimeError, OSError) as exc:
             if not fallback or renderer == "full" or explicit:
                 raise

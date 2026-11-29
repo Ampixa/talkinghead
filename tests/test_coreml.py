@@ -82,7 +82,7 @@ def test_decoder_preserves_errors_when_fallback_fails(decoder_probe, monkeypatch
     attempts = decoder_probe({"CPU_AND_NE": original, "ALL": 1.0,
                               "CPU_AND_GPU": RuntimeError("GPU prediction failed")})
 
-    def no_torch():
+    def no_torch(attempts=None):
         raise ImportError("missing torch extra")
 
     monkeypatch.setattr(renderers, "torch_device", no_torch)

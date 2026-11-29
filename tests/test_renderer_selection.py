@@ -22,7 +22,7 @@ def test_runtime_failure_replays_whole_batch(monkeypatch, caplog):
 
     monkeypatch.setattr(renderers, "apple_silicon", lambda: True)
     monkeypatch.setattr(renderers, "CoreMLRenderer", Native)
-    monkeypatch.setattr(renderers, "torch_device", lambda: "cpu")
+    monkeypatch.setattr(renderers, "torch_device", lambda attempts=None: "cpu")
     monkeypatch.setattr(renderers, "TorchRenderer", lambda kind, device: Cpu())
     chain, backend = renderers.create()
     assert backend == "coreml"
@@ -65,7 +65,7 @@ def test_opt_in_fallback_preserves_native_priority(monkeypatch):
 
     monkeypatch.setenv("AMPIXA_TH_ORT_FALLBACK", "cpu")
     monkeypatch.setattr(renderers, "apple_silicon", lambda: False)
-    monkeypatch.setattr(renderers, "torch_device", lambda: "cuda")
+    monkeypatch.setattr(renderers, "torch_device", lambda attempts=None: "cuda")
     monkeypatch.setattr(renderers, "TensorRTRenderer", Native)
     monkeypatch.setattr(onnx_renderer, "OnnxRenderer", lambda name: Cpu())
     chain, name = renderers.create("auto")
