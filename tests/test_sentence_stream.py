@@ -366,14 +366,23 @@ def test_push_lock_timeout_leaves_stream_reusable(avatar, cheap_images):
         assert stream.push(bytes(1280)).frame_count == 1
 
 
-def test_warm_avatar_reuses_and_releases_idle_compositor(avatar, cheap_images):
+def test_warm_avatar_reuses_and_releases_idle_compositor(avatar, cheap_images, tmp_path):
     with avatar.speak_stream() as first:
         piece = first.push(bytes(2560))
         writer = first.writer
     with avatar.speak_stream() as second:
         repeat = second.push(bytes(2560))
         assert second.writer is writer
-    assert piece.mp4 == repeat.mp4
+    # Hardware H.264 can carry session-specific SEI metadata. Compare the
+    # actual decoded video and sound produced by the two fresh reply encoders.
+    decoded = []
+    for i, output in enumerate((piece, repeat)):
+        path = tmp_path / f"reply-{i}.mp4"
+        path.write_bytes(output.mp4)
+        video = subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", str(path),
+                                         "-map", "0:v", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
+        decoded.append((video, pcm_bytes(path, "s16le"), output.frame_count))
+    assert decoded[0] == decoded[1]
     avatar.close_stream_worker()
     assert writer.proc.poll() is not None
     avatar.close_stream_worker()

@@ -123,7 +123,8 @@ def main():
                 if encoder is not None:
                     encoder.close()
                 encoder = last = None
-                print("ready", flush=True)
+                sys.stdout.buffer.write(b"ready\n")
+                sys.stdout.buffer.flush()
                 continue
             size, settings = command
             if encoder is None:
