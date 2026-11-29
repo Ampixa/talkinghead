@@ -309,21 +309,26 @@ def test_hung_encoder_times_out_without_overwriting_output(avatar, cheap_images,
     assert out.read_bytes() == b"existing"
 
 
-def test_preview_changes_motion_without_advancing_clocks(avatar):
+@pytest.mark.parametrize(("cut", "blend"), [(22, 0.0), (23, 0.25)])
+def test_preview_changes_motion_without_advancing_clocks(avatar, cut, blend):
     rng = np.random.default_rng(9)
     audio = rng.uniform(-1, 1, 80 * 640).astype(np.float32)
-    boundary = 23 * 640
+    boundary = cut * 640
     model = sentence_stream._SentenceMotion(avatar, None, 1)
-    actual, _ = model.advance(audio[:boundary], 16000, 23, audio[boundary:])
+    actual, _ = model.advance(audio[:boundary], 16000, cut, audio[boundary:])
     whole, _ = sentence_stream._SentenceMotion(avatar, None, 1).advance(audio, 16000, 80)
     for frame, reference in zip(actual[:-1], whole):
         for key in frame:
             np.testing.assert_array_equal(frame[key], reference[key])
     for key in actual[-1]:
-        expected = .75 * whole[22][key] + .25 * whole[23][key]
+        expected = (1 - blend) * whole[cut - 1][key] + blend * whole[cut][key]
         np.testing.assert_allclose(actual[-1][key], expected, atol=2e-7)
-    assert model.frames == 23
+    assert model.frames == cut
     np.testing.assert_array_equal(model.history, audio[:boundary])
+    following, _ = model.advance(audio[boundary:], 16000, 80)
+    for key in following[0]:
+        expected = (1 - blend) * whole[cut][key] + blend * whole[cut - 1][key]
+        np.testing.assert_allclose(following[0][key], expected, atol=2e-7)
 
 
 def test_preview_is_not_consumed_or_muxed(avatar, cheap_images, tmp_path):

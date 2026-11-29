@@ -123,6 +123,7 @@ class _SentenceMotion:
         self.ch, self.driver = avatar._motion_driver(_emotion(emotion, avatar.kw["emo"]))
         self.rng = np.random.default_rng(seed)
         self.next_window = self.base = self.audio_start = self.frames = 0
+        self.blend_next = False
         self.overlap = self.previous = None
         self.history = np.empty(0, np.float32)
 
@@ -136,6 +137,9 @@ class _SentenceMotion:
         if preview is not None:
             last = (total - 1 + a2m.smo_k_d // 2) // a2m.valid_clip_len * a2m.valid_clip_len
             horizon = last + a2m.seq_frames + _ENCODER_RIGHT
+            # Keep feature extraction on whole model-window boundaries. Shifting
+            # its input shape at each cut changes ONNX rounding even in the interior.
+            horizon = math.ceil(horizon / a2m.seq_frames) * a2m.seq_frames
             limit = math.ceil((horizon - self.audio_start) * rate / FPS)
             model_input = np.concatenate((audio, preview[:max(0, limit - len(audio))]))
             available = self.audio_start + (len(model_input) * FPS + rate - 1) // rate
@@ -178,18 +182,24 @@ class _SentenceMotion:
             anchor = (result[:, self.frames - 1 - base:self.frames - base]
                       if self.had_preview else new[:, :1])
             new[:, :length] += (self.previous - anchor) * fade
-            if self.had_preview:
+            if self.blend_next:
                 new[:, :1] += 0.25 * (self.previous - new[:, :1])
-        self.had_preview = preview is not None
         if new.shape[1]:
+            self.had_preview = preview is not None
+            self.blend_next = False
             self.previous = new[:, -1:].copy()
-            # A two-frame crossfade shares the correction across the cut.
-            # Neither endpoint is held, and the adjacent phonemes stay intact.
             if end > total - base:
-                new[:, -1:] += 0.25 * (result[:, total-base:total-base+1] - self.previous)
+                # Preserve a natural transition. Blend the two boundary frames only
+                # when the predicted step is faster than this piece's usual motion.
+                step = result[:, total-base:total-base+1] - self.previous
+                self.blend_next = (new.shape[1] == 1 or
+                                   np.mean(step**2) > np.mean(np.diff(new, axis=1)**2))
+                if self.blend_next:
+                    new[:, -1:] += 0.25 * step
         # Keep a frame-aligned native-rate suffix, including resampler history.
         period = FPS // math.gcd(FPS, rate)
-        keep_from = max(0, self.next_window - _ENCODER_LEFT) // period * period
+        keep_from = max(0, self.next_window - _ENCODER_LEFT) // a2m.seq_frames * a2m.seq_frames
+        keep_from -= keep_from % period
         self.history = audio[(keep_from - self.audio_start) * rate // FPS:].copy()
         self.audio_start, self.frames = keep_from, total
         return a2m.cvt_fmt(new), y[:math.ceil(len(audio) * SR / rate)]
