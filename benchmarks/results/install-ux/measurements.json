@@ -2057,7 +2057,7 @@
       "method": "built wheel, fresh venv",
       "backend": "coreml",
       "frames": 215,
-      "ms_per_frame": 62.3
+      "ms_per_frame": 49.5
     },
     {
       "device": "M2 Ultra \u00b7 macOS 14.6",
@@ -2106,7 +2106,7 @@
       "method": "skipped: active compute workload"
     }
   ],
-  "packaging_and_docs": "d4bbb21",
+  "packaging_and_docs": "6742a66",
   "readme_source_pin": "887c7fc0581cd58ec68ab5f3951722befa861109",
   "clean_trt_examples": {
     "warm_venv": {
@@ -2156,6 +2156,6 @@
       }
     }
   },
-  "deviations": "The acceleration candidate is a sibling of main; its test export included main\u2019s issue #2 compatibility fix. Windows ran the same Ditto scorer and weights with a native interpreter and four CPU threads. The first Windows scorer run exited with 0xC0000005 on the seventh pair; completed pairs were retained and every remaining video was scored separately. The initial Windows CPU tool run ended after 15 frames with WinError 32, and the initial private TensorRT engine build failed with LLVM out of memory. Both isolated tool retries subsequently completed. The venv TensorRT smoke test used existing engines; the tool retry built new ones. The Apple numerical matrix used the measured local primary weights and the Windows matrix its native cache; directly downloaded assets matched, with per-file hashes in the data. Windows Git installation needed a retry after a transport failure. The Ubuntu GPU was initially busy, and later its 12 logical CPUs had zero idle capacity. M1 was unavailable. The gate ran under shared load. M4 median whole-process time increased from 34.31 to 37.06 seconds while the preregistered render-loop metric passed. Raw per-case times are provided.",
+  "deviations": "The acceleration candidate is a sibling of main; its test export included main\u2019s issue #2 compatibility fix. Windows ran the same Ditto scorer and weights with a native interpreter and four CPU threads. The first Windows scorer run exited with 0xC0000005 on the seventh pair; completed pairs were retained and every remaining video was scored separately. The initial Windows CPU tool run ended after 15 frames with WinError 32, and the initial private TensorRT engine build failed with LLVM out of memory. Both isolated tool retries subsequently completed. The venv TensorRT smoke test used existing engines; the tool retry built new ones. The Apple numerical matrix used the measured local primary weights and the Windows matrix its native cache; directly downloaded assets matched, with per-file hashes in the data. Windows Git installation needed a retry after a transport failure. The Ubuntu GPU was initially busy, and later its 12 logical CPUs had zero idle capacity. M1 was unavailable. The gate ran under shared load. M4 median whole-process time increased from 34.31 to 37.06 seconds while the preregistered render-loop metric passed. Raw per-case times are provided. Upstream main added ComfyUI documentation during review. The rebased code and dependencies matched the tested tree byte for byte.",
   "decision": "The install branch passed the eight-case pixel, lip-sync and render-loop speed gates on the M4 Pro and RTX 3050 Ti. The isolated CLI rendered the packaged demo on both Apple machines, Windows CPU and Windows TensorRT. Linux CPU remains experimental pending an idle host. The owner\u2019s acceleration commit was excluded because its cache accepted incorrect weights and its RTX median exceeded main by 0.05 ms/frame."
 }

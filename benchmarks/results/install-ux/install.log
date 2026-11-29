@@ -1499,12 +1499,12 @@ decoded video frames: 215 changing transitions: 214 mean adjacent RGB absolute d
 
 [wheel-render-current]
 Using CPython 3.11.15
-Creating virtual environment at: $SCRATCH/final-wheel-venv
-Activate with: source $SCRATCH/final-wheel-venv/bin/activate
-Using Python 3.11.15 environment at: $SCRATCH/final-wheel-venv
-Resolved 66 packages in 535ms
-Prepared 2 packages in 125ms
-Installed 66 packages in 360ms
+Creating virtual environment at: $SCRATCH/rebased-wheel-venv
+Activate with: source $SCRATCH/rebased-wheel-venv/bin/activate
+Using Python 3.11.15 environment at: $SCRATCH/rebased-wheel-venv
+Resolved 66 packages in 21ms
+Prepared 1 package in 8ms
+Installed 66 packages in 430ms
  + absl-py==2.5.1
  + ampixa-talkinghead==0.1.0 (from file:///Users/cdjk/github/talkinghead-wt/install-ux/dist/release-0.1.0/ampixa_talkinghead-0.1.0-py3-none-any.whl)
  + anyio==4.16.0
@@ -1571,16 +1571,16 @@ Installed 66 packages in 360ms
  + typing-extensions==4.16.0
  + tzdata==2026.6
  + urllib3==2.8.0
-Using Python 3.11.15 environment at: $SCRATCH/final-wheel-venv
+Using Python 3.11.15 environment at: $SCRATCH/rebased-wheel-venv
 Checked 66 packages in 2ms
 All installed packages are compatible
 Rendering face15.jpg with english_female_2.wav...
-W0000 00:00:1795953856.710922 79856283 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+W0000 00:00:1795955013.861955 79922720 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
 INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
-W0000 00:00:1795953856.724993 79856292 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
-W0000 00:00:1795953856.741864 79856292 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
-[h264_videotoolbox @ 0x12ef051f0] Color range not set for yuv420p. Using MPEG range.
-final-release.mp4 (215 frames, coreml, 62.3 ms/frame)
+W0000 00:00:1795955013.873076 79922727 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795955013.885279 79922727 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[h264_videotoolbox @ 0x1537051f0] Color range not set for yuv420p. Using MPEG range.
+final-release.mp4 (215 frames, coreml, 49.5 ms/frame)
 ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers
   built with Apple clang version 13.1.6 (clang-1316.0.21.2.5)
   configuration: --prefix=/Volumes/tempdisk/sw --extra-cflags=-fno-stack-check --arch=arm64 --cc=/usr/bin/clang --enable-gpl --enable-libvmaf --enable-libopenjpeg --enable-libopus --enable-libmp3lame --enable-libx264 --enable-libx265 --enable-libvvenc --enable-libvpx --enable-libwebp --enable-libass --enable-libfreetype --enable-fontconfig --enable-libtheora --enable-libvorbis --enable-libsnappy --enable-libaom --enable-libvidstab --enable-libzimg --enable-libsvtav1 --enable-libharfbuzz --enable-libkvazaar --pkg-config-flags=--static --enable-ffplay --enable-neon --enable-runtime-cpudetect --disable-indev=qtkit --disable-indev=x11grab_xcb
@@ -1625,8 +1625,8 @@ Output #0, null, to 'pipe:':
     Metadata:
       encoder         : Lavc63.1.100 pcm_s16le
       handler_name    : SoundHandler
-[out#0/null @ 0x6000022d8900] video:89KiB audio:268KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
-frame=  215 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.60 bitrate=N/A speed=  90x elapsed=0:00:00.09
+[out#0/null @ 0x600003330300] video:89KiB audio:268KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  215 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.60 bitrate=N/A speed= 102x elapsed=0:00:00.08
 decoded video frames: 215 changing transitions: 214 mean adjacent RGB absolute difference: 1.23178
 
 [import-paths]
@@ -1700,13 +1700,13 @@ Creating tar archive
 Building wheel from source distribution...
 installing to build/bdist.macosx-11.0-arm64/wheel
 Copying ampixa_talkinghead.egg-info to build/bdist.macosx-11.0-arm64/wheel/./ampixa_talkinghead-0.1.0-py3.13.egg-info
-Successfully built $SCRATCH/tmp1cotnv8o/built/ampixa_talkinghead-0.1.0.tar.gz
-Successfully built $SCRATCH/tmp1cotnv8o/built/ampixa_talkinghead-0.1.0-py3-none-any.whl
+Successfully built $SCRATCH/tmptwpllagc/built/ampixa_talkinghead-0.1.0.tar.gz
+Successfully built $SCRATCH/tmptwpllagc/built/ampixa_talkinghead-0.1.0-py3-none-any.whl
 Checking
-$SCRATCH/tmp1cotnv8o/built
+$SCRATCH/tmptwpllagc/built
 /ampixa_talkinghead-0.1.0-py3-none-any.whl: PASSED
 Checking
-$SCRATCH/tmp1cotnv8o/built
+$SCRATCH/tmptwpllagc/built
 /ampixa_talkinghead-0.1.0.tar.gz: PASSED
 Name ['ampixa-talkinghead']
 License-Expression ['Apache-2.0 AND MIT AND CC0-1.0 AND CC-BY-4.0']
@@ -1723,12 +1723,22 @@ english_female_2.wav 274638 e5a3bcfed0fc33d60499fac94c0f47a7cdda8f094b2dc1a02f52
 english_male_2.wav 291918 5f138a46ad710a639c563a4085c403e2b7a6935fab4ec2ab199f8cf27c6bff73
 face08.jpg 185422 9421132b6d4d3f50c8098aab5927af362969d9f8e6f5c4dfd5a2cabd791ee011
 face15.jpg 164534 bcea616902cd7d1a4766247f2509935ca54fee3e1635b56711c7e7bdbd28c9a2
-ampixa_talkinghead-0.1.0.tar.gz 862451 34ab0c52016f9c8119f84e56e9a794001fb6930e94737916d91652472f9c1573
-ampixa_talkinghead-0.1.0-py3-none-any.whl 862942 5a8d73eb75fd4cf4471dcc54f3565b7f0d33927f0435f13bb315829037bcdbaf
-replacing previous task build /Users/cdjk/github/talkinghead-wt/install-ux/dist/release-0.1.0/ampixa_talkinghead-0.1.0-py3-none-any.whl 862776 06b56020f0a66cd6d406789bf4d15a5e48b6ee6463c745d727582ce17cf474a3
-replacing previous task build /Users/cdjk/github/talkinghead-wt/install-ux/dist/release-0.1.0/ampixa_talkinghead-0.1.0.tar.gz 862216 6485fda2e5b5e857fe177a7132668b032ab50f0721650fd1d1c796bdcdd7681c
+ampixa_talkinghead-0.1.0.tar.gz 863321 78d669a9a28e5546364ad78ef47ddc299f86fd114dc46e951e55603dc3f75ce6
+ampixa_talkinghead-0.1.0-py3-none-any.whl 863401 339d6f200d254fe2d66e20eed9dfd04ee44a2af7ddc191e54e7b48b23905cf11
+replacing previous task build /Users/cdjk/github/talkinghead-wt/install-ux/dist/release-0.1.0/ampixa_talkinghead-0.1.0-py3-none-any.whl 863020 98230aee00fbf521b5d2c47fac42328eb24ff8811b61325ccfc189378bbd14ff
+replacing previous task build /Users/cdjk/github/talkinghead-wt/install-ux/dist/release-0.1.0/ampixa_talkinghead-0.1.0.tar.gz 862574 70d7ea8fb4075f4f6342e4413bc6c63198ad8e650cca0aaa3b850204d66f1033
 
 [k2-clean]
 completed output 0bc4bb98c5191c97456a66e611eab196a7acb4a0da9e34cf5b22643758eb61da 7309732
 precleanup du 1997648	/Users/k2/instux-20261129
 Removed /Users/k2/instux-20261129 dedicated throwaway install/cache/render; compact log retained on branch; free bytes before/after 165877776384 167124140032
+
+[win-clean]
+Closed test root C:\Users\User\instux-20261129
+output cpu-tool.mp4 3239328 f84d1c580f666a4a82d043ea3ce7871f8da7b18d4ef3b676c387ee0bfc194d4c
+output cpu.mp4 3239328 f84d1c580f666a4a82d043ea3ce7871f8da7b18d4ef3b676c387ee0bfc194d4c
+output tensorrt-tool.mp4 2115462 048599cb58d857b80379d3bc944c36bcc1e1c44f368d08af7069519d16719457
+output tensorrt.mp4 2120402 7ec76e201441a56cbf77ef8c1083aa2dc3e60d9374e40534e3d43cd49c8e86cb
+Free bytes at cleanup start 14483660800
+logical file bytes (includes hardlinks, excludes junction targets) 29363954194
+Removed C:\Users\User\instux-20261129 after test and evidence collection. Free bytes before/after: 14483660800 25938104320

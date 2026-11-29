@@ -16,14 +16,17 @@ Owner: Ampixa / voidash. Codex (GPT-6), session /root, produced these results on
 
 The failed first Windows CPU run left a decodable intermediate with 15 of the requested 215 frames and no muxed output. The real Windows test held a file lock while the CLI unwound, verified the original exception, and confirmed removal when the handle closed. A subsequent clean CPU tool render completed. The retry applies to the CLI's temporary directory. The pre-existing Avatar mux also has its own intermediate unlink, where a simultaneous filesystem failure can still mask a mux exception. This test did not reproduce that combination.
 
+The independent read-only audit approved gate commit 4e3fadc against 41fa7b6 and identified historical wording in the README. Commit c93917a clarifies those earlier scores. While the audit ran, upstream main c93c45c added its ComfyUI README section. The branch was rebased and the prior reviewed history was retained so that the documented Git source pin and original evidence commits stay reachable. Git verified the rebase changed only README.md. The renderer, CLI, network weights and dependencies are identical to the audited sources. Both distributions were rebuilt from 6742a66; install.log includes their strict checks and a fresh isolated render of that wheel. The original audit is retained verbatim in audit.txt.
+
 ## Inventory
 
 Original evidence directory: benchmarks/results/install-ux in the install-ux worktree on mbp2. Verified copies: the local Git worktree and pushed Ampixa/talkinghead install-ux history. This README records its own provenance. SHA-256 and byte counts cover the other retained members.
 
 | File | Purpose | Bytes | SHA-256 |
 |---|---|---:|---|
-| `index.html` | Readable review website, with install, speed, fidelity and warning results. | 10684 | `af1cf63f487d9ba592553c4cad96ba7f04eded7141d67c70b28b74bbb6276fcf` |
-| `measurements.json` | Seeded per-case results, media and model checksums, visual labels, device and install records. | 70981 | `819122046212f634c7e640aea113120f8e9771b5feb4f7479e88ad930659252d` |
-| `install.log` | Installer and encoder output, original failures, later attempts, tests and distribution checks. | 73685 | `6a18378323e7523a6984c2fc6e809d4bb90f0da25812996aa67ce955e0c95b29` |
+| `index.html` | Readable review website, with install, speed, fidelity and warning results. | 10859 | `f694c5f863634aaa5a06cd955ea1d03ac7129a47d9acb6e01e46f9d6d68a734f` |
+| `measurements.json` | Seeded per-case results, media and model checksums, visual labels, device and install records. | 71111 | `a138072a80c5914298926a5f9693d5dbac3ae28992b13dd1ce82754d1cd265ff` |
+| `install.log` | Installer and encoder output, original failures, later attempts, tests and distribution checks. | 74363 | `f222b80d7dfc3f01785db2266a8e2521809b3862caff1d2cdd9b6accb3846029` |
+| `audit.txt` | Independent Codex release verdict and findings. | 8181 | `c6772c7f500528abcd238555bdb67f2efbd93dec14bab8cd12650721bcff68ad` |
 
-Inventory measured 2026-11-29T12:12:40+00:00.
+Inventory measured 2026-11-29T12:24:28+00:00.
