@@ -241,7 +241,10 @@ is the minimum extra startup delay for that reply.
 
 The M2 Ultra (macOS 14.6, Core ML GPU) completed short 1 s and 2 s end-to-end probes with exact audio.
 Its pooled real-time factor was 0.868 versus 0.847 on the preceding stream implementation. On M4 Pro,
-two Mona Lisa clips missed the 40 dB minimum-frame gate. Sentence streaming remains experimental.
+two Mona Lisa clips missed the 40 dB minimum-frame gate. On a Windows RTX 3050 Ti (TensorRT 11.5),
+a one-second warm-up produced all 25 frames and exact PCM. Under CPU and GPU contention the subsequent
+scored reply timed out using the default deadline. Linux NVIDIA streaming throughput is unverified.
+Sentence streaming remains experimental.
 The benchmark supplies up to four seconds of already queued audio. [Benchmark](benchmarks/sentence_stream_gate.py)
 
 ## Which tier does this machine get?
