@@ -15,9 +15,13 @@ def render_worker(args):
     from ampixa_talkinghead import Avatar
 
     started = time.perf_counter()
-    avatar = Avatar(args.face, network_backend=args.backend)
+    avatar = Avatar(args.face, network_backend=args.backend, renderer=args.renderer)
     setup_s = time.perf_counter() - started
     avatar.speak(args.audio, args.video, seed=1)
+    if args.expect and (avatar.backend != args.expect or any(
+        "error" in attempt for attempt in getattr(avatar._render, "attempts", ())
+    )):
+        raise RuntimeError(f"requested {args.expect}, got {avatar.backend}, attempts={getattr(avatar._render, 'attempts', [])}")
     print(json.dumps({"setup_s": round(setup_s, 3), **avatar.last_stats}, separators=(",", ":")))
 
 
@@ -69,9 +73,9 @@ def orchestrate(args):
         "face15_english_female_2": (root / "examples/faces/face15.jpg", root / "examples/audio/english_female_2.wav"),
         "face06_nepali_male_1": (root / "examples/faces/face06.jpg", root / "examples/audio/nepali_male_1.wav"),
         "face06_english_female_2": (root / "examples/faces/face06.jpg", root / "examples/audio/english_female_2.wav"),
-        "monalisa_nepali_male_1": (Path("/Users/cdjk/github/ditto/runs/showcase/faces/monalisa.jpg"),
+        "monalisa_nepali_male_1": (args.monalisa,
                                     root / "examples/audio/nepali_male_1.wav"),
-        "monalisa_english_female_2": (Path("/Users/cdjk/github/ditto/runs/showcase/faces/monalisa.jpg"),
+        "monalisa_english_female_2": (args.monalisa,
                                        root / "examples/audio/english_female_2.wav"),
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -92,10 +96,17 @@ def orchestrate(args):
             video = args.output_dir / f"{name}_{label}.mp4"
             command = [sys.executable, str(Path(__file__).resolve()), "--worker", "--backend", backend,
                        "--face", str(face), "--audio", str(audio), "--video", str(video)]
+            prefix = "reference" if label == "torch" else "candidate"
+            command.extend(["--renderer", getattr(args, prefix + "_renderer")])
+            expected = getattr(args, prefix + "_expect")
+            if expected:
+                command.extend(["--expect", expected])
             worker_env = env.copy()
+            worker_root = (getattr(args, prefix + "_root") or root).resolve()
+            worker_env["PYTHONPATH"] = str(worker_root)
             if weight_root is not None:
                 worker_env["AMPIXA_TH_WEIGHTS"] = str(weight_root)
-            completed = subprocess.run(command, cwd=root, env=worker_env, capture_output=True, text=True, check=False)
+            completed = subprocess.run(command, cwd=worker_root, env=worker_env, capture_output=True, text=True, check=False)
             if completed.returncode:
                 raise RuntimeError(
                     f"{name}/{label} ({backend}) failed with exit {completed.returncode}:\n"
@@ -121,6 +132,13 @@ def orchestrate(args):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--worker", action="store_true")
+    parser.add_argument("--renderer", default="auto")
+    parser.add_argument("--expect")
+    parser.add_argument("--monalisa", type=Path, default=Path.home() / "github/ditto/runs/showcase/faces/monalisa.jpg")
+    for prefix in ("reference", "candidate"):
+        parser.add_argument(f"--{prefix}-root", type=Path)
+        parser.add_argument(f"--{prefix}-renderer", default="auto")
+        parser.add_argument(f"--{prefix}-expect")
     parser.add_argument("--backend", choices=("onnx", "torch"))
     parser.add_argument("--face", type=Path)
     parser.add_argument("--audio", type=Path)
