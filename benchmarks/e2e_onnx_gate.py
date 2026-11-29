@@ -18,11 +18,13 @@ def render_worker(args):
     avatar = Avatar(args.face, network_backend=args.backend, renderer=args.renderer)
     setup_s = time.perf_counter() - started
     avatar.speak(args.audio, args.video, seed=1)
+    if args.backend != avatar.network_backend:
+        raise RuntimeError(f"requested small networks {args.backend}, got {avatar.network_backend}")
     if args.expect and (avatar.backend != args.expect or any(
         "error" in attempt for attempt in getattr(avatar._render, "attempts", ())
     )):
         raise RuntimeError(f"requested {args.expect}, got {avatar.backend}, attempts={getattr(avatar._render, 'attempts', [])}")
-    print(json.dumps({"setup_s": round(setup_s, 3), **avatar.last_stats}, separators=(",", ":")))
+    print(json.dumps({"setup_s": round(setup_s, 3), "network_backend": avatar.network_backend, **avatar.last_stats}, separators=(",", ":")))
 
 
 def video_psnr(reference, candidate):
@@ -66,18 +68,11 @@ def video_psnr(reference, candidate):
 
 def orchestrate(args):
     root = Path(__file__).resolve().parents[1]
-    cases = {
-        "face04_nepali_male_1": (root / "examples/faces/face04.jpg", root / "examples/audio/nepali_male_1.wav"),
-        "face04_english_female_2": (root / "examples/faces/face04.jpg", root / "examples/audio/english_female_2.wav"),
-        "face15_nepali_male_1": (root / "examples/faces/face15.jpg", root / "examples/audio/nepali_male_1.wav"),
-        "face15_english_female_2": (root / "examples/faces/face15.jpg", root / "examples/audio/english_female_2.wav"),
-        "face06_nepali_male_1": (root / "examples/faces/face06.jpg", root / "examples/audio/nepali_male_1.wav"),
-        "face06_english_female_2": (root / "examples/faces/face06.jpg", root / "examples/audio/english_female_2.wav"),
-        "monalisa_nepali_male_1": (args.monalisa,
-                                    root / "examples/audio/nepali_male_1.wav"),
-        "monalisa_english_female_2": (args.monalisa,
-                                       root / "examples/audio/english_female_2.wav"),
-    }
+    faces = {name: root / "examples/faces" / f"{name}.jpg" for name in ("face04", "face15", "face06")}
+    faces["monalisa"] = args.monalisa.resolve()
+    cases = {f"{name}_{clip}": (face, root / "examples/audio" / f"{clip}.wav")
+             for name, face in faces.items() for clip in ("nepali_male_1", "english_female_2")}
+    args.output_dir = args.output_dir.resolve()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     result = {}
     env = os.environ.copy()
@@ -105,7 +100,7 @@ def orchestrate(args):
             worker_root = (getattr(args, prefix + "_root") or root).resolve()
             worker_env["PYTHONPATH"] = str(worker_root)
             if weight_root is not None:
-                worker_env["AMPIXA_TH_WEIGHTS"] = str(weight_root)
+                worker_env["AMPIXA_TH_WEIGHTS"] = str(weight_root.resolve())
             completed = subprocess.run(command, cwd=worker_root, env=worker_env, capture_output=True, text=True, check=False)
             if completed.returncode:
                 raise RuntimeError(
@@ -116,7 +111,7 @@ def orchestrate(args):
             if not lines:
                 raise RuntimeError(f"{name}/{label} ({backend}) produced no worker result")
             try:
-                entry[label] = {"backend": backend, "weights": str(weight_root) if weight_root else None,
+                entry[label] = {"requested_network_backend": backend, "weights": str(weight_root) if weight_root else None,
                                 **json.loads(lines[-1])}
             except json.JSONDecodeError as exc:
                 raise RuntimeError(f"invalid worker result for {name}/{label} ({backend}): {lines[-1]!r}") from exc
@@ -127,6 +122,9 @@ def orchestrate(args):
     text = json.dumps(result, indent=2, sort_keys=True)
     args.output_json.write_text(text + "\n")
     print(text)
+    failed = [name for name, row in result.items() if not row["psnr"]["frame_min_db"] >= 40]
+    if failed:
+        raise SystemExit(f"frame PSNR below 40 dB: {failed}")
 
 
 def main():

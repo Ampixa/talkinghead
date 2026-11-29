@@ -14,6 +14,10 @@ def main():
     parser.add_argument("--scorer", default="/Users/cdjk/github/ditto/tools/syncnet_score.py")
     args = parser.parse_args()
     cases = json.loads(args.e2e_report.read_text())
+    expected = {f"{face}_{audio}" for face in ("face04", "face15", "face06", "monalisa")
+                for audio in ("nepali_male_1", "english_female_2")}
+    if set(cases) != expected:
+        raise ValueError(f"incomplete or unexpected cases: missing={expected - set(cases)}, extra={set(cases) - expected}")
     result = {}
     deltas = []
     for name, case in cases.items():
