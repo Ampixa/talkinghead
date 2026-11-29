@@ -20,7 +20,7 @@ These commands pin the reviewed source revision and install the CLI in its own P
 uv tool install --python 3.11 "git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"
 ```
 
-**Windows CPU tool install, PowerShell (experimental)**. CPU rendering passed in a fresh venv. A separate tool render hit a file lock while the laptop was low on memory.
+**Windows CPU, PowerShell**
 
 ```powershell
 uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"
@@ -50,7 +50,7 @@ The Ubuntu machine was busy during install validation.
 
 The bundled example rendered on an M4 Pro (macOS 26.5.2), an M2 Ultra (macOS 14.6), and a Windows Ryzen 5 5600H
 using CPU-only PyTorch. The same Windows laptop also rendered it on its 4 GB RTX 3050 Ti with TensorRT 11.5 and
-PyTorch 2.5.1+cu121. The shared Ryzen CPU took about 23 minutes of render-loop time for 8.6 seconds of video.
+PyTorch 2.5.1+cu121. On the shared Ryzen CPU, the 8.6-second example took 23 minutes of render-loop time in a fresh venv and 30 minutes with uv tool.
 M1 hardware was unavailable for this install test.
 
 ## Troubleshooting
@@ -62,6 +62,7 @@ M1 hardware was unavailable for this install test.
   include both inputs.
 - **`onnxruntime` has no attribute `set_global_thread_pool_sizes`.** Install the current branch with the command above.
   The package requires ONNX Runtime 1.20+ and uses per-session threads when the global API is absent. [M1 report](https://github.com/Ampixa/talkinghead/issues/2)
+- **Windows runs out of memory or reports a locked temporary MP4.** Free memory before retrying. The first CPU tool run stopped after 15 frames while Windows reported low virtual memory. The current CLI completed the same example on retry.
 - **Offline models.** Set `AMPIXA_TH_WEIGHTS` to a complete local copy of the pinned weights before rendering.
 
 ## Python API
