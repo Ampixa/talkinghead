@@ -423,6 +423,10 @@ class Avatar:
                 comp.abort()
             except OSError:
                 log.exception("could not finish cleaning up the failed compositor")
+            try:
+                video.unlink(missing_ok=True)
+            except OSError:
+                log.exception("could not remove incomplete compositor output %s", video)
             raise
         render_s = time.perf_counter() - t0
         try:
