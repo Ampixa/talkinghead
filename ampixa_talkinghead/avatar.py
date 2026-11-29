@@ -141,6 +141,8 @@ class Avatar:
                 f"(including {NETWORK_BACKEND_ENV})"
             )
         if selected == "auto":
+            if renderer == "onnx" or renderer.startswith("onnx-"):
+                return "onnx"
             return "onnx" if renderers.apple_silicon() and renderer in ("auto", "realtime") else "torch"
         return selected
 
@@ -386,8 +388,9 @@ class Avatar:
         f_s_lst = info["f_s_lst"]
         t0 = time.perf_counter()
         try:
-            for first in range(0, len(motion), render.batch):
-                ids = range(first, min(first + render.batch, len(motion)))
+            batch = render.batch
+            for first in range(0, len(motion), batch):
+                ids = range(first, min(first + batch, len(motion)))
                 kp = [ms(info["x_s_info_lst"][_mirror_index(i, n_src)], motion[i], **gest[i]) for i in ids]
                 src = [_mirror_index(i, n_src) for i in ids]
                 # photo: the same fp32 object every batch, so renderers keep it on the device; video: fp16 -> fp32 per frame
@@ -396,6 +399,7 @@ class Avatar:
                               np.concatenate([k[1] for k in kp]).astype(np.float32))
                 for k, img in zip(src, imgs):
                     comp.composite(k, img, None if photo else (info["img_rgb_lst"][k], info["M_c2o_lst"][k]))
+            self.backend = render.backend
             loop_s = time.perf_counter() - t0
             comp.close()
         except BaseException:

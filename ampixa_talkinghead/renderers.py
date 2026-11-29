@@ -10,6 +10,7 @@ Every renderer takes a batch of frames: f_s = list of B source volumes (1, 32, 1
 repeated for a photo, so it is uploaded once), kp_s / kp_d (B, 21, 3) float32, B <= 4, and returns
 (B, 3, 512, 512) float32 in [0, 1].
 """
+import functools
 import hashlib
 import importlib.machinery
 import importlib.metadata
@@ -187,7 +188,24 @@ def build_decoder(a):
 def torch_device():
     torch = _torch()
     if torch.cuda.is_available():
-        return "cuda"
+        try:
+            major, minor = torch.cuda.get_device_capability()
+            arches = torch.cuda.get_arch_list()
+            # Cubins are forward-compatible within a major compute capability. PTX
+            # can JIT on higher capabilities. An empty list needs a real kernel probe.
+            supported = not arches
+            for arch in arches:
+                match = re.fullmatch(r"(sm|compute)_(\d+)(\d)", arch)
+                if match:
+                    target = int(match[2]), int(match[3])
+                    supported |= (target <= (major, minor) and (match[1] == "compute" or target[0] == major))
+            if supported:
+                torch.ones(1, device="cuda").add_(1).item()
+                return "cuda"
+            log.warning("PyTorch wheel has %s, cannot execute sm_%d%d; bypassing torch CUDA and TensorRT",
+                        arches, major, minor)
+        except (RuntimeError, OSError) as exc:
+            log.warning("PyTorch CUDA kernel probe failed: %s; bypassing torch CUDA and TensorRT", exc)
     if torch.backends.mps.is_available():
         return "mps"
     return "cpu"
@@ -360,35 +378,88 @@ def apple_silicon():
     return platform.system() == "Darwin" and platform.machine() == "arm64"
 
 
-def create(renderer="auto"):
-    """-> (render callable, backend name). renderer: "auto" | "realtime" | "full".
-    auto = realtime on Apple silicon or NVIDIA, full on CPU-only machines (offline tier)."""
-    if renderer not in ("auto", "realtime", "full"):
-        raise ValueError(f"renderer must be 'auto', 'realtime' or 'full', not {renderer!r}")
+class _RendererChain:
+    """Retry the same uncommitted batch before the compositor receives any frames."""
 
-    if apple_silicon() and renderer in ("auto", "realtime"):
+    def __init__(self, renderer):
+        self.attempts = []
+        self.active = None
+        self._candidates = self._choices(renderer)
+        self._advance()
+
+    def _choices(self, renderer):
+        from .onnx_renderer import PROVIDERS, OnnxRenderer, ranked
+
+        if renderer == "onnx" or renderer.startswith("onnx-"):
+            names = tuple(PROVIDERS) if renderer == "onnx" else (renderer.removeprefix("onnx-"),)
+            if any(name not in PROVIDERS for name in names):
+                raise ValueError(f"unknown ONNX renderer {renderer!r}")
+            for name in ranked(names, self.attempts):
+                yield f"onnx-{name}", functools.partial(OnnxRenderer, name)
+            if "cpu" not in names:
+                yield "onnx-cpu", functools.partial(OnnxRenderer, "cpu")
+            renderer = "realtime"
+        elif renderer not in ("auto", "realtime", "full"):
+            raise ValueError(f"unknown renderer {renderer!r}")
+
+        apple = apple_silicon()
+        if apple and renderer != "full":
+            yield "coreml", CoreMLRenderer
+        dev = torch_device()
+        kind = "full" if renderer == "full" or (renderer == "auto" and not apple and dev != "cuda") else "realtime"
+        if dev == "cuda" and kind == "realtime":
+            yield "tensorrt", TensorRTRenderer
+        yield f"torch-{dev}", functools.partial(TorchRenderer, kind, dev)
+        if dev != "cpu":
+            yield "torch-cpu", functools.partial(TorchRenderer, kind, "cpu")
+
+    def _advance(self):
         try:
-            return CoreMLRenderer(), "coreml"
-        except (ImportError, RuntimeError) as coreml_error:
-            log.warning("Core ML renderer unavailable (%s); trying the slower PyTorch renderer", coreml_error)
+            name, factory = next(self._candidates)
+        except (StopIteration, ImportError, RuntimeError, OSError) as exc:
+            failures = [f"{a['backend']}: {a.get('error', a.get('probe_error'))}" for a in self.attempts
+                        if "error" in a or "probe_error" in a]
+            raise RuntimeError(f"no usable renderer ({'; '.join(failures)}): {exc}") from exc
+        try:
+            self.active = factory()
+        except Exception as exc:
+            self._failed(name, "init", exc)
+            self._advance()
+            return
+        self.backend = name
+        self.attempts.append({"backend": name, "status": "loaded"})
+
+    def _failed(self, name, stage, exc):
+        self.active = None
+        self.attempts.append({"backend": name, "stage": stage, "error": str(exc)})
+        log.warning("%s renderer %s failed: %s; trying next backend", name, stage, exc)
+
+    def __getattr__(self, name):
+        # Preserve native renderer diagnostics such as decoder_units and decoder_psnr.
+        return getattr(self.active, name)
+
+    @property
+    def batch(self):
+        return self.active.batch
+
+    def __call__(self, f_s, kp_s, kp_d):
+        while True:
             try:
-                dev = torch_device()
-                return TorchRenderer("realtime", dev), f"torch-{dev}"
-            except Exception as fallback_error:
-                raise RuntimeError(f"Core ML renderer failed: {coreml_error}. "
-                                   f"PyTorch fallback failed: {fallback_error}") from fallback_error
+                size = self.batch
+                if len(f_s) <= size:
+                    return self.active(f_s, kp_s, kp_d)
+                outputs = [self.active(f_s[i:i + size], kp_s[i:i + size], kp_d[i:i + size])
+                           for i in range(0, len(f_s), size)]
+                return np.concatenate(outputs)
+            except Exception as exc:
+                self._failed(self.backend, "run", exc)
+            self._advance()
 
-    dev = torch_device()
-    if renderer == "auto":
-        renderer = "realtime" if dev == "cuda" else "full"
-    if renderer == "full":
-        return TorchRenderer("full", dev), f"torch-{dev}"
-    if dev == "cuda":
-        try:
-            return TensorRTRenderer(), "tensorrt"
-        except ImportError:
-            log.warning("tensorrt not installed: real-time renderer falls back to PyTorch CUDA; pip install tensorrt")
-    return TorchRenderer("realtime", dev), f"torch-{dev}"
+
+def create(renderer="auto"):
+    """Create a renderer. Explicit onnx[-provider] choices opt into experimental providers."""
+    chain = _RendererChain(renderer)
+    return chain, chain.backend
 
 
 def device_report(seconds=2.0, renderer="realtime"):
@@ -406,9 +477,10 @@ def device_report(seconds=2.0, renderer="realtime"):
         render(f_s, kp_s, kp_d)
         frames += len(kp_s)
     ms = 1000 * (time.perf_counter() - t0) / frames
-    used = "full" if backend.startswith("torch") and getattr(render, "kind", "realtime") == "full" else "realtime"
+    backend = render.backend
+    used = getattr(render.active, "kind", "realtime")
     return {"tier": "realtime" if used == "realtime" and ms <= REALTIME_MS else "offline", "backend": backend,
-            "renderer": used, "ms_per_frame": round(ms, 1), "device": _device_name()}
+            "renderer": used, "ms_per_frame": round(ms, 1), "device": _device_name(), "attempts": render.attempts}
 
 
 def _device_name():
@@ -417,7 +489,10 @@ def _device_name():
         if r.returncode == 0 and r.stdout.strip():
             return r.stdout.strip()
         log.warning("sysctl failed (%s); reporting the platform name instead", r.stderr.strip())
-    torch = _torch()
-    if torch.cuda.is_available():
-        return torch.cuda.get_device_name()
+    try:
+        torch = _torch()
+        if torch.cuda.is_available():
+            return torch.cuda.get_device_name()
+    except (ImportError, OSError, RuntimeError) as exc:
+        log.debug("cannot query PyTorch device name: %s", exc)
     return f"{platform.system()} {platform.machine()}"
