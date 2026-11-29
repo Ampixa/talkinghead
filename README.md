@@ -158,7 +158,7 @@ How the backend is chosen:
 
 ## Measured
 
-### This release
+### Earlier release benchmarks
 
 | | real-time renderer | notes |
 |---|---|---|
@@ -181,8 +181,8 @@ The render loop times stitching, warp, decoding and submission to the compositor
 concurrently. The loop timer stops before the compositor drains and the audio is muxed. Whole-call times include
 audio, motion, any lazy model loading, compositor drain and muxing. Face setup happens in `Avatar()` before the call.
 
-On the small-face Nepali case, this release scored 4.91 SyncNet LSE-C against 5.12 for original Ditto. An earlier
-build scored 4.93 on the same input. The repository’s face04 × Nepali example scores 4.77. Higher LSE-C indicates more
+In that benchmark, the small-face Nepali case scored 4.91 SyncNet LSE-C against 5.12 for original Ditto. An earlier
+build scored 4.93 on the same input. That run recorded 4.77 on the repository’s face04 × Nepali example. The install validation measured 4.7080 on the M4 Pro and 4.6047 on the RTX 3050 Ti, matching main on each device. [Install measurements](https://github.com/Ampixa/talkinghead/blob/main/benchmarks/results/install-ux/measurements.json) Higher LSE-C indicates more
 confident sync. The eight-case [backend comparison](https://github.com/Ampixa/talkinghead/blob/main/benchmarks/e2e_onnx_gate.py) tests ONNX against PyTorch. A
 full comparison of this release against original Ditto is still pending.
 
