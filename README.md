@@ -188,7 +188,8 @@ frames go to the compositor. `device_report(renderer="onnx")["attempts"]` shows 
 kernels assigned to an accelerator. `avatar.last_stats["backend"]` identifies the final renderer.
 
 To try ORT only after the native backend fails, set `AMPIXA_TH_ORT_FALLBACK=auto` or name one provider
-(`cpu`, `cuda`, `directml`, `openvino-cpu`, `openvino-gpu`). Explicit `renderer="full"` uses the full PyTorch model.
+(`cpu`, `cuda`, `directml`, `openvino-cpu`, `openvino-gpu`). On a CPU-only machine this opt-in selects the slim
+model ahead of the usual full PyTorch model. Explicit `renderer="full"` selects the full model.
 Before choosing PyTorch CUDA or TensorRT, the package checks the wheel's architecture list and runs a CUDA kernel.
 ORT CUDA has its own kernels. Pascal support depends on the ORT build and driver and is unverified here.
 
