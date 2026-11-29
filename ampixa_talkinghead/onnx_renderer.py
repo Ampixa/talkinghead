@@ -36,9 +36,12 @@ class OnnxRenderer:
         if name == "cuda" and platform.system() == "Windows" and hasattr(ort, "preload_dlls"):
             ort.preload_dlls()
         if name.startswith("openvino-") and platform.system() == "Windows" and importlib.util.find_spec("openvino"):
-            from onnxruntime.tools.add_openvino_win_libs import add_openvino_libs_to_path
-
-            add_openvino_libs_to_path()
+            # The runtime locates DLLs relative to its package, including --target
+            # installs. ORT's separate helper only searches the base site-packages.
+            try:
+                importlib.import_module("openvino")
+            except SystemExit as exc:
+                raise RuntimeError(f"OpenVINO could not locate its runtime libraries: {exc}") from exc
         _ensure_global_pool()
         options = _session_options()
         if getattr(options, "use_per_session_threads", True):

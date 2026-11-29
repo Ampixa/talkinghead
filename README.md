@@ -218,8 +218,8 @@ $env:PYTHONPATH = (Resolve-Path .ort-openvino).Path
 python -c "from ampixa_talkinghead import device_report; print(device_report(renderer='onnx-openvino-cpu'))"
 ```
 
-Use `onnx-openvino-gpu` to request the Intel GPU. On Windows the renderer calls Intel’s DLL discovery
-helper when the Python OpenVINO runtime is present. CUDA needs compatible CUDA and cuDNN libraries.
+Use `onnx-openvino-gpu` to request the OpenVINO GPU device. On Windows the renderer imports the
+OpenVINO runtime to load its bundled DLLs. CUDA needs compatible CUDA and cuDNN libraries.
 The Windows test used PyTorch 2.5.1+cu121 with cuDNN 9.1. Consult the vendor instructions for dependencies of
 other builds. [ORT install guide](https://onnxruntime.ai/docs/install/) ·
 [CUDA compatibility](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html) ·
