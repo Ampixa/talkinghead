@@ -63,12 +63,13 @@ def test_device_report_times_at_least_one_batch(monkeypatch):
     assert renderers.device_report(seconds=1e-15)["ms_per_frame"] >= 0
 
 
-def test_runtime_failure_replays_whole_batch(monkeypatch, caplog):
+@pytest.mark.parametrize("failure", [RuntimeError("lost GPU"), SystemExit("lost GPU")])
+def test_runtime_failure_replays_whole_batch(monkeypatch, caplog, failure):
     class Native:
         batch = 4
 
         def __call__(self, *args):
-            raise RuntimeError("lost GPU")
+            raise failure
 
     class Cpu:
         batch = 1

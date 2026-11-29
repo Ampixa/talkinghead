@@ -469,7 +469,7 @@ class _RendererChain:
                 raise RuntimeError(f"no usable renderer ({'; '.join(failures)}): {exc}") from cause
             try:
                 self.active = factory()
-            except Exception as exc:
+            except (Exception, SystemExit) as exc:
                 self._failed(name, "init", exc)
                 # Keep the exception chain without retaining a half-loaded GPU engine.
                 last_failure = exc.with_traceback(None)
@@ -503,7 +503,7 @@ class _RendererChain:
                 outputs = [self.active(f_s[i:i + size], kp_s[i:i + size], kp_d[i:i + size])
                            for i in range(0, len(f_s), size)]
                 return np.concatenate(outputs)
-            except Exception as exc:
+            except (Exception, SystemExit) as exc:
                 self._failed(self.backend, "run", exc)
             self._advance()
 

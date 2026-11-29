@@ -144,7 +144,7 @@ def ranked(names, attempts):
                     times.append((time.perf_counter() - start) * 1000)
             finally:
                 del render
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:  # some provider DLL loaders call sys.exit()
             attempts.append({"backend": label, "probe_error": str(exc)})
             log.warning("%s probe failed: %s", label, exc)
         else:
