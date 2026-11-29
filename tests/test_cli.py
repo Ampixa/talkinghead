@@ -62,3 +62,16 @@ def test_render_directory_retries_windows_encoder_lock(tmp_path, monkeypatch):
             raise RuntimeError("original render failure")
     assert calls == [scratch, scratch]
     assert not scratch.exists()
+
+
+def test_cleanup_failure_keeps_original_render_error(tmp_path, monkeypatch, caplog):
+    from ampixa_talkinghead import cli
+
+    def denied(path):
+        raise PermissionError("cleanup denied")
+
+    monkeypatch.setattr(cli.shutil, "rmtree", denied)
+    with pytest.raises(RuntimeError, match="original render failure"):
+        with cli._render_directory(tmp_path):
+            raise RuntimeError("original render failure")
+    assert "cleanup denied" in caplog.text

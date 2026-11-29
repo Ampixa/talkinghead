@@ -15,12 +15,13 @@ from . import __version__
 @contextmanager
 def _render_directory(parent):
     path = Path(mkdtemp(dir=parent))
+    completed = False
     try:
         yield path
+        completed = True
     finally:
         # On Windows an exiting ffmpeg process can briefly retain the intermediate MP4.
         # Keep the render exception visible if cleanup also fails.
-        render_error = sys.exc_info()[1]
         for attempt in range(21):
             try:
                 shutil.rmtree(path)
@@ -29,7 +30,7 @@ def _render_directory(parent):
                 if getattr(exc, "winerror", None) == 32 and attempt < 20:
                     time.sleep(0.1)
                     continue
-                if render_error is None:
+                if completed:
                     raise
                 logging.getLogger(__name__).warning("Could not remove %s: %s", path, exc)
                 break
