@@ -17,7 +17,7 @@ import librosa
 import numpy as np
 from scipy.io import wavfile
 
-from ._compositor import PutBack
+from ._compositor import Compositor
 from .avatar import FPS, SR, _emotion
 from .gestures import _prosody_gestures, gesture_offsets
 from .ops.condition_handler import _mirror_index
@@ -55,8 +55,8 @@ def _read_audio(segment):
         raise ValueError("a segment must contain samples in (samples,) or (samples, channels) order")
     if pcm.dtype.name not in _RAW:
         raise TypeError(f"unsupported PCM dtype {pcm.dtype}")
-    if pcm.dtype.kind == "f" and not np.isfinite(pcm).all():
-        raise ValueError("PCM contains non-finite samples")
+    if pcm.dtype.kind == "f" and not (np.isfinite(pcm).all() and pcm.min() >= -1 and pcm.max() <= 1):
+        raise ValueError("floating PCM must be finite and normalized to [-1, 1]")
     pcm = np.ascontiguousarray(pcm.reshape(len(pcm), -1), dtype=pcm.dtype.newbyteorder("<"))
     mono = pcm.mean(axis=1, dtype=np.float64)
     if pcm.dtype.kind in "iu":
@@ -140,8 +140,7 @@ class SentenceStream:
         self.closed = False
         self.samples = self.frames = self.pieces = 0
         self.audio_format = None
-        self.last_image = None
-        self.putback = PutBack()
+        self.writer = None
         with avatar._render_lock:
             self.motion = _SentenceMotion(avatar, emotion, seed)
             avatar._ensure_renderer()
@@ -163,7 +162,7 @@ class SentenceStream:
             self.gestures = [g for g in self.gestures if g["t"] + g["dur"] >= duration - 1 / FPS]
         return gesture_offsets(self.gestures, n, first_frame=self.frames)
 
-    def _images(self, motion, controls):
+    def _render_crops(self, motion, controls):
         av, info = self.avatar, self.avatar.info
         render = av._render
         for i in range(0, len(motion), render.batch):
@@ -174,35 +173,15 @@ class SentenceStream:
             appearance = [info["f_s_lst"][k].astype(np.float32, copy=False) for k in source]
             images = render(appearance, *(np.concatenate(x).astype(np.float32) for x in zip(*pairs)))
             for k, image in zip(source, images):
-                crop = self.putback.to_hwc(image.astype(np.float16, copy=False))
-                yield self.putback(info["img_rgb_lst"][k], crop, info["M_c2o_lst"][k])
+                src = None if info["is_image_flag"] else (info["img_rgb_lst"][k], info["M_c2o_lst"][k])
+                self.writer.composite(k, image, src)
 
-    def _encode(self, images, audio_args, path, started):
+    def _encoder_command(self, audio_args, path):
         h, w = self.avatar.info["img_rgb_lst"][0].shape[:2]
         codec = ["h264_videotoolbox", "-b:v", "10M"] if sys.platform == "darwin" else ["libx264", "-crf", "18"]
-        command = _ffmpeg("-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", FPS,
+        return _ffmpeg("-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", FPS,
                           "-i", "pipe:0", *audio_args, "-c:v", *codec, "-pix_fmt", "yuv420p",
                           "-c:a", self.audio_codec, "-movflags", "+faststart", path)
-        with tempfile.TemporaryFile() as log, subprocess.Popen(command, stdin=subprocess.PIPE, stderr=log) as proc:
-            first = None
-            try:
-                for frame in images:
-                    if first is None:
-                        first = time.perf_counter() - started
-                    proc.stdin.write(memoryview(frame))
-                    self.last_image = frame
-                proc.stdin.close()
-            except BrokenPipeError:
-                proc.wait()
-                log.seek(0)
-                raise RuntimeError(f"segment encoder closed its pipe: {log.read().decode(errors='replace')}")
-            except BaseException:
-                proc.kill()
-                raise
-            if proc.wait():
-                log.seek(0)
-                raise RuntimeError(f"segment encoder failed: {log.read().decode(errors='replace')}")
-        return first
 
     def push(self, segment):
         """Render one WAV path, PCM array/bytes, or (PCM, sample_rate) pair."""
@@ -220,13 +199,22 @@ class SentenceStream:
                 total_samples = self.samples + len(pcm)
                 total = (total_samples * FPS + rate - 1) // rate
                 n = total - self.frames
-                motion, y = self.motion.advance(mono, rate, total)
-                controls = self._controls(y[-math.ceil(len(mono) * SR / rate):], n, rate)
                 raw = self.dir / "segment.pcm"
                 pcm.tofile(raw)
                 args = ["-f", fmt[0], "-ar", rate, "-ac", fmt[2], "-i", raw]
                 path = self.dir / f"{self.pieces}.mp4"
-                first = self._encode(self._images(motion, controls) if n else (self.last_image,), args, path, started)
+                if self.writer is None:
+                    info = self.avatar.info
+                    sources = [(info["img_rgb_lst"][0], info["M_c2o_lst"][0])] if info["is_image_flag"] else []
+                    self.writer = Compositor(None, sources, sentences=True)
+                self.writer.start_segment(self._encoder_command(args, path))
+                motion, y = self.motion.advance(mono, rate, total)
+                controls = self._controls(y[-math.ceil(len(mono) * SR / rate):], n, rate)
+                if n:
+                    self._render_crops(motion, controls)
+                else:
+                    self.writer.hold_frame()
+                first = self.writer.finish_segment() - started
                 piece = SentencePiece(path.read_bytes(), self.frames, n, len(pcm) / rate, first)
                 if self.out is not None:
                     with (self.dir / "audio.pcm").open("ab") as track:
@@ -252,6 +240,8 @@ class SentenceStream:
             try:
                 if not self.samples:
                     raise ValueError("cannot end an empty sentence stream")
+                self.writer.close()
+                self.writer = None
                 if self.out is not None:
                     self._join()
                 return self.out
@@ -279,10 +269,12 @@ class SentenceStream:
         with self.avatar._render_lock:
             if not self.closed:
                 self.closed = True
-                if self.putback.pool:
-                    self.putback.pool.shutdown()
-                self.tmp.cleanup()
-                self.last_image = None
+                try:
+                    if self.writer is not None:
+                        self.writer.abort()
+                finally:
+                    self.writer = None
+                    self.tmp.cleanup()
 
     def __enter__(self):
         return self

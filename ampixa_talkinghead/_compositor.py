@@ -152,9 +152,11 @@ class Compositor:
     """Parent side. composite() queues a frame; a feeder thread pickles it into the child's stdin (the same mechanics
     as multiprocessing.Queue, without re-importing __main__). Child failures surface on the next call / close()."""
 
-    def __init__(self, path, sources, depth=4):
-        self.proc = subprocess.Popen([sys.executable, "-m", "ampixa_talkinghead._compositor", str(path)],
-                                     stdin=subprocess.PIPE)
+    def __init__(self, path, sources, depth=4, *, sentences=False):
+        module = "ampixa_talkinghead._sentence_writer" if sentences else "ampixa_talkinghead._compositor"
+        args = [] if sentences else [str(path)]
+        self.proc = subprocess.Popen([sys.executable, "-m", module, *args], stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE if sentences else None)
         self.jobs = queue.Queue(maxsize=depth)
         self.error = None
         self.thread = threading.Thread(target=self._feed, args=(sources,), daemon=True)
@@ -166,6 +168,8 @@ class Compositor:
             while True:
                 job = self.jobs.get()
                 pickle.dump(job, self.proc.stdin, protocol=pickle.HIGHEST_PROTOCOL)
+                if job == "finish":
+                    self.proc.stdin.flush()  # parent is waiting for the MP4 acknowledgement
                 if job is None:
                     break
             self.proc.stdin.close()
@@ -189,6 +193,29 @@ class Compositor:
 
     def composite(self, source_index, chw, source=None):
         self._put((source_index, chw.astype(np.float16), source))  # half the bytes of fp32, < 0.25 LSB after x255
+
+    def start_segment(self, command):
+        self._put(command)
+
+    def hold_frame(self):
+        self._put("hold")
+
+    def finish_segment(self):
+        self._put("finish")
+        reply = self.proc.stdout.readline()
+        if not reply:
+            raise RuntimeError(f"sentence compositor exited before completing MP4 (exit {self.proc.wait()})")
+        return float(reply)
+
+    def abort(self):
+        self.proc.kill()
+        self.proc.wait()
+        try:
+            self.jobs.put_nowait(None)
+        except queue.Full:
+            # The feeder will hit the closed pipe on its next write.
+            pass
+        self.thread.join()
 
     def close(self):
         self._put(None)
