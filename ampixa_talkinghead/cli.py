@@ -44,7 +44,7 @@ def main(argv=None):
 
             args.output.parent.mkdir(parents=True, exist_ok=True)
             temp = Path(stack.enter_context(TemporaryDirectory(dir=args.output.parent)))
-            print(f"Rendering {photo.name} with {audio.name}…", file=sys.stderr, flush=True)
+            print(f"Rendering {photo.name} with {audio.name}...", file=sys.stderr, flush=True)
             avatar = Avatar(photo)
             video = avatar.speak(audio, temp / "render.mp4")
             video.replace(args.output)
