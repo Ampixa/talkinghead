@@ -204,3 +204,19 @@ with `ValueError("no usable frontal face found ...")`. To bring your own landmar
 ## Licence
 
 Apache-2.0. See `LICENSE` and `NOTICE` for attribution of the upstream code and models.
+
+### Render an MP4 from a local browser extension
+
+Start the server on a different port from SillyTavern. Set the allowed origin to the exact address in
+the browser's address bar, including the scheme and port, without a trailing slash.
+
+```sh
+ampixa-talkinghead-web --no-browser --port 8123 --allow-origin http://127.0.0.1:8000
+curl --fail-with-body -F face=@portrait.jpg -F audio=@speech.wav http://127.0.0.1:8123/api/render -o reply.mp4
+```
+
+`GET /api/health` returns JSON. `POST /api/render` uses the web demo's multipart fields and upload limits
+(10 MiB face, 25 MiB audio). Optional fields include `head_motion` (0–2), `emotion` and `gestures`.
+The response waits for this render and contains its `video/mp4` bytes. Errors use JSON with an
+`error` string, including HTTP 409 while another job is running. Disconnecting discards the response
+but the active render finishes. Browser clients can send a FormData body directly without custom headers.

@@ -83,7 +83,7 @@ class JobManager:
                 return None
             return self._result, str(self._state["download_name"])
 
-    def start(self, inputs: dict[str, Any]) -> str:
+    def _reserve(self) -> str:
         if not self._lock.acquire(blocking=False):
             raise BusyError("A render is already running. Wait for it to finish before starting another.")
 
@@ -98,6 +98,16 @@ class JobManager:
                 "started_at": time.time(),
             }
 
+        return job_id
+
+    def render(self, inputs: dict[str, Any]) -> bytes:
+        """Render in the request thread and return that request's MP4."""
+        result = self._run(self._reserve(), inputs, propagate=True)
+        assert result is not None
+        return result
+
+    def start(self, inputs: dict[str, Any]) -> str:
+        job_id = self._reserve()
         thread = threading.Thread(
             target=self._run,
             args=(job_id, inputs),
@@ -123,7 +133,7 @@ class JobManager:
             if self._state.get("id") == job_id:
                 self._state.update(values)
 
-    def _run(self, job_id: str, inputs: dict[str, Any]) -> None:
+    def _run(self, job_id: str, inputs: dict[str, Any], *, propagate: bool = False) -> bytes | None:
         wall_start = time.perf_counter()
         try:
             with tempfile.TemporaryDirectory(prefix="ampixa-talkinghead-web-") as temp_name:
@@ -180,6 +190,7 @@ class JobManager:
                 render_fps,
                 stats.get("backend", "unknown"),
             )
+            return result
         except Exception as exc:
             log.exception("job %s failed", job_id)
             self._update(
@@ -189,6 +200,9 @@ class JobManager:
                 progress=100,
                 error=f"{type(exc).__name__}: {exc}",
             )
+            if propagate:
+                raise
+            return None
         finally:
             self._lock.release()
 
@@ -211,7 +225,8 @@ class DemoServer(ThreadingHTTPServer):
 
     daemon_threads = True
 
-    def __init__(self, address: tuple[str, int], manager: JobManager):
+    def __init__(self, address: tuple[str, int], manager: JobManager, allow_origin: str | None = None):
+        self.allow_origin = allow_origin
         self.manager = manager
         super().__init__(address, DemoHandler)
 
@@ -252,12 +267,19 @@ class DemoHandler(BaseHTTPRequestHandler):
             self._send_json({"error": "Not found."}, HTTPStatus.NOT_FOUND)
 
     def do_POST(self) -> None:
-        if urlsplit(self.path).path != "/api/jobs":
+        path = urlsplit(self.path).path
+        if path == "/api/render" and self.headers.get("Origin") not in (None, self.server.allow_origin):
+            self._send_json({"error": "Origin does not match --allow-origin."}, HTTPStatus.FORBIDDEN)
+            return
+        if path not in {"/api/jobs", "/api/render"}:
             self._send_json({"error": "Not found."}, HTTPStatus.NOT_FOUND)
             return
         try:
             fields = self._parse_multipart()
             inputs = self._validate_job(fields)
+            if path == "/api/render":
+                self._send_bytes(self.server.manager.render(inputs), "video/mp4")
+                return
             job_id = self.server.manager.start(inputs)
             self._send_json({"id": job_id, "status": "queued"}, HTTPStatus.ACCEPTED)
         except BusyError as exc:
@@ -267,7 +289,7 @@ class DemoHandler(BaseHTTPRequestHandler):
             log.warning("request rejected: %s", exc)
             self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
         except Exception as exc:
-            log.exception("unexpected error while creating a job")
+            log.exception("unexpected render request failure")
             self._send_json({"error": f"Internal server error: {type(exc).__name__}: {exc}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def _parse_multipart(self) -> dict[str, dict[str, Any]]:
@@ -390,6 +412,10 @@ class DemoHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
+        if urlsplit(self.path).path in {"/api/render", "/api/health"}:
+            self.send_header("Vary", "Origin")
+            if self.server.allow_origin and self.headers.get("Origin") == self.server.allow_origin:
+                self.send_header("Access-Control-Allow-Origin", self.server.allow_origin)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         for name, value in (headers or {}).items():
@@ -401,15 +427,16 @@ class DemoHandler(BaseHTTPRequestHandler):
         log.info("%s - %s", self.address_string(), format % args)
 
 
-def create_server(host: str = "127.0.0.1", port: int = 8000) -> DemoServer:
+def create_server(host: str = "127.0.0.1", port: int = 8000, *, allow_origin: str | None = None) -> DemoServer:
     """Create, but do not start, a demo HTTP server."""
-    return DemoServer((host, port), JobManager())
+    return DemoServer((host, port), JobManager(), allow_origin)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run the local ampixa-talkinghead web demo.")
     parser.add_argument("--host", default="127.0.0.1", help="Address to bind (default: 127.0.0.1; use 0.0.0.0 for LAN)")
     parser.add_argument("--port", type=int, default=8000, help="Port to bind (default: 8000)")
+    parser.add_argument("--allow-origin", help="Exact browser origin allowed to read health and submit multipart renders")
     parser.add_argument("--no-browser", action="store_true", help="Do not open the demo in the default browser")
     return parser
 
@@ -418,7 +445,7 @@ def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     try:
-        server = create_server(args.host, args.port)
+        server = create_server(args.host, args.port, allow_origin=args.allow_origin)
     except OSError as exc:
         raise SystemExit(f"Could not bind to {args.host}:{args.port}: {exc}") from exc
     actual_host, actual_port = server.server_address[:2]
