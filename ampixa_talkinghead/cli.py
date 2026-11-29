@@ -1,13 +1,38 @@
 """Render a photo and speech clip with the installed package."""
 import argparse
 import logging
+import shutil
 import sys
-from contextlib import ExitStack
+import time
+from contextlib import ExitStack, contextmanager
 from importlib.resources import as_file, files
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
 
 from . import __version__
+
+
+@contextmanager
+def _render_directory(parent):
+    path = Path(mkdtemp(dir=parent))
+    try:
+        yield path
+    finally:
+        # On Windows an exiting ffmpeg process can briefly retain the intermediate MP4.
+        # Keep the render exception visible if cleanup also fails.
+        render_error = sys.exc_info()[1]
+        for attempt in range(21):
+            try:
+                shutil.rmtree(path)
+                break
+            except OSError as exc:
+                if getattr(exc, "winerror", None) == 32 and attempt < 20:
+                    time.sleep(0.1)
+                    continue
+                if render_error is None:
+                    raise
+                logging.getLogger(__name__).warning("Could not remove %s: %s", path, exc)
+                break
 
 
 def main(argv=None):
@@ -43,7 +68,7 @@ def main(argv=None):
             from . import Avatar
 
             args.output.parent.mkdir(parents=True, exist_ok=True)
-            temp = Path(stack.enter_context(TemporaryDirectory(dir=args.output.parent)))
+            temp = stack.enter_context(_render_directory(args.output.parent))
             print(f"Rendering {photo.name} with {audio.name}...", file=sys.stderr, flush=True)
             avatar = Avatar(photo)
             video = avatar.speak(audio, temp / "render.mp4")
