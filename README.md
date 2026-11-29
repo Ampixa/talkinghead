@@ -254,13 +254,14 @@ M4 Pro comparisons use main’s full CPU default. The full-export row uses separ
 | M4 Pro · CPU only | PyTorch full → ORT CPU | 8 | 8 | 2,676.8 | 2,363.1 | 25.98 | +0.083 / -0.260 | Fail |
 | M4 Pro | Core ML → Core ML | 8 | 8 | 112.8 | 102.6 | identical | +0.000 / +0.000 | Pass |
 | M4 Pro · CPU only | PyTorch full → ORT CPU (full export) | 8 | 8 | 2,676.8 | 1,488.7 | 33.69 | -0.015 / -0.067 | Fail |
-| M4 Pro · CPU only | PyTorch full → ORT full + PyTorch small networks | 4 | 0 | 3,424.7 | 1,501.9 | 34.40 | — / — | Fail |
+| M4 Pro · CPU only | PyTorch full → ORT full + PyTorch small networks | 8 | 8 | 2,676.8 | 1,515.8 | 34.40 | +0.017 / -0.016 | Fail |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CUDA | 8 | 8 | 84.2 | 1,000.5 | 43.90 | -0.002 / -0.060 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML | 8 | 8 | 84.2 | 113.1 | 43.83 | +0.008 / -0.064 | Pass |
-| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU | 8 | 0 | 84.2 | 1,945.9 | 43.84 | — / — | Partial |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU | 8 | 8 | 84.2 | 1,945.9 | 43.84 | +0.010 / -0.042 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → TensorRT | 8 | 8 | 84.2 | 93.6 | identical | +0.000 / +0.000 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (clean install) | 8 | 8 | 84.2 | 119.0 | 43.86 | +0.008 / -0.046 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (initial auto trial) | 8 | 8 | 84.2 | 276.3 | 43.86 | +0.008 / -0.046 | Pass |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (qualified auto trial) | 4 | 0 | 96.3 | 120.1 | 43.86 | — / — | Partial |
 | M2 Ultra | Core ML → ORT CPU | 8 | 8 | 31.8 | 946.8 | 32.23 | -0.008 / -0.024 | Fail |
 | GTX 1650 · Ubuntu | PyTorch CUDA → ORT CUDA | 1 | 0 | 654.5 | 177.0 | 10.03 | — / — | Fail |
 
@@ -269,12 +270,12 @@ every clip Δ ≥ −0.3. Identical denotes zero decoded-frame error. Native spe
 Both Mona Lisa clips missed 40 dB on the M4 Pro Core ML comparison. In the Nepali clip, raw ORT and
 Core ML decoder crops at frame 108 reached 53.22 dB while the decoded RGB frame reached only 34.42 dB.
 M2 Ultra clips ran at low priority in a disposable environment, with breaks between clips on the live host. M1/M2 base, AMD GPUs, Intel iGPUs
-and CPUs with OpenVINO, and actual Pascal hardware remain untested. The shared GTX 1650 yielded to another training job on the first attempt. The later face04/Nepali pair reached 10.03 dB against main. At frames 0, 106 and 212 around 43% of main’s pixels were nearly black, versus about 0.4% in the ORT CUDA render. Both inputs and the decoded comparison were verified.
+and CPUs with OpenVINO, and actual Pascal hardware remain untested. The shared GTX 1650 yielded to another training job on the first attempt. The later face04/Nepali pair reached 10.03 dB against main. At frames 0, 106 and 212 around 43% of main’s pixels were nearly black, versus about 0.4% in the ORT CUDA render. All 213 frames missed 40 dB. SyncNet could not detect a face in frame 0 of main. The candidate scored 4.639 LSE-C, so no paired delta is available.
 
 For the published slim renderer, both converted formats missed the synthetic crop fidelity screen. On M4 Pro and Ryzen 5 5600H, converted fp16 and
 dynamic int8 reached 39.94–39.98 dB and 19.23–19.36 dB respectively on a synthetic crop against
 expanded fp32. The measured renderer uses the published fp16-stored graphs with fp32 computation.
-This probe is separate from the decoded-video gate.
+This probe is separate from the decoded-video gate. On the full export, fp32 and fp16 passed the single face04/Nepali frame and sync checks. Dynamic int8 failed both. The eight-clip fp32 export still failed the image gate on Mona Lisa, including with PyTorch small networks. No new CPU weight format qualified as a general replacement.
 
 [Qualification report](benchmarks/results/onnx-renderer/index.html) ·
 [Per-clip times and scores](benchmarks/results/onnx-renderer/gates.json) ·
