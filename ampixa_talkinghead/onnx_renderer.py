@@ -1,4 +1,5 @@
 """Batch-one realtime warp and decoder exported with fp32 inputs and outputs."""
+import importlib.util
 import json
 import logging
 import platform
@@ -34,6 +35,10 @@ class OnnxRenderer:
             raise RuntimeError(f"{ep} is unavailable in ONNX Runtime {ort.__version__}")
         if name == "cuda" and platform.system() == "Windows" and hasattr(ort, "preload_dlls"):
             ort.preload_dlls()
+        if name.startswith("openvino-") and platform.system() == "Windows" and importlib.util.find_spec("openvino"):
+            from onnxruntime.tools.add_openvino_win_libs import add_openvino_libs_to_path
+
+            add_openvino_libs_to_path()
         _ensure_global_pool()
         options = _session_options()
         if getattr(options, "use_per_session_threads", True):

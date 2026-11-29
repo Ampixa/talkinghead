@@ -208,13 +208,22 @@ $env:PYTHONPATH = (Resolve-Path .ort-cuda).Path
 python -c "from ampixa_talkinghead import device_report; print(device_report(renderer='onnx-cuda'))"
 ```
 
-For DirectML substitute `.ort-directml`, `onnxruntime-directml==1.24.4`, and `onnx-directml` in the commands.
-For Intel OpenVINO substitute `.ort-openvino`, `onnxruntime-openvino==1.24.1`, and `onnx-openvino-cpu`
-or `onnx-openvino-gpu`. CUDA needs compatible CUDA and cuDNN libraries.
+For DirectML on Windows x64, substitute `.ort-directml`, `onnxruntime-directml==1.24.4`, and
+`onnx-directml` in the commands (CPython 3.11–3.14). To try OpenVINO on Windows x64 with CPython
+3.11–3.13, install both the runtime and the EP in the isolated directory so pip resolves their dependencies.
+
+```powershell
+python -m pip install --target .ort-openvino openvino==2025.4.1 onnxruntime-openvino==1.24.1
+$env:PYTHONPATH = (Resolve-Path .ort-openvino).Path
+python -c "from ampixa_talkinghead import device_report; print(device_report(renderer='onnx-openvino-cpu'))"
+```
+
+Use `onnx-openvino-gpu` to request the Intel GPU. On Windows the renderer calls Intel’s DLL discovery
+helper when the Python OpenVINO runtime is present. CUDA needs compatible CUDA and cuDNN libraries.
 The Windows test used PyTorch 2.5.1+cu121 with cuDNN 9.1. Consult the vendor instructions for dependencies of
 other builds. [ORT install guide](https://onnxruntime.ai/docs/install/) ·
 [CUDA compatibility](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html) ·
-[OpenVINO installation](https://onnxruntime.ai/docs/execution-providers/OpenVINO-ExecutionProvider.html)
+[Intel's instructions for this OpenVINO release](https://github.com/intel/onnxruntime/releases/tag/v5.9)
 
 <!-- begin-onnx-qualification -->
 ### ONNX renderer qualification
