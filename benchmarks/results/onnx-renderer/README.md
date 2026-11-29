@@ -117,3 +117,16 @@ During the corrected-wheel trial, CPU also won the production ranking under GPU 
 The corrected-wheel DirectML suite finished 1,712 frames. Its eight accepted candidate MP4s matched the scored outputs from the earlier installed-wheel qualification byte for byte. The weighted render loop was 806.08 ms/frame across changing GPU load. The first four clips took 110.1–114.3 ms/frame, and the last four took 1,399.4–1,623.5 ms/frame. The CPU recovery repeat completed all eight clips at 1,803.08 ms/frame. Its eight candidate MP4s were byte-identical to the original scored CPU recovery clips. Its minimum was 43.82 dB, with mean/worst Δ LSE-C −0.00371/−0.05867. The two provider-specific retests deferred 6 CPU-first probes before rendering (4 in the DirectML series and 2 in the recovery series).
 
 The final independent CLI audit reproduced all 18 group summaries. Its benchmark-only follow-up verified the video digest change in 356e389. Pre- and post-read hashes detect stale files and persistent changes. If another writer replaces a file and restores it during scoring, the two hashes can still match. Each original hardware worker had its own task-owned output directory. Both complete audit texts are in `audit.txt`.
+
+## Closure inventory
+
+The final cleanup removed the job-specific workspaces on all four hosts. The Windows shared weights and original PyTorch files passed the before-and-after checks. The independently observed increases in free space at final removal were mbp2 1.393 GiB, Windows 2.500 GiB, k2 1.324 GiB, GTX 1650 host 6.774 GiB. Earlier removals have separate entries in the receipt. Exact video bytes and temporary runtime states are no longer restorable from those workspaces.
+
+| Retained file | Bytes | SHA-256 or version record |
+|---|---:|---|
+| `gates.json` | 335,613 | `02874b9a4a1434d1d2f9398db55ce9ca09c139e497ecf36381ba54a10f81794d` |
+| `network-probes.json` | 14,889 | `2918a689f03e623ec5ba71caf5d93eec2044c122ab9517ae3033543a413d8d24` |
+| `index.html` | 49,101 | `2df0a4293aa2535e9557b5d24c81166282f292c980b61619c95966507b5e0e1f` |
+| `audit.txt` | 15,419 | `bd87ac260f3d4605059c62a0731d8e2847eb105b3ebfbbed6ab41100e61ae258` |
+| `retention.json` | 146,789 | `40fa9fc98f16fe712fef12977aa3c5e185cef5b604c711b904e8397cfa2f2b0f` |
+| `README.md` | 18,261 | Git records this document’s content and revision. |

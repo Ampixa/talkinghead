@@ -1,10 +1,785 @@
 {
-  "status": "active",
+  "owner": "talkinghead maintainers (cdjk)",
   "job": "8cfc2354",
   "session": "/root",
-  "owner": "talkinghead maintainers (cdjk)",
-  "created_utc": "2026-11-29T17:09:28.295631+00:00",
-  "purpose": "Close the renderer qualification workspaces after independent review.",
+  "created_utc": "2026-11-29T19:02:58.090544+00:00",
+  "status": "reference",
+  "purpose": "Document deletion of disposable qualification workspaces. Numeric reports and independently examined videos supported the release decision.",
+  "restore": "Source, inputs, graph exporter and versioned measurements are identified in README.md and gates.json. Exact deleted video bitstreams, intermediate state and timing history outside the preserved metrics are no longer restorable.",
+  "mbp2_intermediate": [
+    {
+      "at": "2026-11-29T10:39:40.364459+00:00",
+      "reason": "byte-identical reproduced graphs, only original copies needed for experiments",
+      "files": [
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/repro/fp32/decoder.onnx",
+          "size": 62005597,
+          "sha256": "c17b5a154bb73765ded875133db4676fb4c06c835934942e07681d6cb6356f59"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/repro/fp32/warp.onnx",
+          "size": 50865108,
+          "sha256": "f9cc75e4f054c86e556f438bc1a810dc87538a61de44d71b126b4f5541deba7a"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/repro/int8/decoder.onnx",
+          "size": 15777339,
+          "sha256": "00ab3b4009a6d91dbb92b4e10cf14b4e3a0a3f7843d3334e7afef9f28127ae25"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/repro/int8/warp.onnx",
+          "size": 12873312,
+          "sha256": "10310115980af47d39874016b4fa09fac31fc793bfcb78e2e76d91135fbaaca4"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/repro/fp16/decoder.onnx",
+          "size": 31082398,
+          "sha256": "b916f7a05a25c2c86346d9f27573501306c1e2fb3d7419394be9286becf9af92"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/repro/fp16/warp.onnx",
+          "size": 25492133,
+          "sha256": "05c4a4d548c90e94a200c7c74581fd9c5ae68185853f9ac227f86fd236abdcc2"
+        }
+      ]
+    },
+    {
+      "at": "2026-11-29T11:10:56.230890+00:00",
+      "reason": "All local precision sweeps and full graph probes completed. Original or reproducible graphs and metrics identified in benchmark evidence.",
+      "files": [
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-graphs/decoder.onnx",
+          "size": 343561136,
+          "sha256": "4343644f1e965b9718324d0d8d3208c4ca6e24f0005777230d37c5fb1e40792d"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-graphs/warp.onnx",
+          "size": 51035836,
+          "sha256": "1c545894951d865d6457c12e99619323c6c6218226608ee22a4aec85f4c25bf6"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/fp16/decoder.onnx",
+          "size": 31082398,
+          "sha256": "b916f7a05a25c2c86346d9f27573501306c1e2fb3d7419394be9286becf9af92"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/fp16/warp.onnx",
+          "size": 25492133,
+          "sha256": "05c4a4d548c90e94a200c7c74581fd9c5ae68185853f9ac227f86fd236abdcc2"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/fp32/decoder.onnx",
+          "size": 62005597,
+          "sha256": "c17b5a154bb73765ded875133db4676fb4c06c835934942e07681d6cb6356f59"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/fp32/warp.onnx",
+          "size": 50865108,
+          "sha256": "f9cc75e4f054c86e556f438bc1a810dc87538a61de44d71b126b4f5541deba7a"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/int8/decoder.onnx",
+          "size": 15777339,
+          "sha256": "00ab3b4009a6d91dbb92b4e10cf14b4e3a0a3f7843d3334e7afef9f28127ae25"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/int8/warp.onnx",
+          "size": 12873312,
+          "sha256": "10310115980af47d39874016b4fa09fac31fc793bfcb78e2e76d91135fbaaca4"
+        }
+      ],
+      "allocated": 592707584,
+      "before": 17089884160
+    },
+    {
+      "at": "2026-11-29T11:10:56.230890+00:00",
+      "after": 17682989056,
+      "net_free_delta": 593104896,
+      "paths_absent": true
+    },
+    {
+      "at": "2026-11-29T11:27:27.223911+00:00",
+      "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/cv-overlay",
+      "reason": "unused isolated OpenCV import diagnostic; verified original pinned installation after renaming scratch report helper",
+      "allocated": 123760640,
+      "before": 16869691392
+    },
+    {
+      "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/cv-overlay",
+      "net_free_delta": 123265024,
+      "absent": true
+    },
+    {
+      "at": "2026-11-29T11:47:34.267640+00:00",
+      "reason": "Completed alternative wheel probes and intermediate browser review; transfers unpacked on destination, original source and scorer remain available.",
+      "paths": [
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/py311",
+          "size_kib": 109796,
+          "sha256": null
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/ort-new",
+          "size_kib": 64532,
+          "sha256": null
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/review-browser",
+          "size_kib": 2920,
+          "sha256": null
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/base.tar",
+          "size_kib": 10792,
+          "sha256": "86842605a48ef26396636eb55ab21b4fc1e70a9ee86578c601dfea2227dffe3b"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/candidate.tar",
+          "size_kib": 7264,
+          "sha256": "29a42ca830ffe4404e9130f1405ccdca30b0874523e46646fb8ae34fb20706fa"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/scorer.tar",
+          "size_kib": 69892,
+          "sha256": "13b63a8d14e796e98ca156eae3524af38d0f8b7deb9bbbc7cc15497047a77a15"
+        }
+      ],
+      "before": 18940518400
+    },
+    {
+      "absent": true,
+      "net_free_delta": 272588800
+    },
+    {
+      "at": "2026-11-29T13:14:33.366670+00:00",
+      "reason": "Versioned export tool reproduced both full graphs. Original identical graphs serve active e2e cases.",
+      "files": [
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-export-verified/decoder.onnx",
+          "bytes": 343561136,
+          "sha256": "4343644f1e965b9718324d0d8d3208c4ca6e24f0005777230d37c5fb1e40792d"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-export-verified/warp.onnx",
+          "bytes": 51035836,
+          "sha256": "1c545894951d865d6457c12e99619323c6c6218226608ee22a4aec85f4c25bf6"
+        }
+      ],
+      "free_before": 19388747776
+    },
+    {
+      "absent": true,
+      "net_free_delta": 394616832
+    },
+    {
+      "at": "2026-11-29T14:57:49.534993+00:00",
+      "reason": "Complete versioned conversion reproduced every measured graph hash; existing copies still available in this work session.",
+      "files": [
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-slim/fp32/warp.onnx",
+          "size": 50865108,
+          "sha256": "f9cc75e4f054c86e556f438bc1a810dc87538a61de44d71b126b4f5541deba7a"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-slim/fp32/decoder.onnx",
+          "size": 62005597,
+          "sha256": "c17b5a154bb73765ded875133db4676fb4c06c835934942e07681d6cb6356f59"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-slim/fp16/warp.onnx",
+          "size": 25492133,
+          "sha256": "05c4a4d548c90e94a200c7c74581fd9c5ae68185853f9ac227f86fd236abdcc2"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-slim/fp16/decoder.onnx",
+          "size": 31082398,
+          "sha256": "b916f7a05a25c2c86346d9f27573501306c1e2fb3d7419394be9286becf9af92"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-slim/int8/warp.onnx",
+          "size": 12873312,
+          "sha256": "10310115980af47d39874016b4fa09fac31fc793bfcb78e2e76d91135fbaaca4"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-slim/int8/decoder.onnx",
+          "size": 15777339,
+          "sha256": "00ab3b4009a6d91dbb92b4e10cf14b4e3a0a3f7843d3334e7afef9f28127ae25"
+        }
+      ],
+      "before": 20474896384
+    },
+    {
+      "absent": true,
+      "net_free_delta": 198123520
+    },
+    {
+      "at": "2026-11-29T14:57:56.645279+00:00",
+      "reason": "Complete versioned conversion reproduced every measured graph hash; existing copies still available in this work session.",
+      "files": [
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-full/fp32/warp.onnx",
+          "size": 51035836,
+          "sha256": "1c545894951d865d6457c12e99619323c6c6218226608ee22a4aec85f4c25bf6"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-full/fp32/decoder.onnx",
+          "size": 343561136,
+          "sha256": "4343644f1e965b9718324d0d8d3208c4ca6e24f0005777230d37c5fb1e40792d"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-full/fp16/warp.onnx",
+          "size": 25552960,
+          "sha256": "d66768e5385621d259175042a4e6c9bce911f3af83ea9c75374d3a45f4d87fee"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-full/fp16/decoder.onnx",
+          "size": 171866593,
+          "sha256": "4ef9934434c17b426c12661d649bc2f893b2801b2c98dde5779bc0c7ab3704a9"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-full/int8/warp.onnx",
+          "size": 13032636,
+          "sha256": "973bf396da32008042e8b0d82f902aeec8c1add6be6cfbd8cb8dbdebc9ca1713"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/verify-conversion-full/int8/decoder.onnx",
+          "size": 55686614,
+          "sha256": "9f6cdeae7f2361f45326798080bbfba6ec3de34305a33b2412a8b2564eb71ded"
+        }
+      ],
+      "before": 18937991168
+    },
+    {
+      "absent": true,
+      "net_free_delta": 660828160
+    },
+    {
+      "at": "2026-11-29T15:07:08.060449+00:00",
+      "reason": "Reproduced all 12 format graph hashes with the versioned converter; the independent reviewer released these files. Original checkpoints and full fp32 export remain until the end of qualification.",
+      "files": [
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/graphs/fp32/warp.onnx",
+          "bytes": 50865108,
+          "allocated_bytes": 50868224,
+          "sha256": "f9cc75e4f054c86e556f438bc1a810dc87538a61de44d71b126b4f5541deba7a"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/graphs/fp32/decoder.onnx",
+          "bytes": 62005597,
+          "allocated_bytes": 62009344,
+          "sha256": "c17b5a154bb73765ded875133db4676fb4c06c835934942e07681d6cb6356f59"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/graphs/fp16/warp.onnx",
+          "bytes": 25492133,
+          "allocated_bytes": 25493504,
+          "sha256": "05c4a4d548c90e94a200c7c74581fd9c5ae68185853f9ac227f86fd236abdcc2"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/graphs/fp16/decoder.onnx",
+          "bytes": 31082398,
+          "allocated_bytes": 31084544,
+          "sha256": "b916f7a05a25c2c86346d9f27573501306c1e2fb3d7419394be9286becf9af92"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/graphs/int8/warp.onnx",
+          "bytes": 12873312,
+          "allocated_bytes": 12873728,
+          "sha256": "10310115980af47d39874016b4fa09fac31fc793bfcb78e2e76d91135fbaaca4"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/graphs/int8/decoder.onnx",
+          "bytes": 15777339,
+          "allocated_bytes": 15777792,
+          "sha256": "00ab3b4009a6d91dbb92b4e10cf14b4e3a0a3f7843d3334e7afef9f28127ae25"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/graphs/fp32/warp.onnx",
+          "bytes": 51035836,
+          "allocated_bytes": 51036160,
+          "sha256": "1c545894951d865d6457c12e99619323c6c6218226608ee22a4aec85f4c25bf6"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/graphs/fp32/decoder.onnx",
+          "bytes": 343561136,
+          "allocated_bytes": 343564288,
+          "sha256": "4343644f1e965b9718324d0d8d3208c4ca6e24f0005777230d37c5fb1e40792d"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/graphs/fp16/warp.onnx",
+          "bytes": 25552960,
+          "allocated_bytes": 25554944,
+          "sha256": "d66768e5385621d259175042a4e6c9bce911f3af83ea9c75374d3a45f4d87fee"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/graphs/fp16/decoder.onnx",
+          "bytes": 171866593,
+          "allocated_bytes": 171868160,
+          "sha256": "4ef9934434c17b426c12661d649bc2f893b2801b2c98dde5779bc0c7ab3704a9"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/graphs/int8/warp.onnx",
+          "bytes": 13032636,
+          "allocated_bytes": 13033472,
+          "sha256": "973bf396da32008042e8b0d82f902aeec8c1add6be6cfbd8cb8dbdebc9ca1713"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/graphs/int8/decoder.onnx",
+          "bytes": 55686614,
+          "allocated_bytes": 55689216,
+          "sha256": "9f6cdeae7f2361f45326798080bbfba6ec3de34305a33b2412a8b2564eb71ded"
+        },
+        {
+          "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/decoder-folded.onnx",
+          "bytes": 221577456,
+          "allocated_bytes": 221581312,
+          "sha256": "ba30232257fd86d37f680fc73c176879b1784fd3add7b3c3e20e931aeb3050bc"
+        }
+      ],
+      "aliases": [
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/fp32/web/decoder.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/fp32/web/warp.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/int8/web/decoder.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/int8/web/warp.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/fp16/web/decoder.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/full-format-options/fp16/web/warp.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/fp32/web/decoder.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/fp32/web/warp.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/int8/web/decoder.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/int8/web/warp.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/fp16/web/decoder.onnx",
+        "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch/formats-real/fp16/web/warp.onnx"
+      ],
+      "before": 19308670976
+    },
+    {
+      "absent": true,
+      "net_free_delta": 1080659968
+    },
+    {
+      "at": "2026-11-29T17:23:01.616399+00:00",
+      "host": "windows",
+      "reason": "Released the original path of a completed automatic CPU video before retrying the DirectML-specific measurement. A verified hardlink preserved the actual bytes in ranked-cpu-observed for independent review.",
+      "path": "~/tmp/onnx-renderer-41fa7b6/gate-retry-dml/face06_nepali_male_1_onnx.mp4",
+      "sha256": "14dc65798121cc793aea6dae62b04443c693bbe3da4bd6f90b411f565bb5fe68",
+      "allocation_freed": 0
+    },
+    {
+      "at": "2026-11-29T19:02:54.114535+00:00",
+      "reason": "Ignored bytecode created in this task during imports and unit tests; reconstructible from the committed Python source. No active files or remaining consumers.",
+      "files": [
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/weights.cpython-315.pyc",
+          "bytes": 3175,
+          "sha256": "b889e0b9f95cf46201ec4111f874afa1b28ebc5155862be2df831d410bdc68c3"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/onnx_runtime.cpython-310.pyc",
+          "bytes": 8033,
+          "sha256": "a1dbc3bb9f726abf8a87887d4d2c7220a0cce71e37064912c5f8f34fbf891fc6"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/avatar.cpython-315.pyc",
+          "bytes": 31904,
+          "sha256": "84f6414468e2c113e365935e43a02deee3cffb33153b4e288a624830c6d10532"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/onnx_runtime.cpython-311.pyc",
+          "bytes": 14601,
+          "sha256": "901c173ba07a1f69ccf931cbda31ca67d751926851ea67b9d1ba2bad2106707c"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/weights.cpython-310.pyc",
+          "bytes": 2337,
+          "sha256": "eea517bae99bcb514ea7373a2830527628a6cfaee03fc701eb7e0297d0d1b245"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/onnx_runtime.cpython-315.pyc",
+          "bytes": 13177,
+          "sha256": "9fa37e3a273cf478693f777bac271d1d0119e256bb23739178b82b774e98f04d"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/avatar.cpython-310.pyc",
+          "bytes": 19244,
+          "sha256": "be0e294fec7dd55bba97f29063e984514473a7fa8678263c27c111b36f45ad7d"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/weights.cpython-311.pyc",
+          "bytes": 3422,
+          "sha256": "5916f3168d2ac54ed85c46566f3fa93d6bf3c5aaf2ee91f454824ef59861964e"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/_compositor.cpython-315.pyc",
+          "bytes": 16091,
+          "sha256": "5c92e7ceaa4d2eabc14cc079d996017a867b0223c729ac39a4b4241dd8f42487"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/_compositor.cpython-310.pyc",
+          "bytes": 9725,
+          "sha256": "2a71ef56c7953c7a53a64ab12ec1842e0dee918630c4c9eb1b731cb4e4561797"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/onnx_renderer.cpython-315.pyc",
+          "bytes": 6272,
+          "sha256": "a9897092a605072b32a3670806880156834b7bc28bcdf32d4dfa7d9d38de2cca"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/gestures.cpython-315.pyc",
+          "bytes": 6447,
+          "sha256": "00bb45902c1c00c2cc95cb0bfe8d1c83f521b9bdde8cdd3e6c39583a07bdabaa"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/renderers.cpython-311.pyc",
+          "bytes": 47737,
+          "sha256": "7bd3c9d784a54301e32e551f271a5ef2b9d34d0931feff39b03bb3fcbe93a100"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/__init__.cpython-315.pyc",
+          "bytes": 775,
+          "sha256": "7587551bebf87e5bab1da1a9aa8440054cfdcc16d6bcb531b5f56cdf8291c8c0"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/renderers.cpython-310.pyc",
+          "bytes": 24085,
+          "sha256": "b4735d2ac48ac737f5a7855a1afa7ffe61fa122682544aaf78b90e3c3473f58a"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/detector.cpython-310.pyc",
+          "bytes": 3488,
+          "sha256": "82abbe431cd76321fb3269f48f5bf7bf8f395752f5d7005baaa17a46ed8decd2"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/onnx_renderer.cpython-310.pyc",
+          "bytes": 6098,
+          "sha256": "f76c54dafb8873861ece20b047c80cfab86bbfaeb1097c82bdaaeed4b5b7e79f"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/__init__.cpython-311.pyc",
+          "bytes": 911,
+          "sha256": "bfd249bb1449019b4859fe13856d8b8943f0283242f5e99e209ccb260f564825"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/gestures.cpython-310.pyc",
+          "bytes": 3917,
+          "sha256": "6a45582dfba3a99a200d6f54a96497925d0f0a74ae40360ecc26c21b5eb1ccec"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/renderers.cpython-315.pyc",
+          "bytes": 40950,
+          "sha256": "d831e7099d2fc77751a2d26cd29da34136016b01ce3fe07f924594fe07480eba"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/__init__.cpython-310.pyc",
+          "bytes": 727,
+          "sha256": "505d05b39a1bd8f874cbc1d6c3842ddacfe480b96152880a32f56ac2c4cc505f"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/detector.cpython-315.pyc",
+          "bytes": 5251,
+          "sha256": "c3a651caddb4ad64e5fc641ced327ef267b33e86737a14528e29f452c9f23c1f"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/__pycache__/onnx_renderer.cpython-311.pyc",
+          "bytes": 10453,
+          "sha256": "2247c00511c07ec9757e37ee0b9605e8ad4b1631944d4781016d21418635b23a"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/web/__pycache__/server.cpython-315.pyc",
+          "bytes": 31072,
+          "sha256": "91b7e807ed73073e73069cca78687cad20413c04ad54ac2203ad2e64b1bd1a89"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/web/__pycache__/server.cpython-310.pyc",
+          "bytes": 16540,
+          "sha256": "d6364cdb7e8f3ee4c23472a950de8d6ca0617835388d88d04a9a38ea4489cef1"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/web/__pycache__/__main__.cpython-315.pyc",
+          "bytes": 327,
+          "sha256": "90aafc23e10dbe8553b00b832cc9dd45fd945cb648c270400fc7ff16c2537fc8"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/web/__pycache__/__init__.cpython-315.pyc",
+          "bytes": 296,
+          "sha256": "34be6a271b4e832a4774cddfd8e20be9bbcc56939cb9583456b2df3eceb8d708"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/web/__pycache__/__init__.cpython-310.pyc",
+          "bytes": 330,
+          "sha256": "ca08b66664e2e87e0bb5507f3930462505ecc2fd778992f8a427556cba5401ab"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/spade_generator.cpython-315.pyc",
+          "bytes": 3395,
+          "sha256": "39cad1912aeef6cc047e3ae845e30ded2dd33aa8bb1de486467c3933359cf175"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/dense_motion.cpython-315.pyc",
+          "bytes": 7707,
+          "sha256": "0ba98aab1fc2cdcc2fe2ab29ff4c9730f8f32d08f3a34aa2f82dd5c17cab4c8b"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/spade_generator.cpython-310.pyc",
+          "bytes": 2082,
+          "sha256": "3ff02808e5372795366b47eb170920f2fb20ffb2a735367862778e4cdd4c0467"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/dense_motion.cpython-310.pyc",
+          "bytes": 4027,
+          "sha256": "e3931d8b492a9dbe22ce8f0c5712cabb9b2fb3483cfce2f4f3d1368897c5ef25"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/stitching_network.cpython-310.pyc",
+          "bytes": 2459,
+          "sha256": "d1d07b2a002840329879fc92ab3cfa0407b001eba99cbc12b2e55fdf7133d78c"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/convnextv2.cpython-315.pyc",
+          "bytes": 8126,
+          "sha256": "6f186a4eca216d56dbc2a04a89f090113b8acdefb4b7f70923570e6073b1c6cf"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/motion_extractor.cpython-310.pyc",
+          "bytes": 1015,
+          "sha256": "84745b4e683174f3745950f94fd6531a075e8323657b031a079de992e1c816c9"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/motion_extractor.cpython-315.pyc",
+          "bytes": 1243,
+          "sha256": "cfecb72d84fd6725c31609d5b79a553fe055209eed4800b9af9dd5291e98aee9"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/stitching_network.cpython-315.pyc",
+          "bytes": 3934,
+          "sha256": "170ec7ef06d06e90ee05c85eeec2a4e346ff5f3f33c8d3f08735c533bd519204"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/convnextv2.cpython-310.pyc",
+          "bytes": 4720,
+          "sha256": "7d463634e0378535a395db8dcbd4a4292dd62705d42434bee40d9845d1090cc3"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/util.cpython-315.pyc",
+          "bytes": 27228,
+          "sha256": "11703a349cc911b8d9aa7a9c91ad90580b639e72b4c691966e80f1a8d7a9aa2e"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/hubert_student.cpython-310.pyc",
+          "bytes": 2973,
+          "sha256": "cf5eb38f27a270bc3aabad9270e75c653a322d96f3c2f67e92fe811e77026e9a"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/hubert_student.cpython-315.pyc",
+          "bytes": 5373,
+          "sha256": "4dbb5fe64f8cd4968c77d3d54fae4b9651af841a8dd54e67e13064e2b8141732"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/util.cpython-310.pyc",
+          "bytes": 15095,
+          "sha256": "35300525afbd4dd088ccc9f86245dea8a448eba9121268373f5da0f89a0bed89"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/warping_network.cpython-315.pyc",
+          "bytes": 3362,
+          "sha256": "da4ae999f110895f64a5c52f8babc29981258bbe936b313834085c7883b01a66"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/__init__.cpython-315.pyc",
+          "bytes": 236,
+          "sha256": "ef201d486fb9e51fbcbe4e7dd63f2458f4274c0bcfcff0d613cb725be71a66cf"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/appearance_feature_extractor.cpython-310.pyc",
+          "bytes": 1980,
+          "sha256": "823b39b19fa203ef8251a41ec5ffb2fa5fc5a0e1ea0ca8f24d11d7851a9ac8b2"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/appearance_feature_extractor.cpython-315.pyc",
+          "bytes": 3158,
+          "sha256": "1a29ef249f7e6a486076902228fe399fb92d49358f643fe0e7b0107d0c7df116"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/warping_network.cpython-310.pyc",
+          "bytes": 2333,
+          "sha256": "fc99e63c35b1e8256d338b99d7e575a35611102632163b3e643e4756fb7b7fed"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/__pycache__/__init__.cpython-310.pyc",
+          "bytes": 274,
+          "sha256": "8c5dbb07ec1eecb2cd3453e2fb69fc0bb9a49f9e753cb8aecb19f234f5d2eb82"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/audio2motion.cpython-310.pyc",
+          "bytes": 4478,
+          "sha256": "5bc61a778f79041cdb26e00a2b7f5869cd587a72246698cede46cd77c34cddb6"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/audio2motion.cpython-315.pyc",
+          "bytes": 8509,
+          "sha256": "008ae60d9a8a508ea0393d9db96cd57d6ae3d37c62fc20044c5252fd3702fc00"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/motion_stitch.cpython-310.pyc",
+          "bytes": 9998,
+          "sha256": "d166957f99d11002e57fcd9ff24707278b828d17e03b204f14920ed02a886a9a"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/motion_stitch.cpython-315.pyc",
+          "bytes": 19934,
+          "sha256": "dfdb8c4e37430de70a553a6f8c1fcf0133b9e29dfd3de5b212bbcf5206437414"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/eye_info.cpython-315.pyc",
+          "bytes": 7642,
+          "sha256": "248baa67a92d688645b76a60d4d112f6bf2a133bb52a4f1e64decebfebd29f39"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/eye_info.cpython-310.pyc",
+          "bytes": 3621,
+          "sha256": "6b3d9b07c98afaffa65e6ac98a45e4851603f06b7053df5943100b74ad26bd57"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/crop.cpython-310.pyc",
+          "bytes": 9812,
+          "sha256": "77d3890c32c41e91cd4b84ad96675e589fb8b7fe927d50af8505201f641bf435"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/get_mask.cpython-315.pyc",
+          "bytes": 4448,
+          "sha256": "07ac014d5327d0b9b781628f21b8cb50ad7566b83fbd2cef8ac9648e04922b8d"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/__init__.cpython-315.pyc",
+          "bytes": 135,
+          "sha256": "fce1fcaf71ffa4adf302e222366b110704a009bcd6fd35d1fa868623e35f49e9"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/condition_handler.cpython-315.pyc",
+          "bytes": 8412,
+          "sha256": "6f5f7ab02832a826fa2c9ebd448cca322dbf5974e762451203315506aa749754"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/smooth.cpython-310.pyc",
+          "bytes": 1379,
+          "sha256": "a6814903f0866c1ea0471d5fded9740e9b81564647cc9b79c85f62e675aeb645"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/smooth.cpython-315.pyc",
+          "bytes": 1768,
+          "sha256": "d81a4fa725f1c0b5141acdf31d843a744a394e01d6d0db13faca5220f624d4a9"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/crop.cpython-315.pyc",
+          "bytes": 18583,
+          "sha256": "edff4675669a6e643feeb1f0af3ec3a786b4dec26454cbb45e33a2bec718c30a"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/get_mask.cpython-310.pyc",
+          "bytes": 1625,
+          "sha256": "a94f6c26fc38b044aa5c537d69b46b14f3be8587bba6d767ebe02f5c08e3ab2c"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/__init__.cpython-310.pyc",
+          "bytes": 175,
+          "sha256": "95da525be48be6fc7bcae8aaf0da98770757cbb6b332aa249f09db336d340d7d"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/ops/__pycache__/condition_handler.cpython-310.pyc",
+          "bytes": 4322,
+          "sha256": "8ad5215a10b1d2597e3396e9e1e2b71e64e1cfb92f87d603d4cea4afdd809f72"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/lmdm/__pycache__/utils.cpython-315.pyc",
+          "bytes": 6189,
+          "sha256": "4597fb5524eca5f03201b9059a2ae8028c2210ab0641c2312f762e834e01951f"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/lmdm/__pycache__/model.cpython-315.pyc",
+          "bytes": 19051,
+          "sha256": "54d0fb1c6b90f59da27534e4a9ed5e2c6fa897de98bbfe134897b1687c1b2b66"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/lmdm/__pycache__/model.cpython-310.pyc",
+          "bytes": 9076,
+          "sha256": "135b085649559107f97d737f23d046c3c6f138bdb3da34297d76ad4ae593c74b"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/lmdm/__pycache__/utils.cpython-310.pyc",
+          "bytes": 3221,
+          "sha256": "1a41496aaf1f9783455d38307922569842360919a2770f106cf2aa44684dcbe2"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/lmdm/__pycache__/rotary_embedding_torch.cpython-315.pyc",
+          "bytes": 7815,
+          "sha256": "c18e8c3070d389712da68d7c6dac7bffff2663ba3622047a683d4b25956bb0d5"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/lmdm/__pycache__/rotary_embedding_torch.cpython-310.pyc",
+          "bytes": 4818,
+          "sha256": "df1c349d1145b6dc0b8640209bb36b129991bec3e8bed85f1812a85b22543303"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/lmdm/__pycache__/__init__.cpython-315.pyc",
+          "bytes": 141,
+          "sha256": "7d86b62930765e3e69fed5cf346fbe66ad842f3b2452112c64cbbe60eb240679"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/ampixa_talkinghead/nets/lmdm/__pycache__/__init__.cpython-310.pyc",
+          "bytes": 181,
+          "sha256": "867053ac057e3bba2b5ce6ec2883968cc49c3fea23a4e42c21c28b82694d1a62"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/benchmarks/__pycache__/renderer_precision.cpython-310.pyc",
+          "bytes": 4436,
+          "sha256": "3b0864413ef46c5a437f349a15b16b1dc7c44113eec086a64d64d8039a42fbee"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/benchmarks/__pycache__/e2e_onnx_gate.cpython-310.pyc",
+          "bytes": 9029,
+          "sha256": "043883787f90ba01f04f49e1fb8336cf3723fbc39950839efa419bec2c4c36a0"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/benchmarks/__pycache__/export_full_onnx.cpython-310.pyc",
+          "bytes": 3207,
+          "sha256": "ba051b5b51495dddde9473e102c966ee982b476a02d62b306a07d83f01bb0bfd"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/tests/__pycache__/test_renderer_selection.cpython-310-pytest-9.2.0.pyc",
+          "bytes": 15639,
+          "sha256": "8cdd38d27c2c56133d24b8ef4e61c54eb98e330411f74646c9b4b0449283e6fa"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/tests/__pycache__/test_coreml.cpython-310-pytest-9.2.0.pyc",
+          "bytes": 6958,
+          "sha256": "1db1cacf1c21feaaba496ecb2de48b93bcfdccd06f4effbf9da561a66b2a6343"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/tests/__pycache__/test_basics.cpython-310-pytest-9.2.0.pyc",
+          "bytes": 3609,
+          "sha256": "76ffd94beaccaee88dd24c75a08499dfc30d2f75fc11470cf7a7766dc9310bae"
+        },
+        {
+          "path": "/Users/cdjk/github/talkinghead-wt/onnx-renderer/tests/__pycache__/test_web.cpython-310-pytest-9.2.0.pyc",
+          "bytes": 2182,
+          "sha256": "1adb2c2c5489011f1434539696b16d86d727c648d83e2d4f1c37c350471b2161"
+        }
+      ],
+      "before": 17212301312
+    },
+    {
+      "absent": true,
+      "net_free_delta": 679936
+    }
+  ],
+  "k2_first_workspace": [
+    "3a2edc82aabc51cfcded4324437dfeda74179b77e977d10fe9abb0df460cbbc8  onnx.mp4",
+    "fa63285a944b8b095f123e7b162148789226b4e9fab9bc9b7351a8453ccc0392  torch.mp4",
+    "1115904\t.",
+    "Filesystem   1024-blocks      Used Available Capacity iused      ifree %iused  Mounted on",
+    "/dev/disk3s5   971350180 782985516 160986784    83% 7352349 1609867840    0%   /System/Volumes/Data",
+    "Filesystem   1024-blocks      Used Available Capacity iused      ifree %iused  Mounted on",
+    "/dev/disk3s5   971350180 781889988 162082312    83% 7338050 1620823120    0%   /System/Volumes/Data"
+  ],
   "k2_final": [
     {
       "stage": "inventory",
@@ -171,6 +946,1118 @@
       "absent": true
     }
   ],
+  "windows": [
+    {
+      "stage": "inventory",
+      "host": "windows",
+      "path": "C:\\Users\\User\\tmp\\onnx-renderer-41fa7b6",
+      "reason": "All gate workers, repeat timings, clip scoring, format diagnostics and independent checks finished; retain compact versioned evidence.",
+      "utc": "2026-11-29T18:57:04Z",
+      "top_level_logical_bytes": {
+        "ampixa_talkinghead-0.1.0-py3-none-any.whl": 870035,
+        "base.tar": 11048960,
+        "binding-probe.log": 446,
+        "binding_probe.py": 1635,
+        "candidate.tar": 7438336,
+        "cases.py": 3831,
+        "clean-torch-env.json": 2358,
+        "clean_torch_env.py": 2472,
+        "cpu-resume.log": 3473,
+        "cpu-sync.log": 2424,
+        "cpu-verify.log": 71,
+        "cuda-sync.log": 2112,
+        "cuda-verify.log": 70,
+        "cuda_graphs.log": 5005,
+        "cuda_graphs.py": 1924,
+        "cuda_probe.py": 67,
+        "cuda_profile.log": 292,
+        "cuda_selected.log": 1012,
+        "cuobjdump.zip": 5484288,
+        "default-cpu-replay.log": 522,
+        "default-dml.log": 491,
+        "directml-sync.log": 2110,
+        "directml-verify.log": 70,
+        "dml_nofusion.log": 290,
+        "fallback_recheck.py": 3910,
+        "gate-cpu-run.log": 3317,
+        "gate-cuda-run.log": 5227,
+        "gate-directml-run.log": 5417,
+        "inspect_cubins.py": 1238,
+        "k2-sync.log": 0,
+        "k2all-sync.log": 2120,
+        "monalisa.jpg": 2379957,
+        "native-paired-final.log": 320,
+        "native-repeat-finish.log": 713,
+        "native-strict-retry.log": 72,
+        "native-strict.log": 679,
+        "native-sync.log": 1939,
+        "native-verify.log": 58,
+        "native_gate.log": 4304,
+        "native_gate_win.py": 482,
+        "native_missing.py": 3182,
+        "native_pairs.py": 2460,
+        "native_repeat.log": 714,
+        "native_repeat.py": 1216,
+        "no-tensorrt-cuda.log": 301,
+        "no-tensorrt-directml.log": 302,
+        "openvino-cpu-probe.log": 416,
+        "openvino-gpu-probe.log": 897,
+        "ov_probe.py": 872,
+        "paired-ep.log": 78,
+        "paired_ep.py": 1201,
+        "probe.py": 1337,
+        "profile-decoder_2026-11-29_16-17-04.json": 257,
+        "profile-decoder_2026-11-29_16-17-07.json": 256,
+        "profile-warp_2026-11-29_16-17-02.json": 259,
+        "profile-warp_2026-11-29_16-17-06.json": 257,
+        "profile_ep.py": 1787,
+        "provider-rank-deferrals.jsonl": 1692,
+        "qualification_default.py": 6804,
+        "qualified-dml.log": 490,
+        "ranked_observation.py": 1833,
+        "retry-cpu.log": 654,
+        "retry-dml.log": 1838,
+        "retry_gate.py": 8652,
+        "scorer.tar": 71565824,
+        "score_fallback_smokes.py": 997,
+        "score_gtx.py": 1558,
+        "strict_native.py": 1940,
+        "sweep.py": 687,
+        "torchless-gate.log": 7577,
+        "torchless_gate.py": 902,
+        "verify-gate.py": 722,
+        "windows_baseline.py": 773,
+        "win_cpu_recovery.py": 1893,
+        "win_finish.py": 1561,
+        "win_metrics.py": 3279,
+        "win_queue.py": 759,
+        "win_report.py": 281,
+        "win_run.py": 1906,
+        "win_sync.py": 2187,
+        "base": 11234813,
+        "candidate": 8701560,
+        "cuda": 406333894,
+        "cuda-tools": 16404480,
+        "ditto": 71578250,
+        "dml": 70355825,
+        "eligible-src": 7544468,
+        "fp16": 56574531,
+        "fp32": 112870705,
+        "gate-cpu": 28862847,
+        "gate-cuda": 28835254,
+        "gate-default-cpu-replay": 35601884,
+        "gate-default-dml": 28836286,
+        "gate-directml": 28856168,
+        "gate-fallback": 28950300,
+        "gate-gtx": 2340692,
+        "gate-k2all": 166933414,
+        "gate-native": 28755522,
+        "gate-qualified-dml": 28836742,
+        "gate-retry-cpu": 28845125,
+        "gate-retry-dml": 28840933,
+        "gate-torchless": 28829727,
+        "int8": 28650651,
+        "k2-clips": 21161592,
+        "native": 5133006,
+        "native-paired-final": 28759603,
+        "native-repeat": 5133005,
+        "native-strict-repeat": 5134425,
+        "no-tensorrt-cuda": 4254200,
+        "no-tensorrt-directml": 4253091,
+        "ov": 256928797,
+        "paired-ep": 5134578,
+        "pytorch-no-trt": 4588238849,
+        "ranked-cpu-observed": 2358966,
+        "syncdeps": 25735202,
+        "torchless": 825307217,
+        "uv-wheel-cache": 2396221,
+        "videos": 14376931,
+        "weights": 224312944
+      },
+      "bytes_internal_links_only": 2645757650,
+      "completed_and_partial_clips": {
+        "gate-cpu\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1394065,
+          "sha256": "49a9795e9f569b307e8aa7dff2e143114b4db3e165526c4c7289bbb0abb00444"
+        },
+        "gate-cpu\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-cpu\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1284377,
+          "sha256": "9dabd269ebd5ec4d2853ef8cb1d0afa704945ef868fea4b9a418d5b4167b71a7"
+        },
+        "gate-cpu\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-cpu\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1254561,
+          "sha256": "6564abdc1a3c56df9fded2e174e5ffff59b240e9e839cae95ec0378313413353"
+        },
+        "gate-cpu\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-cpu\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1176541,
+          "sha256": "8b9c2c9ee8ba2f26a66b94c44eda1d3cd033c638b309a24f5518d52685f4ed3f"
+        },
+        "gate-cpu\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-cpu\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2161908,
+          "sha256": "23db79a937cfc808f33ea82dbf3276f75c5517af3160bcd194d1c62e2bcc60e0"
+        },
+        "gate-cpu\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-cpu\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2035827,
+          "sha256": "ae57d2105f13a8c2bafdc082290d8cd5aaf212731c2e92f126850d9631b59e08"
+        },
+        "gate-cpu\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-cpu\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2623901,
+          "sha256": "6562d177018432d07fedc787d39e6c12515e08a62468163d99616c1500a0983c"
+        },
+        "gate-cpu\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-cpu\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2542030,
+          "sha256": "d40db07dc45058019fd5605a9d0a36c86fd4dd51bb62a384fabb171561173a61"
+        },
+        "gate-cpu\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-cuda\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1389179,
+          "sha256": "824425286fa7fd35692811c8378a8576e26f624c0e394f5c6addd0f8db2e05b6"
+        },
+        "gate-cuda\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-cuda\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1281107,
+          "sha256": "70c7084287e57de492d796cf49aa3a377180c3a8082b092c0692a83ae3593b34"
+        },
+        "gate-cuda\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-cuda\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1256405,
+          "sha256": "954f5a4868ca4a4eabe8bec997fa71123056470b067c0ebe4587741d78648fa2"
+        },
+        "gate-cuda\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-cuda\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1176236,
+          "sha256": "e6c7a2ba22d326cf941fb7e3cf73eff283d8014de15fb49a04930dee592e2a5c"
+        },
+        "gate-cuda\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-cuda\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2160013,
+          "sha256": "cca4f00a9b048177bbe365cd162eb45febcbead414d835856b8eafdd357cd83b"
+        },
+        "gate-cuda\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-cuda\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2034165,
+          "sha256": "c8ace98835f12ebee9c45854b97a261d72c6c573277b0f26147cba96362e13a4"
+        },
+        "gate-cuda\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-cuda\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2614246,
+          "sha256": "629e7213aa2a2a1be333ccef697a1512364e1ca646f4a9b6661c5e8f13120707"
+        },
+        "gate-cuda\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-cuda\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2537145,
+          "sha256": "eff4faf1433736f797fd9c0bc489d53d76b28109d33f600f295f53ffa5f366dd"
+        },
+        "gate-cuda\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-default-cpu-replay\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1388576,
+          "sha256": "8af9a4939f3bcd14b4a6763b2ce4589c4118824ceb4c5b98206028846f52593b"
+        },
+        "gate-default-cpu-replay\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-default-cpu-replay\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1281793,
+          "sha256": "d86089d40c12959db9bc8b6dc65086a8b6739309f2dd92af67303d9efd06c8aa"
+        },
+        "gate-default-cpu-replay\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-default-cpu-replay\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1255722,
+          "sha256": "057c5e8f992f00a67f81c249f3e14dfd22a6cf10e940811b3324c990f801d70f"
+        },
+        "gate-default-cpu-replay\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-default-cpu-replay\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1174657,
+          "sha256": "14dc65798121cc793aea6dae62b04443c693bbe3da4bd6f90b411f565bb5fe68"
+        },
+        "gate-default-cpu-replay\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-default-cpu-replay\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2159495,
+          "sha256": "a3b97061fd17591dbafcf55a1330c18a6d7d634d804cf132f437cf3270e3032b"
+        },
+        "gate-default-cpu-replay\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-default-cpu-replay\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2028892,
+          "sha256": "97e8c79ab1e1f176e6e468a4237d8d5ab0fdb7975813d53ca7349e896ba08570"
+        },
+        "gate-default-cpu-replay\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-default-cpu-replay\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2622870,
+          "sha256": "7b53a7ffb16c3378dfd978f1b2d18b98c397e3ad21316742f816d696c95af5cd"
+        },
+        "gate-default-cpu-replay\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-default-cpu-replay\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2530191,
+          "sha256": "e6fb62b2ea4206667537f373cf43b134dc33f5c6fc953156a7b3eaff79bb5422"
+        },
+        "gate-default-cpu-replay\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-default-dml\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1390820,
+          "sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0"
+        },
+        "gate-default-dml\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-default-dml\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1280528,
+          "sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970"
+        },
+        "gate-default-dml\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-default-dml\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1256608,
+          "sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b"
+        },
+        "gate-default-dml\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-default-dml\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1173869,
+          "sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed"
+        },
+        "gate-default-dml\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-default-dml\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2163430,
+          "sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d"
+        },
+        "gate-default-dml\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-default-dml\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2025212,
+          "sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339"
+        },
+        "gate-default-dml\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-default-dml\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2624231,
+          "sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73"
+        },
+        "gate-default-dml\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-default-dml\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2527695,
+          "sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e"
+        },
+        "gate-default-dml\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-directml\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1392117,
+          "sha256": "f60a9025f91cfa81f2ba53965a1cce4919b4a2d3f404862d8258a7042582a466"
+        },
+        "gate-directml\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-directml\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1283434,
+          "sha256": "8b818b4fc9fe4217bf4983708e5fa028d53a57c6a44b7bcdbb747e2e12b5d3ad"
+        },
+        "gate-directml\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-directml\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1256462,
+          "sha256": "1038cd9905fea275d4443bc67b8f8efdcbcf33e5939311dd6b69c25104d0f623"
+        },
+        "gate-directml\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-directml\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1177105,
+          "sha256": "b99ff0380b3f7cdbc342026019093049fc7afffbd87b47d0424f61e14b40b75f"
+        },
+        "gate-directml\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-directml\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2158335,
+          "sha256": "ada3670d044fc47d027fe326e4d4a4ec50c91180522d9c6884b4299b03019da6"
+        },
+        "gate-directml\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-directml\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2033737,
+          "sha256": "6c879e05cb3677d099a829039888826b07ff68b06beb0bdee5c9c7dbbdf4dcf1"
+        },
+        "gate-directml\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-directml\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2615207,
+          "sha256": "73e11990ba08c9c51c2d3e92ecc81def22e05630223073efafb15d5f40c56d85"
+        },
+        "gate-directml\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-directml\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2552442,
+          "sha256": "f1f23186894ca8bb2634c937d51826ff2a6eda8b569d625efa8b9222c0f97069"
+        },
+        "gate-directml\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-fallback\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1390820,
+          "sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0"
+        },
+        "gate-fallback\\face04_english_female_2_torch.mp4": {
+          "bytes": 1390988,
+          "sha256": "9798ec5ca7e9357bd1f2f68aee7b2d9743f7536731f5b725936eac0c1a309969"
+        },
+        "gate-fallback\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1280528,
+          "sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970"
+        },
+        "gate-fallback\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1284471,
+          "sha256": "8c1a2b5cb8ea93e1fc00450173f9a85855f4db27131a5c58d433b15aa0b98ccf"
+        },
+        "gate-fallback\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1256608,
+          "sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b"
+        },
+        "gate-fallback\\face06_english_female_2_torch.mp4": {
+          "bytes": 1255777,
+          "sha256": "b5a9ae601ae63b80d771d5223d6beee6e1df9162ba4df52407dd693ceb12de78"
+        },
+        "gate-fallback\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1173869,
+          "sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed"
+        },
+        "gate-fallback\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1174505,
+          "sha256": "3ae18cfe0bcdad158db541b6923e3f7fc49351e50f6a66b03224f875a01fae65"
+        },
+        "gate-fallback\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2163430,
+          "sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d"
+        },
+        "gate-fallback\\face15_english_female_2_torch.mp4": {
+          "bytes": 2160103,
+          "sha256": "45b577f515d99feb589f41f66e491b5cff028fb3bf05b47044923448d70f2630"
+        },
+        "gate-fallback\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2025212,
+          "sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339"
+        },
+        "gate-fallback\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 2034233,
+          "sha256": "6a9e210d9e1aa6784d7f589aad7a8b4d406c8854ae5b74b1c29046d396ab61ef"
+        },
+        "gate-fallback\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2624231,
+          "sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73"
+        },
+        "gate-fallback\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2624629,
+          "sha256": "29ff77f31b67cebad46332473ec600171324f9af1f4e63904fa34089ad4ad959"
+        },
+        "gate-fallback\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2527695,
+          "sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e"
+        },
+        "gate-fallback\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2550605,
+          "sha256": "47b8b741c54ee359ce521b5677b01d53919b5d676b2f94077e2b9ccb2fd895a1"
+        },
+        "gate-gtx\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1282498,
+          "sha256": "232910c6d43ddb6e14b4c88fd5ac0c18c285f2c710444780c0f9631b08d0cdbe"
+        },
+        "gate-gtx\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 210758,
+          "sha256": "9c9886106e8ab5a4ab04e482bd7a36cbd8896cf3be898216a5b10dbc782ffccd"
+        },
+        "gate-k2all\\face04_english_female_2_onnx.mp4": {
+          "bytes": 10582977,
+          "sha256": "ec407bba2ed2b2c63e1a6aba5a7e6ad5663f7d3028009ed945485805501e65b5"
+        },
+        "gate-k2all\\face04_english_female_2_torch.mp4": {
+          "bytes": 10588933,
+          "sha256": "5f870deed2d7906de4c889053669ea298a11c0f4b72686059e858da058189e93"
+        },
+        "gate-k2all\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 10592168,
+          "sha256": "3a2edc82aabc51cfcded4324437dfeda74179b77e977d10fe9abb0df460cbbc8"
+        },
+        "gate-k2all\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 10569137,
+          "sha256": "fa63285a944b8b095f123e7b162148789226b4e9fab9bc9b7351a8453ccc0392"
+        },
+        "gate-k2all\\face06_english_female_2_onnx.mp4": {
+          "bytes": 8391024,
+          "sha256": "aeac884d25711bb06a04a504cb0b3128256c666a7e7b2adc2e9c336be1311aaa"
+        },
+        "gate-k2all\\face06_english_female_2_torch.mp4": {
+          "bytes": 8387363,
+          "sha256": "c9b8a070b2cbcd43a1869238968d46e722eabf847b0b9f1a36b5932d1d370edb"
+        },
+        "gate-k2all\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 8234190,
+          "sha256": "6286d9393b4e03371ae9958c92d9e936eea166fdc1cc55bf17a5850a908baac6"
+        },
+        "gate-k2all\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 8242430,
+          "sha256": "df1401603f1cb0ca12a735ccc8f6f9ec296d9b0c3370788921673750436e2ad2"
+        },
+        "gate-k2all\\face15_english_female_2_onnx.mp4": {
+          "bytes": 7309227,
+          "sha256": "38332d747f9262eba34bc135389613750ff08ea269507b122e5b7e6988b875f2"
+        },
+        "gate-k2all\\face15_english_female_2_torch.mp4": {
+          "bytes": 7262585,
+          "sha256": "5b5502f47d3f6afa4de02e42d01949e16517e66ddd176b30b1146f10513481ef"
+        },
+        "gate-k2all\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 7253233,
+          "sha256": "8d6b0d777188e53f9e162e95826c110afa3698db93f4362fa46af98838b3aec2"
+        },
+        "gate-k2all\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 7251339,
+          "sha256": "6fd9bf72ecf426e85e60d81ad79fab0d54238e84b6f34f0283ddb04749f5a969"
+        },
+        "gate-k2all\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 15272512,
+          "sha256": "34a78d3c34f5e45e39bc9d85862f286a03666cc1f069bf3cb06f210b1d5a2b4f"
+        },
+        "gate-k2all\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 15363562,
+          "sha256": "73cfdb026c4e2fe31f39dccffd04eb4207d94fb0b280097c128502142d0f0d28"
+        },
+        "gate-k2all\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 15781466,
+          "sha256": "b5095c520edf11a431727c69098aa8217410b0f17130a4abb856eed36e015092"
+        },
+        "gate-k2all\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 15840009,
+          "sha256": "d38c661f453440256797189c6309b535c5c91ade226983816927bed40be22cd2"
+        },
+        "gate-native\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-native\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-native\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-native\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-native\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-native\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-native\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-native\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-native\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-native\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-native\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-native\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-native\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-native\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-native\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-native\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-qualified-dml\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1390820,
+          "sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0"
+        },
+        "gate-qualified-dml\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-qualified-dml\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1280528,
+          "sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970"
+        },
+        "gate-qualified-dml\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-qualified-dml\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1256608,
+          "sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b"
+        },
+        "gate-qualified-dml\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-qualified-dml\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1173869,
+          "sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed"
+        },
+        "gate-qualified-dml\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-qualified-dml\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2163430,
+          "sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d"
+        },
+        "gate-qualified-dml\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-qualified-dml\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2025212,
+          "sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339"
+        },
+        "gate-qualified-dml\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-qualified-dml\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2624231,
+          "sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73"
+        },
+        "gate-qualified-dml\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-qualified-dml\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2527695,
+          "sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e"
+        },
+        "gate-qualified-dml\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-retry-cpu\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1388576,
+          "sha256": "8af9a4939f3bcd14b4a6763b2ce4589c4118824ceb4c5b98206028846f52593b"
+        },
+        "gate-retry-cpu\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-retry-cpu\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1281793,
+          "sha256": "d86089d40c12959db9bc8b6dc65086a8b6739309f2dd92af67303d9efd06c8aa"
+        },
+        "gate-retry-cpu\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-retry-cpu\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1255722,
+          "sha256": "057c5e8f992f00a67f81c249f3e14dfd22a6cf10e940811b3324c990f801d70f"
+        },
+        "gate-retry-cpu\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-retry-cpu\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1174657,
+          "sha256": "14dc65798121cc793aea6dae62b04443c693bbe3da4bd6f90b411f565bb5fe68"
+        },
+        "gate-retry-cpu\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-retry-cpu\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2159495,
+          "sha256": "a3b97061fd17591dbafcf55a1330c18a6d7d634d804cf132f437cf3270e3032b"
+        },
+        "gate-retry-cpu\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-retry-cpu\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2028892,
+          "sha256": "97e8c79ab1e1f176e6e468a4237d8d5ab0fdb7975813d53ca7349e896ba08570"
+        },
+        "gate-retry-cpu\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-retry-cpu\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2622870,
+          "sha256": "7b53a7ffb16c3378dfd978f1b2d18b98c397e3ad21316742f816d696c95af5cd"
+        },
+        "gate-retry-cpu\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-retry-cpu\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2530191,
+          "sha256": "e6fb62b2ea4206667537f373cf43b134dc33f5c6fc953156a7b3eaff79bb5422"
+        },
+        "gate-retry-cpu\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-retry-dml\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1390820,
+          "sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0"
+        },
+        "gate-retry-dml\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-retry-dml\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1280528,
+          "sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970"
+        },
+        "gate-retry-dml\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-retry-dml\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1256608,
+          "sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b"
+        },
+        "gate-retry-dml\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-retry-dml\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1173869,
+          "sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed"
+        },
+        "gate-retry-dml\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-retry-dml\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2163430,
+          "sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d"
+        },
+        "gate-retry-dml\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-retry-dml\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2025212,
+          "sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339"
+        },
+        "gate-retry-dml\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-retry-dml\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2624231,
+          "sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73"
+        },
+        "gate-retry-dml\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-retry-dml\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2527695,
+          "sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e"
+        },
+        "gate-retry-dml\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "gate-torchless\\face04_english_female_2_onnx.mp4": {
+          "bytes": 1390820,
+          "sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0"
+        },
+        "gate-torchless\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "gate-torchless\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1280528,
+          "sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970"
+        },
+        "gate-torchless\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "gate-torchless\\face06_english_female_2_onnx.mp4": {
+          "bytes": 1256608,
+          "sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b"
+        },
+        "gate-torchless\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "gate-torchless\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1173869,
+          "sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed"
+        },
+        "gate-torchless\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "gate-torchless\\face15_english_female_2_onnx.mp4": {
+          "bytes": 2163430,
+          "sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d"
+        },
+        "gate-torchless\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "gate-torchless\\face15_nepali_male_1_onnx.mp4": {
+          "bytes": 2025212,
+          "sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339"
+        },
+        "gate-torchless\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "gate-torchless\\monalisa_english_female_2_onnx.mp4": {
+          "bytes": 2624231,
+          "sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73"
+        },
+        "gate-torchless\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "gate-torchless\\monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 2527695,
+          "sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e"
+        },
+        "gate-torchless\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "k2-clips\\onnx.mp4": {
+          "bytes": 10592168,
+          "sha256": "3a2edc82aabc51cfcded4324437dfeda74179b77e977d10fe9abb0df460cbbc8"
+        },
+        "k2-clips\\torch.mp4": {
+          "bytes": 10569137,
+          "sha256": "fa63285a944b8b095f123e7b162148789226b4e9fab9bc9b7351a8453ccc0392"
+        },
+        "native\\0-main.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native\\1-branch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native\\2-branch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native\\3-main.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-paired-final\\face04_english_female_2_branch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "native-paired-final\\face04_english_female_2_main.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "native-paired-final\\face04_nepali_male_1_branch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-paired-final\\face04_nepali_male_1_main.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-paired-final\\face06_english_female_2_branch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "native-paired-final\\face06_english_female_2_main.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "native-paired-final\\face06_nepali_male_1_branch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "native-paired-final\\face06_nepali_male_1_main.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "native-paired-final\\face15_english_female_2_branch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "native-paired-final\\face15_english_female_2_main.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "native-paired-final\\face15_nepali_male_1_branch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "native-paired-final\\face15_nepali_male_1_main.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "native-paired-final\\monalisa_english_female_2_branch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "native-paired-final\\monalisa_english_female_2_main.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "native-paired-final\\monalisa_nepali_male_1_branch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "native-paired-final\\monalisa_nepali_male_1_main.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        },
+        "native-repeat\\0-main.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-repeat\\1-branch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-repeat\\2-branch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-repeat\\3-main.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-strict-repeat\\0.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-strict-repeat\\1.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-strict-repeat\\2.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "native-strict-repeat\\3.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "no-tensorrt-cuda\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1282326,
+          "sha256": "65e653674d211de242b73d9d1f963461f1235a2c8ee9685d7c2d4710d50269ce"
+        },
+        "no-tensorrt-cuda\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1285652,
+          "sha256": "e7c98c24bc03a670057dea4e74faaaa5f1d7719b30013e45561312089158bab6"
+        },
+        "no-tensorrt-directml\\face04_nepali_male_1_onnx.mp4": {
+          "bytes": 1281256,
+          "sha256": "0b502a2e6654f6245fd7b9ac0f4789d1b4f4d17783779cc32f7f6fa68d4bb016"
+        },
+        "no-tensorrt-directml\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1285652,
+          "sha256": "e7c98c24bc03a670057dea4e74faaaa5f1d7719b30013e45561312089158bab6"
+        },
+        "paired-ep\\0.mp4": {
+          "bytes": 1281107,
+          "sha256": "70c7084287e57de492d796cf49aa3a377180c3a8082b092c0692a83ae3593b34"
+        },
+        "paired-ep\\1.mp4": {
+          "bytes": 1283434,
+          "sha256": "8b818b4fc9fe4217bf4983708e5fa028d53a57c6a44b7bcdbb747e2e12b5d3ad"
+        },
+        "paired-ep\\2.mp4": {
+          "bytes": 1283434,
+          "sha256": "8b818b4fc9fe4217bf4983708e5fa028d53a57c6a44b7bcdbb747e2e12b5d3ad"
+        },
+        "paired-ep\\3.mp4": {
+          "bytes": 1281107,
+          "sha256": "70c7084287e57de492d796cf49aa3a377180c3a8082b092c0692a83ae3593b34"
+        },
+        "ranked-cpu-observed\\face06_nepali_male_1_onnx.mp4": {
+          "bytes": 1174657,
+          "sha256": "14dc65798121cc793aea6dae62b04443c693bbe3da4bd6f90b411f565bb5fe68"
+        },
+        "ranked-cpu-observed\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "videos\\face04_english_female_2_torch.mp4": {
+          "bytes": 1383865,
+          "sha256": "2f1aaf7f9c22ff28ac0e8b03f0389576f96521bd2f215c7d9d3c063a71b5355e"
+        },
+        "videos\\face04_nepali_male_1_torch.mp4": {
+          "bytes": 1282252,
+          "sha256": "a371ebd0792c15f2e7d79f9076c1fb1ecafe8dbd229b611fae99904db7ee2aac"
+        },
+        "videos\\face06_english_female_2_torch.mp4": {
+          "bytes": 1261701,
+          "sha256": "ed5a928cdb4793233c1e689e022c31a9e5298a36847c9d4b44f05fe396932b8c"
+        },
+        "videos\\face06_nepali_male_1_torch.mp4": {
+          "bytes": 1180954,
+          "sha256": "a91ca4b67f9c9be48694d170e5e4748aa823321b42b293aca645c20002824d0c"
+        },
+        "videos\\face15_english_female_2_torch.mp4": {
+          "bytes": 2129993,
+          "sha256": "a60b950a17a313dabe009f19027bb0c02aa999b15754275e6e83774e3766eb76"
+        },
+        "videos\\face15_nepali_male_1_torch.mp4": {
+          "bytes": 1994371,
+          "sha256": "9a095c1b9e27df4605fc97222fa51f591d99f3827f77a5d7f0760b048a0b6fd1"
+        },
+        "videos\\monalisa_english_female_2_torch.mp4": {
+          "bytes": 2597744,
+          "sha256": "3aa86faac3a5457fc262558444c7ecd58eb3b81dfb495059d726b1b761734391"
+        },
+        "videos\\monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 2538512,
+          "sha256": "bd7db31bf3347112bf01f07f1047311312e2062518d1e7f807f1a2dff8774133"
+        }
+      },
+      "shared_common_sha256": "29b34cb72dbfef8278863f91a2b400dcf80a9c77bebcfbe0f04e98933245c530",
+      "shared_torch_version_py_sha256": "7298ba84be90423b0ecf6c651462be18185bdc0bbc3c576573145f9ba15c61fc",
+      "free_before": 25567399936
+    },
+    {
+      "stage": "complete",
+      "absent": true,
+      "shared_cache_intact": true,
+      "shared_torch_intact": true,
+      "available_bytes_after": 28251889664,
+      "net_free_bytes": 2684489728
+    }
+  ],
   "gtx": [
     {
       "stage": "inventory",
@@ -310,9 +2197,946 @@
       "absent": true
     }
   ],
-  "pending": [
-    "windows",
-    "mbp2"
+  "mbp2": [
+    {
+      "stage": "inventory",
+      "host": "mbp2",
+      "machine": "cdjks-MacBook-Pro-2.local",
+      "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch",
+      "created_by": "Codex /root, job 8cfc2354",
+      "utc": "2026-11-29T19:02:59Z",
+      "allocated_kib": 1459284,
+      "logical_bytes_per_group": {
+        "win-cpu.log": 199,
+        "wait_score.py": 689,
+        "native-strict.log": 68,
+        "independent-cli-audit.log": 323934,
+        "branch-source.rows": 3519,
+        "full_torch_probe.py": 478,
+        "inspect_cubins.py": 1238,
+        "cuda_graphs.py": 1924,
+        "replay-real.log": 1499,
+        "verify_source.py": 847,
+        "replayed.mp4": 8179491,
+        "full-correct-abba.log": 0,
+        "full_torch_network_gate.py": 3158,
+        "mac-fp16.log": 1545,
+        "branch-source.json": 92,
+        "verify_format_command.py": 2060,
+        "collect.py": 8483,
+        "final-audit-brief.txt": 2430,
+        "format-clips.log": 1313115,
+        "recovery-clip.json": 484,
+        "audit-release.txt": 2349,
+        "win-dml.log": 2084,
+        "full_correct_abba.py": 2194,
+        "cpu-quiet.log": 642,
+        "TRAIN.md": 9875,
+        "cascade_recovered.mp4": 8176659,
+        "mac-native-parity.json": 223,
+        "retry-local-source.json": 92,
+        "clean_posix.py": 3871,
+        "windows-base-source.json": 92,
+        "windows-manual.json": 31093,
+        "score_fallback_smokes.py": 997,
+        "k2-weight-sha.json": 1879,
+        "convert-full-again.log": 7594,
+        "format-repro.log": 7695,
+        "mac-formats-repeat.log": 4236,
+        "cpu_quiet.py": 1484,
+        "LICENSE": 11356,
+        "full-quiet-probe.log": 1451,
+        "retry-installed-source.json": 93,
+        "formats.log": 418,
+        "cpu_reference.py": 2663,
+        "profile_ep.py": 1787,
+        "retain_and_clean.py": 3124,
+        "k2_one.py": 1864,
+        "k2-final-clean.jsonl": 7188,
+        "fallback_recheck.py": 3910,
+        "verify-gate.py": 722,
+        "verify-format-command.log": 46,
+        "SESSION.provenance.md": 9062,
+        "k2-win-score-input.json": 8335,
+        "win-cuda.log": 194,
+        "mac-132.log": 211,
+        "mona-encoder.json": 37363,
+        "input-cases.json": 525,
+        "full_quiet_probe.py": 1975,
+        "mac-int8.log": 201,
+        "replay-real.json": 987,
+        "mac-native.log": 4112,
+        "retry-wheel.json": 297,
+        "full-ort-torch-networks.log": 384,
+        "mac-source.json": 92,
+        "gtx-first-image.json": 1045,
+        "k2-cleanup.log": 541,
+        "mona-roi.log": 361,
+        "windows_cases.py": 3831,
+        "pyproject.toml": 1432,
+        "win-gate-cpu.log": 2033,
+        "full-export-command.log": 1026,
+        "win-baseline.log": 0,
+        "version.log": 443,
+        "encoder-control.log": 913,
+        "windows-input-hashes.json": 513,
+        "encoder_control.py": 1511,
+        "win_report.py": 281,
+        "cases-mac.log": 4366,
+        "mac-selected.log": 1028,
+        "crop_compare.py": 2062,
+        "gtx-scorer-input.json": 915,
+        "report-preview.png": 169875,
+        "gtx_controller.py": 3800,
+        "gtx-hardware.log": 131,
+        "k2-case.log": 1724,
+        "win_run.py": 1906,
+        "win_queue.py": 759,
+        "promote.py": 2043,
+        "verify_source_rows.py": 731,
+        "rejected-full-option.patch": 3512,
+        "final-independent-audit.md": 4243,
+        "cases.py": 1687,
+        "native_pairs.py": 2460,
+        "full_probe.py": 1331,
+        "mac_finish.py": 894,
+        "retry-wheel.log": 12890,
+        "native_missing.py": 3182,
+        "digest-regression-verified.log": 192,
+        "convert-slim-again.log": 7539,
+        "review-browser.log": 748,
+        "paired-encoders.log": 2508,
+        "k2_case.py": 1306,
+        "full-probe.log": 1015,
+        "retry-progress.log": 896,
+        "win_finish.py": 1561,
+        "k2-rest-stage.log": 2983,
+        "mac-host-cpu.log": 8645,
+        "gtx-compound.log": 125,
+        "torchless_gate.py": 902,
+        "NOTICE": 3202,
+        "score_gtx.py": 1558,
+        "README.md": 14538,
+        "ranked_observation.py": 1833,
+        "windows-candidate-source.rows": 7106,
+        "qualified-wheel.log": 12936,
+        "qualification_default.py": 6804,
+        "win_metrics.py": 3279,
+        "build_review_site.py": 21591,
+        "final-preview.log": 754,
+        "full-export-shas.txt": 329,
+        "full-quiet-result.json": 1136,
+        "progress_state.py": 1432,
+        "corrected-hardware-verdict.txt": 1006,
+        "gtx_one.py": 3051,
+        "final-report-preview.png": 168483,
+        "k2-rest.log": 3651,
+        "windows-candidate-source.json": 92,
+        "digest-final-audit.log": 47177,
+        "full-crop-compare.log": 1095,
+        "k2-case2.log": 517,
+        "corrected-final-audit.md": 5141,
+        "clean_torch_env.py": 2472,
+        "mac-native-sync.log": 1938,
+        "full_crop_compare.py": 1898,
+        "cv-open.log": 0,
+        "win_cpu_recovery.py": 1893,
+        "gtx-one.log": 1141,
+        "mac-132-formats.log": 4246,
+        "frozen-source.json": 92,
+        "full_precision_follow.py": 3933,
+        "native-paired-final.log": 312,
+        ".gitignore": 243,
+        "k2_weights.py": 593,
+        "k2.log": 398,
+        "independent-audit-brief.txt": 1415,
+        "replay_real.py": 1536,
+        "final-review-browser.log": 746,
+        "independent-cli-audit.md": 4772,
+        "mac-sync.log": 2107,
+        "recover_full_formats.py": 1804,
+        "corrected-final-audit.log": 335584,
+        "mona_roi.py": 685,
+        "qualified-installed-source.json": 93,
+        "format_clips.py": 2722,
+        "full-format-options.log": 883659,
+        "wps.py": 230,
+        "probe.py": 1337,
+        "formats.py": 1207,
+        "win_sync.py": 2187,
+        "k2-stage.log": 3650,
+        "k2-additional.json": 6733,
+        "run_k2_all.py": 918,
+        "mac.log": 191,
+        "close_docs.py": 3847,
+        "digest-audit-brief.txt": 771,
+        "clean_bytecode.py": 1621,
+        "tests-final.log": 99,
+        "native_repeat.py": 1216,
+        "k2_controller.py": 2068,
+        "digest-final-audit.md": 1451,
+        "readout.py": 5728,
+        "sweep.py": 687,
+        "cleanup.jsonl": 31285,
+        "crop-compare.log": 3231,
+        "tests.log": 99,
+        "gtx-cleanup.jsonl": 7691,
+        "full-torch-probe.log": 100,
+        "mac-native-verify.log": 57,
+        "precision-command-verification.json": 1132,
+        "full-input-hashes.json": 180,
+        "watch.py": 2428,
+        "gtx-stage.log": 5833,
+        "watch.log": 25786,
+        "windows-metrics.json": 115246,
+        "collected.log": 6675,
+        "qualified-wheel.json": 653,
+        "native-quiet.log": 684,
+        "native-repeat.log": 686,
+        "final-independent-audit.log": 324743,
+        "win-formats.log": 6813,
+        "recover_clip.py": 1626,
+        "mac-cpu-reference-sync.log": 2092,
+        "testinstall.log": 381,
+        "progress-state.log": 8826,
+        "retry_gate.py": 8652,
+        "strict_native.py": 1940,
+        "win-cleanup.jsonl": 39561,
+        "windows_baseline.py": 773,
+        "recovery-clip.log": 1182,
+        "native_gate_win.py": 482,
+        "cuda_probe.py": 67,
+        "full-clip-gate.log": 3490278,
+        "paired_codecs.py": 3345,
+        "mac-fp32.log": 199,
+        "win-gate-cuda.log": 2039,
+        "gtx_case_many.py": 3323,
+        "retry_progress.py": 906,
+        "paired_ep.py": 1201,
+        "digest-regression.log": 281,
+        "win_cleanup.py": 3250,
+        "full_clips.py": 2559,
+        "windows-cubins.log": 976,
+        "check_frame_writer.py": 2762,
+        "ov_probe.py": 872,
+        "mac-verify.log": 69,
+        "ranked-cpu-observed.json": 1765,
+        "gtx-additional.json": 1134,
+        "binding_probe.py": 1635,
+        "windows-hardware.json": 198,
+        "recover-full-formats.log": 312,
+        "ampixa_talkinghead": 1289414,
+        "native-quiet": 32709840,
+        "qualified-dist": 869315,
+        "final-review-chrome": 2738385,
+        "full-format-options": 19879402,
+        "native": 32709842,
+        "host-cpu-weights": 136361359,
+        "paired-encoders": 68183737,
+        "native-strict-repeat": 32711186,
+        "quantizer-control": 4714,
+        "retry-dist-src": 2375818,
+        "retry-dist": 870035,
+        "full-quiet-graphs": 394596972,
+        "tests": 5926,
+        "testdeps": 8700005,
+        "full-native-abba": 116,
+        "__pycache__": 10065,
+        "mac-host-cpu": 156713100,
+        "docs": 3640354,
+        "full-ort-torch-networks": 164476334,
+        "eligible-src": 62728,
+        "encoder-control": 26986205,
+        "native-paired-final": 152195182,
+        "mac": 152261283,
+        "browser": 70810,
+        "full-ort-e2e": 161014516,
+        "qualified-dist-src": 2370440,
+        "examples": 6036669,
+        "benchmarks": 30741,
+        "hf": 169434,
+        "digest-regression": 152182255,
+        "mac-native": 152192638,
+        "digest-regression-verified": 152189187,
+        "formats-real": 27518096,
+        "cpu-quiet": 34055630
+      },
+      "file_count": 1683,
+      "clip_hashes": {
+        "replayed.mp4": {
+          "bytes": 8179491,
+          "sha256": "e5ad61e2dd0f6852cb865237d3f534664f9d1069b7c419283255ee6ae1090200"
+        },
+        "cascade_recovered.mp4": {
+          "bytes": 8176659,
+          "sha256": "5e8d68a30b2b36f8b3a9cdfff7bc2067026db265eadba230c8382b1b77eb685c"
+        },
+        "native-quiet/2-branch.mp4": {
+          "bytes": 8176659,
+          "sha256": "7e96ec0829f817368727d31c8487e3f4f71d1eae65ad42d75840850cfffe8a52"
+        },
+        "native-quiet/0-main.mp4": {
+          "bytes": 8176659,
+          "sha256": "38cd3079149505bf4d4a2c30dba5b5b58a7a54577dbd46fe65017225f1745e10"
+        },
+        "native-quiet/1-branch.mp4": {
+          "bytes": 8176659,
+          "sha256": "c9387d5193f8c3191130eb7d4f1444f62f1ee9183ffa54cae47a5b26df398ac1"
+        },
+        "native-quiet/3-main.mp4": {
+          "bytes": 8176659,
+          "sha256": "220a599f73a3c82cd8c60b1eef5efd4ef08707f06c6f1bdc0f8c0e377ae05345"
+        },
+        "full-format-options/int8/clip.mp4": {
+          "bytes": 10942573,
+          "sha256": "d7355fbbf39ba850a6a4bc54f08a367b6a9f410ae72d4883a7f1c67be5605f51"
+        },
+        "full-format-options/fp16/clip.mp4": {
+          "bytes": 8915416,
+          "sha256": "005608cd7e1d3ae6d745f24512f90ad3f3a4b8b05e87fd6d3cb1fc5107efc0aa"
+        },
+        "native/2-branch.mp4": {
+          "bytes": 8176659,
+          "sha256": "099019fdd8c2468d29b201096c0c37e267aabd65b5af2f22703c653ea23bb541"
+        },
+        "native/0-main.mp4": {
+          "bytes": 8176659,
+          "sha256": "503128c210c78ebce118ad00a9f4d22191b2fd9266419a0e1a42e78d655fe367"
+        },
+        "native/1-branch.mp4": {
+          "bytes": 8176659,
+          "sha256": "9d08ee4a523f56b7750c1ca8bc1e9bdd897cab6ff230c4ea9dfd1ee107073dfd"
+        },
+        "native/3-main.mp4": {
+          "bytes": 8176659,
+          "sha256": "4d5b297ea1dade906f4ebc7df040f608d1a00d3bf05cb219ae5388e4077b4da6"
+        },
+        "paired-encoders/english_female_2_onnx_software.mp4": {
+          "bytes": 3547069,
+          "sha256": "0f9484badf7d9d4ff56fd88927da9c90087601aaa6f7272a57ee3e8c63f5bb54"
+        },
+        "paired-encoders/nepali_male_1_onnx_software.mp4": {
+          "bytes": 3455842,
+          "sha256": "ec07f57d80027c09f59c957598cb53c88c9231d87be6b43193a0352e10733fe7"
+        },
+        "paired-encoders/nepali_male_1_torch_apple.mp4": {
+          "bytes": 13436287,
+          "sha256": "62127413b40d53dcfefe0b672ac482c4099504a1af4011b025844ccf268b14fb"
+        },
+        "paired-encoders/english_female_2_onnx_apple.mp4": {
+          "bytes": 13661226,
+          "sha256": "e42772b908c1dd38e69c5843d69c331bd15645ab3bb970e414f660c86eaf7c79"
+        },
+        "paired-encoders/english_female_2_torch_software.mp4": {
+          "bytes": 3559096,
+          "sha256": "c3164e39546e9493d523696ea4df3eb18bde192bd5941324e2b0e4d1880c68c0"
+        },
+        "paired-encoders/english_female_2_torch_apple.mp4": {
+          "bytes": 13624900,
+          "sha256": "939a1afffa88762750c8a9852c447ad9c932c2698df105e8f014fe0a2d24e9e2"
+        },
+        "paired-encoders/nepali_male_1_torch_software.mp4": {
+          "bytes": 3462403,
+          "sha256": "ea0aee7a484848a29a534db6d29ca8e34ecf6c518e22d864f95728f6b6bbf872"
+        },
+        "paired-encoders/nepali_male_1_onnx_apple.mp4": {
+          "bytes": 13413809,
+          "sha256": "721e3d11ce548498f1ec968c4499db8465a20e50ff89690edf05fb91c5d3278e"
+        },
+        "native-strict-repeat/1.mp4": {
+          "bytes": 8176659,
+          "sha256": "7d6c89c60016b0a5fef7c2969434f836603481969bda81dd110077c6e87a2e21"
+        },
+        "native-strict-repeat/0.mp4": {
+          "bytes": 8176659,
+          "sha256": "0e8caada69ec63c5ce2f99d360e5e37ef00572ec537e0800907a3adad6833056"
+        },
+        "native-strict-repeat/2.mp4": {
+          "bytes": 8176659,
+          "sha256": "84bc722ef7e6548e341b965afc7a9b54bf0a13d56c5c88e9807d48619175a4e8"
+        },
+        "native-strict-repeat/3.mp4": {
+          "bytes": 8176659,
+          "sha256": "e627dddf88129e7a4e63eb93a2c1d5c2dcfa9e8e40f59049c8bb72d778bb9ac8"
+        },
+        "mac-host-cpu/face06_english_female_2_torch.mp4": {
+          "bytes": 8430624,
+          "sha256": "ef93c475f026e8c777df31a6441f786df4bf43217d2abe8e2366d09358e37986"
+        },
+        "mac-host-cpu/face04_nepali_male_1_torch.mp4": {
+          "bytes": 8847216,
+          "sha256": "f712e4581a1f6fb16bc117e39bcae2a03cfa7519c621e8eec789d76338e052c7"
+        },
+        "mac-host-cpu/face15_nepali_male_1_onnx.mp4": {
+          "bytes": 8140391,
+          "sha256": "fecffcae6bb890c5644eaf731041fbee1e336e13b7405fa400f9c230e88854a1"
+        },
+        "mac-host-cpu/monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 13442615,
+          "sha256": "2bc244dfb4ad847cba3965ca1373266d4e18a2d8431d68916baf2df6ce2995c5"
+        },
+        "mac-host-cpu/face04_english_female_2_onnx.mp4": {
+          "bytes": 8418312,
+          "sha256": "76312c8853176e10804f88ef65b21a1cdb06c77234f041def32d0cd568d28ed2"
+        },
+        "mac-host-cpu/face06_english_female_2_onnx.mp4": {
+          "bytes": 8100965,
+          "sha256": "7d9e756817fd9b43e793ae262ed39f24d5c9ea5bc698f305994619bb8ace6682"
+        },
+        "mac-host-cpu/monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 13409111,
+          "sha256": "f4a030cae36f69cb13bca069e0718d1764505ef1ca4c28df025a2081466b0279"
+        },
+        "mac-host-cpu/monalisa_english_female_2_torch.mp4": {
+          "bytes": 13786327,
+          "sha256": "12c799652ebfc115e232366ac3c0c9f8d9180af481c258b21e919c87415afbfd"
+        },
+        "mac-host-cpu/monalisa_english_female_2_onnx.mp4": {
+          "bytes": 13635453,
+          "sha256": "e585056d473fdd33ffd5612556a9ad285b02cfbfe77b390b729227466e1f9d2f"
+        },
+        "mac-host-cpu/face06_nepali_male_1_onnx.mp4": {
+          "bytes": 8026364,
+          "sha256": "3f2aa5eda1f437a15e28024a03ada27aefad644c567a729a96f4d32efd45d285"
+        },
+        "mac-host-cpu/face15_english_female_2_onnx.mp4": {
+          "bytes": 8206336,
+          "sha256": "2a46b524f47940b7417514cfe77508a01ae2c6ec1157a77faf07565fb18fc77f"
+        },
+        "mac-host-cpu/face06_nepali_male_1_torch.mp4": {
+          "bytes": 8234178,
+          "sha256": "a0081816fdd7f4e91080b64f9c471f5d856eb16282ac178476ca620c58670346"
+        },
+        "mac-host-cpu/face04_english_female_2_torch.mp4": {
+          "bytes": 8960962,
+          "sha256": "12eaf243e3da8880866338fc0023e0b0a2230df37d9b4151fcb47acf39123334"
+        },
+        "mac-host-cpu/face04_nepali_male_1_onnx.mp4": {
+          "bytes": 8178735,
+          "sha256": "446ba0ecefb0959304e3620d20d1ffc686c02fe884b95f299da207e5debb432d"
+        },
+        "mac-host-cpu/face15_nepali_male_1_torch.mp4": {
+          "bytes": 9421033,
+          "sha256": "11355683b96820806e2c53b9b488e72a72ec0319ebfd85e682ba2766ab278777"
+        },
+        "mac-host-cpu/face15_english_female_2_torch.mp4": {
+          "bytes": 9458708,
+          "sha256": "6b56b1af19bd46e27c0e9953bd850c2344b32de466ea8b7f8aa7fb399c4a4395"
+        },
+        "full-ort-torch-networks/face06_english_female_2_torch.mp4": {
+          "bytes": 8430624,
+          "sha256": "ef93c475f026e8c777df31a6441f786df4bf43217d2abe8e2366d09358e37986"
+        },
+        "full-ort-torch-networks/face04_nepali_male_1_torch.mp4": {
+          "bytes": 8847216,
+          "sha256": "f712e4581a1f6fb16bc117e39bcae2a03cfa7519c621e8eec789d76338e052c7"
+        },
+        "full-ort-torch-networks/face15_nepali_male_1_onnx.mp4": {
+          "bytes": 9421349,
+          "sha256": "d127f0c914cb13a6312dd2c4360cc345db899e30e0d2c9275b59ce8819d0e06a"
+        },
+        "full-ort-torch-networks/monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 13349626,
+          "sha256": "cbdd90deb598c215e4f43cf76d47008835842fe81f6477419acd6f0bb9d30929"
+        },
+        "full-ort-torch-networks/face04_english_female_2_onnx.mp4": {
+          "bytes": 8971372,
+          "sha256": "ea108113ba7dcd4518e59afb438428f8c2145babe7546c1e02fca1623aa46dab"
+        },
+        "full-ort-torch-networks/face06_english_female_2_onnx.mp4": {
+          "bytes": 8435673,
+          "sha256": "8b59373179543c7993cc51a3668cac52a72fb7ee52a0ccf38c792a40af02b0b9"
+        },
+        "full-ort-torch-networks/monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 13409111,
+          "sha256": "f4a030cae36f69cb13bca069e0718d1764505ef1ca4c28df025a2081466b0279"
+        },
+        "full-ort-torch-networks/monalisa_english_female_2_torch.mp4": {
+          "bytes": 13786327,
+          "sha256": "12c799652ebfc115e232366ac3c0c9f8d9180af481c258b21e919c87415afbfd"
+        },
+        "full-ort-torch-networks/monalisa_english_female_2_onnx.mp4": {
+          "bytes": 13749642,
+          "sha256": "93e61ffe944be2834429b522a2663a079fece563259c62dcf8248b236df8d95c"
+        },
+        "full-ort-torch-networks/face06_nepali_male_1_onnx.mp4": {
+          "bytes": 8188279,
+          "sha256": "35d933215f1e4874b0dfaa34531d84ffd0932b82b9b9c0297934802ed119d8cb"
+        },
+        "full-ort-torch-networks/face15_english_female_2_onnx.mp4": {
+          "bytes": 9458889,
+          "sha256": "a8555485f75f8004bcc4d9fa89c4dba69cab4aa661067bb006b4c751b06916e0"
+        },
+        "full-ort-torch-networks/face06_nepali_male_1_torch.mp4": {
+          "bytes": 8234178,
+          "sha256": "a0081816fdd7f4e91080b64f9c471f5d856eb16282ac178476ca620c58670346"
+        },
+        "full-ort-torch-networks/face04_english_female_2_torch.mp4": {
+          "bytes": 8960962,
+          "sha256": "12eaf243e3da8880866338fc0023e0b0a2230df37d9b4151fcb47acf39123334"
+        },
+        "full-ort-torch-networks/face04_nepali_male_1_onnx.mp4": {
+          "bytes": 8845542,
+          "sha256": "509d05028863eb5626d4967bc3ce7d8c6142dffbf46b3f7a38f63b94995c88d3"
+        },
+        "full-ort-torch-networks/face15_nepali_male_1_torch.mp4": {
+          "bytes": 9421033,
+          "sha256": "11355683b96820806e2c53b9b488e72a72ec0319ebfd85e682ba2766ab278777"
+        },
+        "full-ort-torch-networks/face15_english_female_2_torch.mp4": {
+          "bytes": 9458708,
+          "sha256": "6b56b1af19bd46e27c0e9953bd850c2344b32de466ea8b7f8aa7fb399c4a4395"
+        },
+        "encoder-control/1.mp4": {
+          "bytes": 13492509,
+          "sha256": "8e01eae2fd41c7216ae483c36b3fb8ea6524c0199519d86b21dad0f43e0a70d0"
+        },
+        "encoder-control/0.mp4": {
+          "bytes": 13492509,
+          "sha256": "b4db02f325950dbe83f1aa51a2f3e487116ed04c8c6b6d0fe9c63971980abbfa"
+        },
+        "native-paired-final/face15_nepali_male_1_branch.mp4": {
+          "bytes": 8115937,
+          "sha256": "1feaae506d223d05bcbc5f791f91b8d2e49d6a710e0ea8e258f70b7934861226"
+        },
+        "native-paired-final/face04_english_female_2_branch.mp4": {
+          "bytes": 8429665,
+          "sha256": "5934031966203f576cda642cba0415eb73266e7a82b102d8da3cb0d710b7792f"
+        },
+        "native-paired-final/face04_nepali_male_1_main.mp4": {
+          "bytes": 8176659,
+          "sha256": "b03106e1d0a1a04717568d6c4f0330b6a9204f7228eb27a420912e991340d038"
+        },
+        "native-paired-final/face15_english_female_2_main.mp4": {
+          "bytes": 8203186,
+          "sha256": "3ca1ca464ae1b4eccad87c2e81e6692b30daeeaf903a2a7b4b40906e7eb406f2"
+        },
+        "native-paired-final/face06_nepali_male_1_branch.mp4": {
+          "bytes": 8028344,
+          "sha256": "f705501dd573003f8ce6ebb3cda65f9affc536ea8457acb8224860f2efdeb5e1"
+        },
+        "native-paired-final/monalisa_english_female_2_main.mp4": {
+          "bytes": 13718258,
+          "sha256": "330dbe80e226a1267384d5f0409f75fee693774cbeb04a752ac41fc22c3b4e59"
+        },
+        "native-paired-final/face06_nepali_male_1_main.mp4": {
+          "bytes": 8028344,
+          "sha256": "eabb982da1ded9ca277733777190fd8654e3cc8c1f5d72330d5bee70ec64cc55"
+        },
+        "native-paired-final/face04_nepali_male_1_branch.mp4": {
+          "bytes": 8176659,
+          "sha256": "d5d221de1a9792ef34d122c105d25a35511856d7a0718e1106be3a9e8e6842cb"
+        },
+        "native-paired-final/face06_english_female_2_branch.mp4": {
+          "bytes": 8106325,
+          "sha256": "dffe73502ef831b86dc733700222ae79f8c3561c0eeb91318babbd7b926f80be"
+        },
+        "native-paired-final/face06_english_female_2_main.mp4": {
+          "bytes": 8106325,
+          "sha256": "a43a12890730cb75fad4fe93a6bf475a4946ad8569604963a87c98ee4c391405"
+        },
+        "native-paired-final/face15_english_female_2_branch.mp4": {
+          "bytes": 8203186,
+          "sha256": "bfb5396e7257be2da284e05dd8c4d0be81ac1d83537a877740a79b73aa53d4b5"
+        },
+        "native-paired-final/monalisa_nepali_male_1_branch.mp4": {
+          "bytes": 13310520,
+          "sha256": "84a06f2a97e8a7d81de92fe0ca6595f55214c6115f036a5b563895a8ca4e8f47"
+        },
+        "native-paired-final/face04_english_female_2_main.mp4": {
+          "bytes": 8429665,
+          "sha256": "8dd879aad89cff4a0a308e03806a65e110b487d7840eea95f1f2dacfa2daf9da"
+        },
+        "native-paired-final/monalisa_english_female_2_branch.mp4": {
+          "bytes": 13718258,
+          "sha256": "2210a1869e054a20c56f1e46181875458eb5c7e62637a896fdd502cb94ebd5c5"
+        },
+        "native-paired-final/face15_nepali_male_1_main.mp4": {
+          "bytes": 8115937,
+          "sha256": "4af45f0ff44ec17b9120e0e82f595c3b6b2eabd0325ed237b2b186d8242cff87"
+        },
+        "native-paired-final/monalisa_nepali_male_1_main.mp4": {
+          "bytes": 13310520,
+          "sha256": "47c9df4628e05a2f4c638dc8d79ce8cb509c5f5e8f288b9d7f93d63bba6a5253"
+        },
+        "mac/face06_english_female_2_torch.mp4": {
+          "bytes": 8106325,
+          "sha256": "c28dd82ed7f789db5ff47adf68ebe44216a637e61b16cfcd8f2fb9d159b7951d"
+        },
+        "mac/face04_nepali_male_1_torch.mp4": {
+          "bytes": 8176659,
+          "sha256": "bd29a46b608b20dd9ecfeed8c47275d76606a4fc771377232fbd178a388629f7"
+        },
+        "mac/face15_nepali_male_1_onnx.mp4": {
+          "bytes": 8140391,
+          "sha256": "fecffcae6bb890c5644eaf731041fbee1e336e13b7405fa400f9c230e88854a1"
+        },
+        "mac/monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 13442615,
+          "sha256": "2bc244dfb4ad847cba3965ca1373266d4e18a2d8431d68916baf2df6ce2995c5"
+        },
+        "mac/face04_english_female_2_onnx.mp4": {
+          "bytes": 8418312,
+          "sha256": "76312c8853176e10804f88ef65b21a1cdb06c77234f041def32d0cd568d28ed2"
+        },
+        "mac/face06_english_female_2_onnx.mp4": {
+          "bytes": 8100965,
+          "sha256": "7d9e756817fd9b43e793ae262ed39f24d5c9ea5bc698f305994619bb8ace6682"
+        },
+        "mac/monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 13310520,
+          "sha256": "04e98a78a1a5e51b51f55bcffee4e25bd68b5b5310773b0977a4ebc56e7d614c"
+        },
+        "mac/monalisa_english_female_2_torch.mp4": {
+          "bytes": 13718258,
+          "sha256": "0b743eb14eb1a1f8974c23bee9984cd237c6fb49f711e883420e95b90ba82cfa"
+        },
+        "mac/monalisa_english_female_2_onnx.mp4": {
+          "bytes": 13635453,
+          "sha256": "e585056d473fdd33ffd5612556a9ad285b02cfbfe77b390b729227466e1f9d2f"
+        },
+        "mac/face06_nepali_male_1_onnx.mp4": {
+          "bytes": 8026364,
+          "sha256": "3f2aa5eda1f437a15e28024a03ada27aefad644c567a729a96f4d32efd45d285"
+        },
+        "mac/face15_english_female_2_onnx.mp4": {
+          "bytes": 8206336,
+          "sha256": "2a46b524f47940b7417514cfe77508a01ae2c6ec1157a77faf07565fb18fc77f"
+        },
+        "mac/face06_nepali_male_1_torch.mp4": {
+          "bytes": 8028344,
+          "sha256": "2476406a1370a3cd5071572e04836dffd8ff9f3c49e27c73221376eba042c1e0"
+        },
+        "mac/face04_english_female_2_torch.mp4": {
+          "bytes": 8429665,
+          "sha256": "eb632ed89162a4b106a3493a48b357d97045cf4cdd2d548d5f69509cd412f397"
+        },
+        "mac/face04_nepali_male_1_onnx.mp4": {
+          "bytes": 8178735,
+          "sha256": "446ba0ecefb0959304e3620d20d1ffc686c02fe884b95f299da207e5debb432d"
+        },
+        "mac/face15_nepali_male_1_torch.mp4": {
+          "bytes": 8115937,
+          "sha256": "d413faac24f848ee28e26201dc74675e8af83bf3c64e9e0d7288d3fbb103b4e3"
+        },
+        "mac/face15_english_female_2_torch.mp4": {
+          "bytes": 8203186,
+          "sha256": "5cb488ad369992145407d5630eebebd4cce27732768fa5b681f82b2003223bd6"
+        },
+        "full-ort-e2e/face06_english_female_2_torch.mp4": {
+          "bytes": 8430624,
+          "sha256": "ef93c475f026e8c777df31a6441f786df4bf43217d2abe8e2366d09358e37986"
+        },
+        "full-ort-e2e/face04_nepali_male_1_torch.mp4": {
+          "bytes": 8847216,
+          "sha256": "f712e4581a1f6fb16bc117e39bcae2a03cfa7519c621e8eec789d76338e052c7"
+        },
+        "full-ort-e2e/face15_nepali_male_1_onnx.mp4": {
+          "bytes": 9421024,
+          "sha256": "46898005e69858c3d474cdc55d37eb72568ee96ad1853f52dd382333df616485"
+        },
+        "full-ort-e2e/monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 13356737,
+          "sha256": "77703d1967c59eda6fc51cd12cd01a30a8cd60674355062a01e95347bb068d88"
+        },
+        "full-ort-e2e/face04_english_female_2_onnx.mp4": {
+          "bytes": 8957633,
+          "sha256": "2fda7e833a7643fbb68f2d1b3b754b74d8b485e3dad08f182f31f43319797753"
+        },
+        "full-ort-e2e/face06_english_female_2_onnx.mp4": {
+          "bytes": 8434655,
+          "sha256": "aebdf103705872bedc95b5d464059e86b446d571b56a642ccc0791c96ef535c6"
+        },
+        "full-ort-e2e/monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 13409111,
+          "sha256": "f4a030cae36f69cb13bca069e0718d1764505ef1ca4c28df025a2081466b0279"
+        },
+        "full-ort-e2e/monalisa_english_female_2_torch.mp4": {
+          "bytes": 13786327,
+          "sha256": "12c799652ebfc115e232366ac3c0c9f8d9180af481c258b21e919c87415afbfd"
+        },
+        "full-ort-e2e/monalisa_english_female_2_onnx.mp4": {
+          "bytes": 13776301,
+          "sha256": "8785f3270910f6802ec345818ceb3834e27691aefa96dfec4ef4082d09ed8c53"
+        },
+        "full-ort-e2e/face06_nepali_male_1_onnx.mp4": {
+          "bytes": 8194007,
+          "sha256": "bb3c1191d08fe1d1dd0ec7244de29b086b430c9e09538f3e89720af9d7a314f8"
+        },
+        "full-ort-e2e/face15_english_female_2_onnx.mp4": {
+          "bytes": 9459787,
+          "sha256": "9d115799d9c31ccff1c9e30211c1bc9b720aa0798fad429777c22f857e2b12af"
+        },
+        "full-ort-e2e/face06_nepali_male_1_torch.mp4": {
+          "bytes": 8234178,
+          "sha256": "a0081816fdd7f4e91080b64f9c471f5d856eb16282ac178476ca620c58670346"
+        },
+        "full-ort-e2e/face04_english_female_2_torch.mp4": {
+          "bytes": 8960962,
+          "sha256": "12eaf243e3da8880866338fc0023e0b0a2230df37d9b4151fcb47acf39123334"
+        },
+        "full-ort-e2e/face04_nepali_male_1_onnx.mp4": {
+          "bytes": 8849593,
+          "sha256": "3ed143d96429c47a4779e171bcaded3293de5f671e066f97a9c1f806a6eab0c7"
+        },
+        "full-ort-e2e/face15_nepali_male_1_torch.mp4": {
+          "bytes": 9421033,
+          "sha256": "11355683b96820806e2c53b9b488e72a72ec0319ebfd85e682ba2766ab278777"
+        },
+        "full-ort-e2e/face15_english_female_2_torch.mp4": {
+          "bytes": 9458708,
+          "sha256": "6b56b1af19bd46e27c0e9953bd850c2344b32de466ea8b7f8aa7fb399c4a4395"
+        },
+        "digest-regression/face06_english_female_2_torch.mp4": {
+          "bytes": 8106325,
+          "sha256": "c28dd82ed7f789db5ff47adf68ebe44216a637e61b16cfcd8f2fb9d159b7951d"
+        },
+        "digest-regression/face04_nepali_male_1_torch.mp4": {
+          "bytes": 8176659,
+          "sha256": "bd29a46b608b20dd9ecfeed8c47275d76606a4fc771377232fbd178a388629f7"
+        },
+        "digest-regression/face15_nepali_male_1_onnx.mp4": {
+          "bytes": 8115937,
+          "sha256": "349d5396364afc84078b9ad066cbd87b14d4226e6eaa44e7b0c3305588711912"
+        },
+        "digest-regression/monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 13310520,
+          "sha256": "bcf14e605de233c99ee32130e1ca9b3d7b105da3f62370d39ffd709b3b96bc8c"
+        },
+        "digest-regression/face04_english_female_2_onnx.mp4": {
+          "bytes": 8429665,
+          "sha256": "e9c620353742144f102c15ced6d92f8623a38e5e5004c4a61093615529aeb642"
+        },
+        "digest-regression/face06_english_female_2_onnx.mp4": {
+          "bytes": 8106325,
+          "sha256": "349fb8f70baf30a6bc4fbf6a47bcb8004dab09e2d5218a56bb2713f1e7d3e826"
+        },
+        "digest-regression/monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 13310520,
+          "sha256": "04e98a78a1a5e51b51f55bcffee4e25bd68b5b5310773b0977a4ebc56e7d614c"
+        },
+        "digest-regression/monalisa_english_female_2_torch.mp4": {
+          "bytes": 13718258,
+          "sha256": "0b743eb14eb1a1f8974c23bee9984cd237c6fb49f711e883420e95b90ba82cfa"
+        },
+        "digest-regression/monalisa_english_female_2_onnx.mp4": {
+          "bytes": 13718258,
+          "sha256": "02bc5f091c1295606532575d80af218e013339e711a53aad9bda845b9e82f1a1"
+        },
+        "digest-regression/face06_nepali_male_1_onnx.mp4": {
+          "bytes": 8028344,
+          "sha256": "22121b27967beadcd474f0634e291d4a129e1e18a50b578e6bd072d4e594cf23"
+        },
+        "digest-regression/face15_english_female_2_onnx.mp4": {
+          "bytes": 8203186,
+          "sha256": "42ebeaffdccf37926b7fbf076492d687e085236f998f00330de0ad52598e1969"
+        },
+        "digest-regression/face06_nepali_male_1_torch.mp4": {
+          "bytes": 8028344,
+          "sha256": "2476406a1370a3cd5071572e04836dffd8ff9f3c49e27c73221376eba042c1e0"
+        },
+        "digest-regression/face04_english_female_2_torch.mp4": {
+          "bytes": 8429665,
+          "sha256": "eb632ed89162a4b106a3493a48b357d97045cf4cdd2d548d5f69509cd412f397"
+        },
+        "digest-regression/face04_nepali_male_1_onnx.mp4": {
+          "bytes": 8176659,
+          "sha256": "9d87130ca34a73e30b7ff57dae6653f5dbb0933ff91dbc3947e211102c5b3989"
+        },
+        "digest-regression/face15_nepali_male_1_torch.mp4": {
+          "bytes": 8115937,
+          "sha256": "d413faac24f848ee28e26201dc74675e8af83bf3c64e9e0d7288d3fbb103b4e3"
+        },
+        "digest-regression/face15_english_female_2_torch.mp4": {
+          "bytes": 8203186,
+          "sha256": "5cb488ad369992145407d5630eebebd4cce27732768fa5b681f82b2003223bd6"
+        },
+        "mac-native/face06_english_female_2_torch.mp4": {
+          "bytes": 8106325,
+          "sha256": "c28dd82ed7f789db5ff47adf68ebe44216a637e61b16cfcd8f2fb9d159b7951d"
+        },
+        "mac-native/face04_nepali_male_1_torch.mp4": {
+          "bytes": 8176659,
+          "sha256": "bd29a46b608b20dd9ecfeed8c47275d76606a4fc771377232fbd178a388629f7"
+        },
+        "mac-native/face15_nepali_male_1_onnx.mp4": {
+          "bytes": 8115937,
+          "sha256": "349d5396364afc84078b9ad066cbd87b14d4226e6eaa44e7b0c3305588711912"
+        },
+        "mac-native/monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 13310520,
+          "sha256": "bcf14e605de233c99ee32130e1ca9b3d7b105da3f62370d39ffd709b3b96bc8c"
+        },
+        "mac-native/face04_english_female_2_onnx.mp4": {
+          "bytes": 8429665,
+          "sha256": "e9c620353742144f102c15ced6d92f8623a38e5e5004c4a61093615529aeb642"
+        },
+        "mac-native/face06_english_female_2_onnx.mp4": {
+          "bytes": 8106325,
+          "sha256": "349fb8f70baf30a6bc4fbf6a47bcb8004dab09e2d5218a56bb2713f1e7d3e826"
+        },
+        "mac-native/monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 13310520,
+          "sha256": "04e98a78a1a5e51b51f55bcffee4e25bd68b5b5310773b0977a4ebc56e7d614c"
+        },
+        "mac-native/monalisa_english_female_2_torch.mp4": {
+          "bytes": 13718258,
+          "sha256": "0b743eb14eb1a1f8974c23bee9984cd237c6fb49f711e883420e95b90ba82cfa"
+        },
+        "mac-native/monalisa_english_female_2_onnx.mp4": {
+          "bytes": 13718258,
+          "sha256": "02bc5f091c1295606532575d80af218e013339e711a53aad9bda845b9e82f1a1"
+        },
+        "mac-native/face06_nepali_male_1_onnx.mp4": {
+          "bytes": 8028344,
+          "sha256": "22121b27967beadcd474f0634e291d4a129e1e18a50b578e6bd072d4e594cf23"
+        },
+        "mac-native/face15_english_female_2_onnx.mp4": {
+          "bytes": 8203186,
+          "sha256": "42ebeaffdccf37926b7fbf076492d687e085236f998f00330de0ad52598e1969"
+        },
+        "mac-native/face06_nepali_male_1_torch.mp4": {
+          "bytes": 8028344,
+          "sha256": "2476406a1370a3cd5071572e04836dffd8ff9f3c49e27c73221376eba042c1e0"
+        },
+        "mac-native/face04_english_female_2_torch.mp4": {
+          "bytes": 8429665,
+          "sha256": "eb632ed89162a4b106a3493a48b357d97045cf4cdd2d548d5f69509cd412f397"
+        },
+        "mac-native/face04_nepali_male_1_onnx.mp4": {
+          "bytes": 8176659,
+          "sha256": "9d87130ca34a73e30b7ff57dae6653f5dbb0933ff91dbc3947e211102c5b3989"
+        },
+        "mac-native/face15_nepali_male_1_torch.mp4": {
+          "bytes": 8115937,
+          "sha256": "d413faac24f848ee28e26201dc74675e8af83bf3c64e9e0d7288d3fbb103b4e3"
+        },
+        "mac-native/face15_english_female_2_torch.mp4": {
+          "bytes": 8203186,
+          "sha256": "5cb488ad369992145407d5630eebebd4cce27732768fa5b681f82b2003223bd6"
+        },
+        "digest-regression-verified/face06_english_female_2_torch.mp4": {
+          "bytes": 8106325,
+          "sha256": "c28dd82ed7f789db5ff47adf68ebe44216a637e61b16cfcd8f2fb9d159b7951d"
+        },
+        "digest-regression-verified/face04_nepali_male_1_torch.mp4": {
+          "bytes": 8176659,
+          "sha256": "bd29a46b608b20dd9ecfeed8c47275d76606a4fc771377232fbd178a388629f7"
+        },
+        "digest-regression-verified/face15_nepali_male_1_onnx.mp4": {
+          "bytes": 8115937,
+          "sha256": "349d5396364afc84078b9ad066cbd87b14d4226e6eaa44e7b0c3305588711912"
+        },
+        "digest-regression-verified/monalisa_nepali_male_1_onnx.mp4": {
+          "bytes": 13310520,
+          "sha256": "bcf14e605de233c99ee32130e1ca9b3d7b105da3f62370d39ffd709b3b96bc8c"
+        },
+        "digest-regression-verified/face04_english_female_2_onnx.mp4": {
+          "bytes": 8429665,
+          "sha256": "e9c620353742144f102c15ced6d92f8623a38e5e5004c4a61093615529aeb642"
+        },
+        "digest-regression-verified/face06_english_female_2_onnx.mp4": {
+          "bytes": 8106325,
+          "sha256": "349fb8f70baf30a6bc4fbf6a47bcb8004dab09e2d5218a56bb2713f1e7d3e826"
+        },
+        "digest-regression-verified/monalisa_nepali_male_1_torch.mp4": {
+          "bytes": 13310520,
+          "sha256": "04e98a78a1a5e51b51f55bcffee4e25bd68b5b5310773b0977a4ebc56e7d614c"
+        },
+        "digest-regression-verified/monalisa_english_female_2_torch.mp4": {
+          "bytes": 13718258,
+          "sha256": "0b743eb14eb1a1f8974c23bee9984cd237c6fb49f711e883420e95b90ba82cfa"
+        },
+        "digest-regression-verified/monalisa_english_female_2_onnx.mp4": {
+          "bytes": 13718258,
+          "sha256": "02bc5f091c1295606532575d80af218e013339e711a53aad9bda845b9e82f1a1"
+        },
+        "digest-regression-verified/face06_nepali_male_1_onnx.mp4": {
+          "bytes": 8028344,
+          "sha256": "22121b27967beadcd474f0634e291d4a129e1e18a50b578e6bd072d4e594cf23"
+        },
+        "digest-regression-verified/face15_english_female_2_onnx.mp4": {
+          "bytes": 8203186,
+          "sha256": "42ebeaffdccf37926b7fbf076492d687e085236f998f00330de0ad52598e1969"
+        },
+        "digest-regression-verified/face06_nepali_male_1_torch.mp4": {
+          "bytes": 8028344,
+          "sha256": "2476406a1370a3cd5071572e04836dffd8ff9f3c49e27c73221376eba042c1e0"
+        },
+        "digest-regression-verified/face04_english_female_2_torch.mp4": {
+          "bytes": 8429665,
+          "sha256": "eb632ed89162a4b106a3493a48b357d97045cf4cdd2d548d5f69509cd412f397"
+        },
+        "digest-regression-verified/face04_nepali_male_1_onnx.mp4": {
+          "bytes": 8176659,
+          "sha256": "9d87130ca34a73e30b7ff57dae6653f5dbb0933ff91dbc3947e211102c5b3989"
+        },
+        "digest-regression-verified/face15_nepali_male_1_torch.mp4": {
+          "bytes": 8115937,
+          "sha256": "d413faac24f848ee28e26201dc74675e8af83bf3c64e9e0d7288d3fbb103b4e3"
+        },
+        "digest-regression-verified/face15_english_female_2_torch.mp4": {
+          "bytes": 8203186,
+          "sha256": "5cb488ad369992145407d5630eebebd4cce27732768fa5b681f82b2003223bd6"
+        },
+        "formats-real/fp32/clip.mp4": {
+          "bytes": 8178735,
+          "sha256": "83773adb85e8f1d999f12fe3c1bbbfe7b1f23df2e8a4ca2b76265772d23644fe"
+        },
+        "formats-real/int8/clip.mp4": {
+          "bytes": 10917737,
+          "sha256": "0bb32b82915042a9cd04bc3db968e45e069ca47958a6ce729fba15e4ed4079f3"
+        },
+        "formats-real/fp16/clip.mp4": {
+          "bytes": 8414270,
+          "sha256": "278b8b79e2ce282f6b42f63fa3f846aa764a6359c13791b9de4fc390cdd196e5"
+        },
+        "cpu-quiet/1.mp4": {
+          "bytes": 8178735,
+          "sha256": "26ed029689ca95cf14338617f495340fc900d51bdaf68a37da1fc660ea17d262"
+        },
+        "cpu-quiet/0.mp4": {
+          "bytes": 8847216,
+          "sha256": "e6cb7f49a4f53da0fab81a8c88cffc3d26b9ca375b192b2fa9c68867de079485"
+        },
+        "cpu-quiet/2.mp4": {
+          "bytes": 8178735,
+          "sha256": "e81058cc21f5a1ffaff61809bd3da631de8bf1e62a16aa2dce1655020b02d12f"
+        },
+        "cpu-quiet/3.mp4": {
+          "bytes": 8847216,
+          "sha256": "6c48fa2ccdd48b559c40c15346c3c93b22a79de2b1b42f5350678f798709b1cc"
+        }
+      },
+      "symlink_directories": [
+        "full-format-options/fp32/common",
+        "full-format-options/int8/common",
+        "full-format-options/fp16/common",
+        "host-cpu-weights/common",
+        "eligible-src/ampixa_talkinghead/web",
+        "eligible-src/ampixa_talkinghead/nets",
+        "eligible-src/ampixa_talkinghead/ops",
+        "full-ort-e2e/common",
+        "formats-real/fp32/common",
+        "formats-real/int8/common",
+        "formats-real/fp16/common"
+      ],
+      "free_before": 17212669952,
+      "reason": "Rendered clips were scored and independently checked; versioned metrics preserve the gate decision. Scratch also contains reproducible code, graphs, binaries and worker environments."
+    },
+    {
+      "stage": "complete",
+      "host": "mbp2",
+      "path": "/Users/cdjk/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch",
+      "available_bytes_after": 18708467712,
+      "net_free_bytes": 1495797760,
+      "absent": true
+    }
   ],
-  "next_review": "2026-12-06"
+  "raw_evidence_sha256": {
+    "gates.json": "02874b9a4a1434d1d2f9398db55ce9ca09c139e497ecf36381ba54a10f81794d",
+    "network-probes.json": "2918a689f03e623ec5ba71caf5d93eec2044c122ab9517ae3033543a413d8d24",
+    "audit.txt": "bd87ac260f3d4605059c62a0731d8e2847eb105b3ebfbbed6ab41100e61ae258",
+    "index.html": "2df0a4293aa2535e9557b5d24c81166282f292c980b61619c95966507b5e0e1f"
+  }
 }
