@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 import weakref
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -272,10 +272,21 @@ class SentenceStream:
         layout = ["-ac", channels] if mask == _DEFAULT_MASK.get(channels) else ["-ch_layout", hex(mask)]
         return ["-f", fmt, "-ar", rate, *layout, "-i", path]
 
+    @contextmanager
+    def _push_lock(self):
+        lock = self.avatar._render_lock
+        if not lock.acquire(timeout=self.timeout or 30.0):
+            raise TimeoutError("timed out waiting for the avatar render lock")
+        try:
+            yield
+        finally:
+            lock.release()
+
     def push(self, segment, *, next_segment=None, final=False):
         """Render one sentence. Optional already-available next audio supplies motion context only."""
         started = time.perf_counter()
-        with self.avatar._render_lock:
+        entered = time.monotonic()
+        with self._push_lock():
             if self.closed:
                 raise RuntimeError("the sentence stream is closed")
             if self.final_pushed:
@@ -324,7 +335,7 @@ class SentenceStream:
                         decoder = (render.decoder.proxy.get_compiled_model_path(), render.decoder_units)
                     self.writer = Compositor(None, (sources, decoder), sentences=True)
                     self._abort_writer = weakref.finalize(self, self.writer.abort)
-                deadline = time.monotonic() + (self.timeout or max(30.0, 5.0 * len(pcm) / rate))
+                deadline = entered + (self.timeout or max(30.0, 5.0 * len(pcm) / rate))
                 self.writer.start_segment(self._segment_settings(path, pcm), deadline)
                 motion, y = self.motion.advance(mono, rate, total, preview)
                 controls = self._controls(y[-math.ceil(len(mono) * SR / rate):], n, rate)

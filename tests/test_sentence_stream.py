@@ -339,3 +339,25 @@ def test_preview_is_not_consumed_or_muxed(avatar, cheap_images, tmp_path):
         path.write_bytes(piece.mp4)
         np.testing.assert_array_equal(np.frombuffer(pcm_bytes(path, "s16le"), dtype="<i2"),
                                       np.full(640, index * 200, np.int16))
+
+
+def test_push_lock_timeout_leaves_stream_reusable(avatar, cheap_images):
+    entered, release = threading.Event(), threading.Event()
+
+    def hold():
+        with avatar._render_lock:
+            entered.set()
+            release.wait(timeout=10)
+
+    with avatar.speak_stream(timeout=1) as stream:
+        worker = threading.Thread(target=hold)
+        worker.start()
+        try:
+            assert entered.wait(timeout=2)
+            with pytest.raises(TimeoutError, match="render lock"):
+                stream.push(bytes(1280))
+            assert stream.samples == 0 and not stream.closed
+        finally:
+            release.set()
+            worker.join(timeout=2)
+        assert stream.push(bytes(1280)).frame_count == 1
