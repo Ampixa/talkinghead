@@ -27,7 +27,7 @@ python benchmarks/syncnet_onnx_gate.py --e2e-report frames.json --video-dir vide
   --python ~/github/ditto/.venv/bin/python --scorer ~/github/ditto/tools/syncnet_score.py
 ```
 
-Renderer qualification checks both Git source trees, the frozen reference commit and the actual backend of each worker. Use `--same-checkout-networks` for the original small-network comparison.
+Renderer qualification checks both Git source trees, the frozen reference commit and the actual backend of each worker. The frame report records SHA-256 for both encoded MP4s and checks them again after decoding. The SyncNet helper checks both digests before and after scoring and includes them in its output. A report from an older gate without MP4 digests must be regenerated for a new qualification. Use `--same-checkout-networks` for the original small-network comparison.
 
 On Windows the native reference uses torch small networks and TensorRT. Use `--candidate-provider-dir .ort-cuda` to
 load the CUDA wheel only in the candidate worker.

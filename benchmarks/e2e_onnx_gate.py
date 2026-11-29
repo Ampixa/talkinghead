@@ -1,5 +1,6 @@
 """Render and compare the eight required ONNX/PyTorch end-to-end cases."""
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -108,6 +109,7 @@ def orchestrate(args):
         entry = {"face": str(face), "audio": str(audio),
                  "comparison": "small-networks" if args.same_checkout_networks else "renderer"}
         videos = {}
+        entry["video_sha256"] = {}
         variants = (
             ("torch", args.reference_backend, args.reference_weights),
             ("onnx", args.candidate_backend, args.candidate_weights),
@@ -151,8 +153,11 @@ def orchestrate(args):
             except json.JSONDecodeError as exc:
                 raise RuntimeError(f"invalid worker result for {name}/{label} ({backend}): {lines[-1]!r}") from exc
             videos[label] = video
+            entry["video_sha256"][label] = hashlib.sha256(video.read_bytes()).hexdigest()
         entry["psnr"] = video_psnr(videos["torch"], videos["onnx"])
-        for side in videos:
+        for side, video in videos.items():
+            if hashlib.sha256(video.read_bytes()).hexdigest() != entry["video_sha256"][side]:
+                raise RuntimeError(f"{video} changed during the frame comparison")
             if entry[side]["frames"] != entry["psnr"]["frames"]:
                 raise RuntimeError(f"{name}/{side}: decoded {entry['psnr']['frames']} frames, "
                                    f"renderer reported {entry[side]['frames']}")

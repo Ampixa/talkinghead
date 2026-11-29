@@ -1,5 +1,6 @@
 """Run Ditto's exact SyncNet CLI over an e2e_onnx_gate.py report."""
 import argparse
+import hashlib
 import json
 import math
 import subprocess
@@ -23,8 +24,13 @@ def main():
     deltas = []
     for name, case in cases.items():
         scores = {}
+        digests = case.get("video_sha256")
+        if not isinstance(digests, dict) or set(digests) != {"torch", "onnx"}:
+            raise ValueError(f"{name} lacks the two MP4 hashes; regenerate the report with e2e_onnx_gate.py")
         for backend in ("torch", "onnx"):
             video = args.video_dir / f"{name}_{backend}.mp4"
+            if hashlib.sha256(video.read_bytes()).hexdigest() != digests[backend]:
+                raise ValueError(f"{video} does not match the MP4 in the frame gate report")
             command = [args.python, args.scorer, "--video", str(video), "--audio", case["audio"]]
             completed = subprocess.run(command, capture_output=True, text=True, check=False)
             if completed.returncode:
@@ -32,6 +38,8 @@ def main():
                     f"SyncNet failed for {name}/{backend} with exit {completed.returncode}:\n"
                     f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}"
                 )
+            if hashlib.sha256(video.read_bytes()).hexdigest() != digests[backend]:
+                raise RuntimeError(f"{video} changed during SyncNet scoring")
             lines = [line for line in completed.stdout.splitlines() if line.strip()]
             if not lines:
                 raise RuntimeError(f"SyncNet produced no result for {name}/{backend}")
@@ -45,6 +53,7 @@ def main():
             raise RuntimeError(f"non-finite SyncNet LSE-C for {name}")
         delta = scores["onnx"]["lse_c"] - scores["torch"]["lse_c"]
         scores["lse_c_delta"] = delta
+        scores["video_sha256"] = digests
         result[name] = scores
         deltas.append(delta)
         print(name, json.dumps(scores, sort_keys=True), flush=True)
