@@ -277,6 +277,7 @@ M4 Pro comparisons use main’s full CPU default. The full-export row uses separ
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (initial auto trial) | 8 | 8 | 84.2 | 276.3 | 43.86 | +0.008 / -0.046 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (installed auto) | 8 | 8 | 84.2 | 119.6 | 43.86 | +0.008 / -0.046 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU (installed auto recovery) | 8 | 8 | 84.2 | 1,849.7 | 43.82 | -0.004 / -0.059 | Pass |
+| RTX 3050 Ti / Ryzen 5 5600H | PyTorch CUDA → ORT DirectML (TensorRT absent) | 8 | 8 | 67.5 | 120.1 | 44.35 | +0.024 / -0.032 | Pass |
 | M2 Ultra | Core ML → ORT CPU | 8 | 8 | 31.8 | 946.8 | 32.23 | -0.008 / -0.024 | Fail |
 | GTX 1650 · Ubuntu | PyTorch CUDA → ORT CUDA | 1 | 0 | 654.5 | 177.0 | 10.03 | — / — | Fail |
 
@@ -297,7 +298,7 @@ This probe is separate from the decoded-video gate. On the full export, fp32 and
 [Raw precision and provider probes](benchmarks/results/onnx-renderer/network-probes.json) ·
 [Protocol and provenance](benchmarks/results/onnx-renderer/README.md)
 
-The final native repeat paired main and branch back to back for each of the eight cases, alternating their order by audio. M4 Pro Core ML 32.71 → 32.83 ms/frame (+0.35%). A positive change misses the fixed no-slowdown rule even when the difference is small. Details for every pair are in the qualification report.
+The final native repeat paired main and branch back to back for each of the eight cases, alternating their order by audio. M4 Pro Core ML 32.71 → 32.83 ms/frame (+0.35%). RTX 3050 Ti TensorRT 39.33 → 38.44 ms/frame (-2.28%). A positive change misses the fixed no-slowdown rule even when the difference is small. Details for every pair are in the qualification report.
 
 <!-- end-onnx-qualification -->
 ## Measured

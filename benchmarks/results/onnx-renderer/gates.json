@@ -1,6 +1,6 @@
 {
   "baseline": "41fa7b667e98abe4f0e3a900c714d39d276cb240",
-  "time_utc": "2026-11-29T16:15:43.967541+00:00",
+  "time_utc": "2026-11-29T17:03:09.430157+00:00",
   "comparisons": {
     "mac-cpu": {
       "device": "M4 Pro",
@@ -5985,6 +5985,555 @@
         "quality": "Pass"
       }
     },
+    "windows-fallback": {
+      "device": "RTX 3050 Ti / Ryzen 5 5600H",
+      "reference": "PyTorch CUDA",
+      "backend": "ORT DirectML (TensorRT absent)",
+      "cases": {
+        "face04_nepali_male_1": {
+          "onnx": {
+            "frames": 213,
+            "audio_motion_s": 6.51,
+            "render_s": 25.8,
+            "ms_per_frame": 118.5,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "TensorRT is not installed"
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ],
+            "network_backend": "onnx",
+            "real_no_tensorrt": true
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.160955064797,
+            "frame_mean_db": 45.17395548199948,
+            "frame_min_db": 44.34810377626591
+          },
+          "clean_automatic_agreement": {
+            "sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970",
+            "clean_sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970",
+            "byte_identical": true
+          },
+          "baseline": {
+            "frames": 213,
+            "audio_motion_s": 13.94,
+            "render_s": 15.13,
+            "ms_per_frame": 68.1,
+            "backend": "torch-cuda",
+            "network_backend": "torch",
+            "real_no_tensorrt": true
+          },
+          "sync": {
+            "lse_c_delta": 0.09485912322998047,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.680034637451172,
+              "lse_d": 8.496244430541992,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.585175514221191,
+              "lse_d": 8.622318267822266,
+              "offset": 1
+            }
+          }
+        },
+        "face04_english_female_2": {
+          "onnx": {
+            "frames": 215,
+            "audio_motion_s": 6.46,
+            "render_s": 25.82,
+            "ms_per_frame": 117.6,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "TensorRT is not installed"
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ],
+            "network_backend": "onnx",
+            "real_no_tensorrt": true
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 44.984615862760435,
+            "frame_mean_db": 44.99115484596315,
+            "frame_min_db": 44.42924915589344
+          },
+          "clean_automatic_agreement": {
+            "sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0",
+            "clean_sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0",
+            "byte_identical": true
+          },
+          "baseline": {
+            "frames": 215,
+            "audio_motion_s": 12.38,
+            "render_s": 14.96,
+            "ms_per_frame": 66.7,
+            "backend": "torch-cuda",
+            "network_backend": "torch",
+            "real_no_tensorrt": true
+          },
+          "sync": {
+            "lse_c_delta": -0.0035691261291503906,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.445316314697266,
+              "lse_d": 7.250749588012695,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.448885440826416,
+              "lse_d": 7.257376194000244,
+              "offset": 1
+            }
+          }
+        },
+        "face15_nepali_male_1": {
+          "onnx": {
+            "frames": 213,
+            "audio_motion_s": 6.55,
+            "render_s": 27.0,
+            "ms_per_frame": 123.1,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "TensorRT is not installed"
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ],
+            "network_backend": "onnx",
+            "real_no_tensorrt": true
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 46.79644100553746,
+            "frame_mean_db": 46.83285326919199,
+            "frame_min_db": 45.68644281246026
+          },
+          "clean_automatic_agreement": {
+            "sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339",
+            "clean_sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339",
+            "byte_identical": true
+          },
+          "baseline": {
+            "frames": 213,
+            "audio_motion_s": 12.76,
+            "render_s": 15.59,
+            "ms_per_frame": 69.5,
+            "backend": "torch-cuda",
+            "network_backend": "torch",
+            "real_no_tensorrt": true
+          },
+          "sync": {
+            "lse_c_delta": 0.0302734375,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.226319313049316,
+              "lse_d": 8.435068130493164,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.196045875549316,
+              "lse_d": 8.412224769592285,
+              "offset": 0
+            }
+          }
+        },
+        "face15_english_female_2": {
+          "onnx": {
+            "frames": 215,
+            "audio_motion_s": 6.33,
+            "render_s": 27.14,
+            "ms_per_frame": 123.0,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "TensorRT is not installed"
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ],
+            "network_backend": "onnx",
+            "real_no_tensorrt": true
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 46.74449006370259,
+            "frame_mean_db": 46.77844055145832,
+            "frame_min_db": 45.24492804757648
+          },
+          "clean_automatic_agreement": {
+            "sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d",
+            "clean_sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d",
+            "byte_identical": true
+          },
+          "baseline": {
+            "frames": 215,
+            "audio_motion_s": 12.95,
+            "render_s": 15.27,
+            "ms_per_frame": 67.5,
+            "backend": "torch-cuda",
+            "network_backend": "torch",
+            "real_no_tensorrt": true
+          },
+          "sync": {
+            "lse_c_delta": -0.012859344482421875,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.252707004547119,
+              "lse_d": 7.544613361358643,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.265566349029541,
+              "lse_d": 7.540642261505127,
+              "offset": 0
+            }
+          }
+        },
+        "face06_nepali_male_1": {
+          "onnx": {
+            "frames": 213,
+            "audio_motion_s": 6.54,
+            "render_s": 26.43,
+            "ms_per_frame": 121.0,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "TensorRT is not installed"
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ],
+            "network_backend": "onnx",
+            "real_no_tensorrt": true
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.76342991519918,
+            "frame_mean_db": 45.76861342402522,
+            "frame_min_db": 45.23155705171887
+          },
+          "clean_automatic_agreement": {
+            "sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed",
+            "clean_sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed",
+            "byte_identical": true
+          },
+          "baseline": {
+            "frames": 213,
+            "audio_motion_s": 12.68,
+            "render_s": 15.35,
+            "ms_per_frame": 69.0,
+            "backend": "torch-cuda",
+            "network_backend": "torch",
+            "real_no_tensorrt": true
+          },
+          "sync": {
+            "lse_c_delta": 0.006728172302246094,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.75238037109375,
+              "lse_d": 9.347233772277832,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.745652198791504,
+              "lse_d": 9.337090492248535,
+              "offset": 0
+            }
+          }
+        },
+        "face06_english_female_2": {
+          "onnx": {
+            "frames": 215,
+            "audio_motion_s": 6.33,
+            "render_s": 26.67,
+            "ms_per_frame": 121.2,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "TensorRT is not installed"
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ],
+            "network_backend": "onnx",
+            "real_no_tensorrt": true
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 45.67791156535744,
+            "frame_mean_db": 45.683106029582945,
+            "frame_min_db": 45.20287530019072
+          },
+          "clean_automatic_agreement": {
+            "sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b",
+            "clean_sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b",
+            "byte_identical": true
+          },
+          "baseline": {
+            "frames": 215,
+            "audio_motion_s": 12.59,
+            "render_s": 15.06,
+            "ms_per_frame": 66.9,
+            "backend": "torch-cuda",
+            "network_backend": "torch",
+            "real_no_tensorrt": true
+          },
+          "sync": {
+            "lse_c_delta": 0.06537866592407227,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.6046600341796875,
+              "lse_d": 7.696137428283691,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.539281368255615,
+              "lse_d": 7.753696918487549,
+              "offset": 1
+            }
+          }
+        },
+        "monalisa_nepali_male_1": {
+          "onnx": {
+            "frames": 213,
+            "audio_motion_s": 6.37,
+            "render_s": 26.08,
+            "ms_per_frame": 118.3,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "TensorRT is not installed"
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ],
+            "network_backend": "onnx",
+            "real_no_tensorrt": true
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 44.77658089349834,
+            "frame_mean_db": 44.777590662479845,
+            "frame_min_db": 44.44276747626317
+          },
+          "clean_automatic_agreement": {
+            "sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e",
+            "clean_sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e",
+            "byte_identical": true
+          },
+          "baseline": {
+            "frames": 213,
+            "audio_motion_s": 12.97,
+            "render_s": 15.04,
+            "ms_per_frame": 66.8,
+            "backend": "torch-cuda",
+            "network_backend": "torch",
+            "real_no_tensorrt": true
+          },
+          "sync": {
+            "lse_c_delta": 0.04698514938354492,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.288544178009033,
+              "lse_d": 7.9947285652160645,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.241559028625488,
+              "lse_d": 7.971445083618164,
+              "offset": 1
+            }
+          }
+        },
+        "monalisa_english_female_2": {
+          "onnx": {
+            "frames": 215,
+            "audio_motion_s": 6.51,
+            "render_s": 26.32,
+            "ms_per_frame": 118.5,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "TensorRT is not installed"
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ],
+            "network_backend": "onnx",
+            "real_no_tensorrt": true
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 44.702182816218695,
+            "frame_mean_db": 44.703226200669285,
+            "frame_min_db": 44.43762574078792
+          },
+          "clean_automatic_agreement": {
+            "sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73",
+            "clean_sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73",
+            "byte_identical": true
+          },
+          "baseline": {
+            "frames": 215,
+            "audio_motion_s": 13.62,
+            "render_s": 15.03,
+            "ms_per_frame": 65.7,
+            "backend": "torch-cuda",
+            "network_backend": "torch",
+            "real_no_tensorrt": true
+          },
+          "sync": {
+            "lse_c_delta": -0.03210783004760742,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 6.131523132324219,
+              "lse_d": 6.748185157775879,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 6.163630962371826,
+              "lse_d": 6.714105129241943,
+              "offset": 0
+            }
+          }
+        }
+      },
+      "summary": {
+        "clips": 8,
+        "frames": 1712,
+        "psnr_passing_clips": 8,
+        "min_psnr": 44.34810377626591,
+        "baseline_ms": 67.52114485981308,
+        "baseline_median": 67.2,
+        "baseline_range": [
+          65.7,
+          69.5
+        ],
+        "onnx_ms": 120.14964953271028,
+        "onnx_median": 119.75,
+        "onnx_range": [
+          117.6,
+          123.1
+        ],
+        "scored": 8,
+        "sync_min": -0.03210783004760742,
+        "sync_mean": 0.024461030960083008,
+        "quality": "Pass"
+      }
+    },
     "k2-cpu": {
       "device": "M2 Ultra",
       "reference": "Core ML",
@@ -6749,6 +7298,15 @@
     "onnx.mp4": "3a2edc82aabc51cfcded4324437dfeda74179b77e977d10fe9abb0df460cbbc8",
     "torch.mp4": "fa63285a944b8b095f123e7b162148789226b4e9fab9bc9b7351a8453ccc0392"
   },
+  "release_source_check": {
+    "measured_renderer_commit": "d33b1f6",
+    "source_sha256": {
+      "files": 34,
+      "sha256": "66f93c14cdbfca1d4affa93c1608c6e1c83d624b29d678aabd2a6038665f2aca"
+    },
+    "main_checked_at_report": "485a905286933d3f9d82fc0628701b95ab4a765f",
+    "working_branch": "onnx-renderer"
+  },
   "full_export_quiet_probe": {
     "threads": 6,
     "allow_spinning": false,
@@ -7009,7 +7567,23 @@
           }
         }
       },
-      "sync": {}
+      "sync": {
+        "face04_nepali_male_1": {
+          "torch": {
+            "lse_d": 8.623414039611816,
+            "lse_c": 4.6449689865112305,
+            "offset": 1,
+            "frames": 213
+          },
+          "onnx": {
+            "lse_d": 8.501282691955566,
+            "lse_c": 4.6923828125,
+            "offset": 1,
+            "frames": 213
+          },
+          "lse_c_delta": 0.04741382598876953
+        }
+      }
     },
     "directml": {
       "cases": {
@@ -7055,7 +7629,23 @@
           }
         }
       },
-      "sync": {}
+      "sync": {
+        "face04_nepali_male_1": {
+          "torch": {
+            "lse_d": 8.623414039611816,
+            "lse_c": 4.6449689865112305,
+            "offset": 1,
+            "frames": 213
+          },
+          "onnx": {
+            "lse_d": 8.629552841186523,
+            "lse_c": 4.573352813720703,
+            "offset": 1,
+            "frames": 213
+          },
+          "lse_c_delta": -0.07161617279052734
+        }
+      }
     }
   },
   "cpu_quiet_abba": [
@@ -8529,7 +9119,264 @@
         }
       }
     },
-    "windows": {}
+    "windows": {
+      "face04_nepali_male_1": {
+        "order": [
+          "main",
+          "branch"
+        ],
+        "main": {
+          "frames": 213,
+          "audio_motion_s": 8.41,
+          "render_s": 8.77,
+          "ms_per_frame": 38.5,
+          "backend": "tensorrt"
+        },
+        "branch": {
+          "frames": 213,
+          "audio_motion_s": 7.58,
+          "render_s": 8.37,
+          "ms_per_frame": 36.9,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face04_english_female_2": {
+        "order": [
+          "branch",
+          "main"
+        ],
+        "branch": {
+          "frames": 215,
+          "audio_motion_s": 7.2,
+          "render_s": 8.5,
+          "ms_per_frame": 36.8,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "main": {
+          "frames": 215,
+          "audio_motion_s": 7.81,
+          "render_s": 8.89,
+          "ms_per_frame": 38.3,
+          "backend": "tensorrt"
+        },
+        "psnr": {
+          "frames": 215,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face15_nepali_male_1": {
+        "order": [
+          "main",
+          "branch"
+        ],
+        "main": {
+          "frames": 213,
+          "audio_motion_s": 7.65,
+          "render_s": 9.11,
+          "ms_per_frame": 39.4,
+          "backend": "tensorrt"
+        },
+        "branch": {
+          "frames": 213,
+          "audio_motion_s": 7.92,
+          "render_s": 9.49,
+          "ms_per_frame": 40.8,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face15_english_female_2": {
+        "order": [
+          "branch",
+          "main"
+        ],
+        "branch": {
+          "frames": 215,
+          "audio_motion_s": 7.3,
+          "render_s": 9.45,
+          "ms_per_frame": 40.4,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "main": {
+          "frames": 215,
+          "audio_motion_s": 7.97,
+          "render_s": 9.48,
+          "ms_per_frame": 40.7,
+          "backend": "tensorrt"
+        },
+        "psnr": {
+          "frames": 215,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face06_nepali_male_1": {
+        "order": [
+          "main",
+          "branch"
+        ],
+        "main": {
+          "frames": 213,
+          "audio_motion_s": 7.17,
+          "render_s": 8.49,
+          "ms_per_frame": 37.3,
+          "backend": "tensorrt"
+        },
+        "branch": {
+          "frames": 213,
+          "audio_motion_s": 7.92,
+          "render_s": 8.95,
+          "ms_per_frame": 39.1,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face06_english_female_2": {
+        "order": [
+          "branch",
+          "main"
+        ],
+        "branch": {
+          "frames": 215,
+          "audio_motion_s": 7.5,
+          "render_s": 8.56,
+          "ms_per_frame": 37.0,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "main": {
+          "frames": 215,
+          "audio_motion_s": 7.63,
+          "render_s": 8.9,
+          "ms_per_frame": 38.2,
+          "backend": "tensorrt"
+        },
+        "psnr": {
+          "frames": 215,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "monalisa_nepali_male_1": {
+        "order": [
+          "main",
+          "branch"
+        ],
+        "main": {
+          "frames": 213,
+          "audio_motion_s": 7.07,
+          "render_s": 10.37,
+          "ms_per_frame": 44.6,
+          "backend": "tensorrt"
+        },
+        "branch": {
+          "frames": 213,
+          "audio_motion_s": 8.06,
+          "render_s": 8.78,
+          "ms_per_frame": 38.2,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "monalisa_english_female_2": {
+        "order": [
+          "branch",
+          "main"
+        ],
+        "branch": {
+          "frames": 215,
+          "audio_motion_s": 7.55,
+          "render_s": 9.05,
+          "ms_per_frame": 38.3,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "main": {
+          "frames": 215,
+          "audio_motion_s": 8.25,
+          "render_s": 8.91,
+          "ms_per_frame": 37.7,
+          "backend": "tensorrt"
+        },
+        "psnr": {
+          "frames": 215,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      }
+    }
   },
   "strict_policy_native_repeats": {
     "mac": [
