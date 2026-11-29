@@ -54,10 +54,10 @@ def main():
                                                providers=["CPUExecutionProvider"]) for name in ("warp", "decoder"))
         feat, = warp.run(["feat"], dict(zip(("f_s", "kp_s", "kp_d"), inputs)))
         image, = decoder.run(["img"], {"feat": feat})
-        if image.shape != reference.shape or not np.isfinite(image).all():
+        if image.shape != reference.shape or not np.isfinite(image).all() or not np.isfinite(reference).all():
             raise RuntimeError("full ONNX export produced an invalid decoder output")
         psnr = -10 * np.log10(max(float(np.mean((image - reference) ** 2)), 1e-30))
-        if psnr < 40:
+        if not psnr >= 40:
             raise RuntimeError(f"full ONNX export scored {psnr:.2f} dB against the checkpoint")
         del warp, decoder
         graphs.rename(output)
