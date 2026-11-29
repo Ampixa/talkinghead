@@ -207,7 +207,8 @@ required buffer. The measured values below assume the source audio is already qu
   zero frames to the joined video.
 - `speak_stream(out=None, emotion=None, head_motion=None, gestures=None, seed=1, *, timeout=None)` carries
   pose, blink and gesture state across pushes. A compositor and H.264 session span the reply. On Apple it
-  drains VideoToolbox at each cut. A Neural Engine photo decoder can run in the compositor while the parent
+  drains VideoToolbox at each cut. If a piece starts between keyframes, its MP4 carries hidden decode
+  preroll from the preceding keyframe. A Neural Engine photo decoder can run in the compositor while the parent
   runs the next warp. On Windows libx264 emits each frame without reordering. After a successful reply the
   avatar retains at most one idle worker. The next reply starts with a fresh H.264 session and motion state.
 - `timeout` sets the deadline in seconds for render-lock acquisition and encoder queue/acknowledgement waits
@@ -216,8 +217,8 @@ required buffer. The measured values below assume the source audio is already qu
   the unfinished join. A lock timeout leaves the stream reusable. Calls into caller-provided file objects
   and native inference in the calling process must return before Python can check the deadline.
 - `end()` returns the optional output path. A successful context-manager exit calls it. `close()` or an
-  exceptional exit discards unfinished output. With `out` set, the stream spools the native PCM and pieces
-  to its temporary directory, then atomically publishes the join. Conventional mono/stereo integer inputs
+  exceptional exit discards unfinished output. With `out` set, the stream spools each new H.264 frame once
+  alongside the native PCM, then atomically publishes the join. Conventional mono/stereo integer inputs
   up to 16 bits use ALAC. Wider layouts use uncompressed 16-bit PCM for those inputs. Other types retain their
   native PCM format. Players must support the resulting audio codec and layout.
 
