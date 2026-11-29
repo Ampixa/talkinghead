@@ -59,3 +59,11 @@ Remove them when a versioned replacement covers these device, quality and fallba
 The metrics and report are not on Hugging Face. The original weights are on Hugging Face at the pinned
 revision. Source and original benchmark tooling use the project licence. The source images/audio retain
 the terms in `examples/ATTRIBUTION.md`; this directory redistributes neither input media nor generated video.
+
+The standalone review is `index.html`. It includes the case matrix, the two test orders for CPU formats
+and native timing repeats. `gates.json` contains each successful worker’s actual backend, frame count,
+render-loop time, decoded PSNR and, when available, paired SyncNet outputs. Its timestamp identifies
+the snapshot. Partial rows show completed cases only. Kernel counts come from individual ORT profiles
+and the separate GPU trace. The first three CUDA gate workers predated automatic per-graph tracing.
+The input videos are separate from the retained metrics. The native comparison uses `onnx` as the
+historical candidate-side *file label* even when its recorded backend is Core ML or TensorRT.

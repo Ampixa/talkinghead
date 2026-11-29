@@ -182,6 +182,8 @@ How the backend is chosen:
 The CPU provider comes with the regular install. To render the warp and decoder entirely on CPU, including on
 Apple silicon, use `Avatar(photo, renderer="onnx-cpu")`. Explicit ONNX renderers use the CPU ONNX small networks
 by default. `renderer="onnx"` measures the combined warp and decoder, including transfers, after warm-up.
+It tests providers exposed by the active ONNX Runtime wheel. To compare two vendor wheels, start a fresh
+process with each provider directory.
 It compares accelerator output with CPU output on the same input (40 dB minimum) and ranks usable providers by
 median time. Model initialization and inference failures produce warnings. A failed batch is retried before its
 frames go to the compositor. `device_report(renderer="onnx")["attempts"]` shows probe times, rejections, and the
@@ -214,6 +216,44 @@ other builds. [ORT install guide](https://onnxruntime.ai/docs/install/) ·
 [CUDA compatibility](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html) ·
 [OpenVINO installation](https://onnxruntime.ai/docs/execution-providers/OpenVINO-ExecutionProvider.html)
 
+<!-- begin-onnx-qualification -->
+### ONNX renderer qualification
+
+The slim ONNX renderer missed the 40 dB image gate against the full PyTorch renderer used on CPU-only
+machines. The new providers are experimental and require opt-in. These runs compare the complete
+render loop under shared machine load. Times weight each clip by its encoded frame count. The CPU-only
+M4 Pro row compares the same ORT CPU videos with main’s full CPU default. The other rows use the host’s
+native renderer as the reference.
+
+| Device | Main → branch | Clips / 8 | SyncNet clips / 8 | Main ms/frame | Branch ms/frame | Worst frame dB | Mean / worst Δ LSE-C | Quality |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| M4 Pro | Core ML → ORT CPU | 8 | 8 | 112.8 | 2,363.1 | 34.42 | -0.014 / -0.074 | Fail |
+| M4 Pro · CPU only | PyTorch full → ORT CPU | 4 | 4 | 3,893.8 | 2,565.9 | 25.98 | +0.047 / -0.260 | Fail |
+| M4 Pro | Core ML → Core ML | 8 | 8 | 112.8 | 102.6 | identical | +0.000 / +0.000 | Pass |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CUDA | 8 | 3 | 84.2 | 1,000.5 | 43.90 | +0.010 / -0.019 | Partial |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML | 0 | 0 | — | — | — | — / — | Unmeasured |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU | 2 | 0 | 97.4 | 2,012.0 | 43.84 | — / — | Partial |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → TensorRT | 8 | 0 | 84.2 | 93.6 | identical | — / — | Partial |
+| M2 Ultra | Core ML → ORT CPU | 1 | 1 | 38.4 | 942.4 | 44.56 | +0.008 / +0.008 | Partial |
+
+Quality requires all eight video comparisons, 40 dB on every decoded frame, mean Δ LSE-C ≥ −0.1 and
+every clip Δ ≥ −0.3. Identical denotes zero decoded-frame error. Native speed is a separate requirement.
+Both Mona Lisa clips missed 40 dB on the M4 Pro Core ML comparison. In the Nepali clip, raw ORT and
+Core ML decoder crops at frame 108 reached 53.22 dB while the decoded RGB frame reached only 34.42 dB.
+The M2 Ultra test was limited to one clip on a live service host. M1/M2 base, AMD GPUs, Intel iGPUs
+and CPUs with OpenVINO, and actual Pascal hardware remain untested. The shared GTX 1650 was occupied.
+
+Both converted formats missed the synthetic crop fidelity screen. On M4 Pro and Ryzen 5 5600H, converted fp16 and
+dynamic int8 reached 39.94–39.98 dB and 19.23–19.36 dB respectively on a synthetic crop against
+expanded fp32. The measured renderer uses the published fp16-stored graphs with fp32 computation.
+This probe is separate from the decoded-video gate.
+
+[Qualification report](benchmarks/results/onnx-renderer/index.html) ·
+[Per-clip times and scores](benchmarks/results/onnx-renderer/gates.json) ·
+[Raw precision and provider probes](benchmarks/results/onnx-renderer/network-probes.json) ·
+[Protocol and provenance](benchmarks/results/onnx-renderer/README.md)
+
+<!-- end-onnx-qualification -->
 ## Measured
 
 ### Earlier release benchmarks

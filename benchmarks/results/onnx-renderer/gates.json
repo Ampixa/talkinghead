@@ -1,0 +1,1940 @@
+{
+  "baseline": "41fa7b667e98abe4f0e3a900c714d39d276cb240",
+  "time_utc": "2026-11-29T11:47:06.958556+00:00",
+  "comparisons": {
+    "mac-cpu": {
+      "device": "M4 Pro",
+      "reference": "Core ML",
+      "backend": "ORT CPU",
+      "cases": {
+        "face04_nepali_male_1": {
+          "baseline": {
+            "setup_s": 0.768,
+            "frames": 213,
+            "audio_motion_s": 1.66,
+            "render_s": 16.88,
+            "ms_per_frame": 78.7,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 0.461,
+            "frames": 213,
+            "audio_motion_s": 2.72,
+            "render_s": 485.58,
+            "ms_per_frame": 2278.3,
+            "backend": "onnx-cpu"
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 46.22368655147025,
+            "frame_mean_db": 46.32718826510377,
+            "frame_min_db": 41.832705371947405
+          },
+          "sync": {
+            "lse_c_delta": -0.06472396850585938,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.708752632141113,
+              "lse_d": 8.554012298583984,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.773476600646973,
+              "lse_d": 8.430559158325195,
+              "offset": 1
+            }
+          }
+        },
+        "face04_english_female_2": {
+          "baseline": {
+            "setup_s": 1.127,
+            "frames": 215,
+            "audio_motion_s": 3.22,
+            "render_s": 25.79,
+            "ms_per_frame": 119.6,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 0.973,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 1.92,
+            "render_s": 450.26,
+            "ms_per_frame": 2093.6,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 46.10442981781078,
+            "frame_mean_db": 46.19250631368578,
+            "frame_min_db": 41.832705371947405
+          },
+          "sync": {
+            "lse_c_delta": 0.006909370422363281,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.47796630859375,
+              "lse_d": 7.308287620544434,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.471056938171387,
+              "lse_d": 7.261872291564941,
+              "offset": 1
+            }
+          }
+        },
+        "face15_nepali_male_1": {
+          "baseline": {
+            "setup_s": 0.974,
+            "frames": 213,
+            "audio_motion_s": 2.13,
+            "render_s": 23.98,
+            "ms_per_frame": 112.1,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 0.385,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 1.31,
+            "render_s": 596.52,
+            "ms_per_frame": 2795.9,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 47.67026946979805,
+            "frame_mean_db": 47.687136313694666,
+            "frame_min_db": 45.743793734435634
+          },
+          "sync": {
+            "lse_c_delta": -0.013919830322265625,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.229365348815918,
+              "lse_d": 8.381478309631348,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.243285179138184,
+              "lse_d": 8.382015228271484,
+              "offset": 0
+            }
+          }
+        },
+        "face15_english_female_2": {
+          "baseline": {
+            "setup_s": 0.85,
+            "frames": 215,
+            "audio_motion_s": 2.05,
+            "render_s": 23.41,
+            "ms_per_frame": 107.7,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 4.765,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 5.93,
+            "render_s": 665.82,
+            "ms_per_frame": 3095.3,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 47.6509243304831,
+            "frame_mean_db": 47.66810891853922,
+            "frame_min_db": 45.743793734435634
+          },
+          "sync": {
+            "lse_c_delta": 0.011763572692871094,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.3239054679870605,
+              "lse_d": 7.50258207321167,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.3121418952941895,
+              "lse_d": 7.522604465484619,
+              "offset": 0
+            }
+          }
+        },
+        "face06_nepali_male_1": {
+          "baseline": {
+            "setup_s": 0.664,
+            "frames": 213,
+            "audio_motion_s": 3.4,
+            "render_s": 27.91,
+            "ms_per_frame": 130.6,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 1.584,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 2.37,
+            "render_s": 568.63,
+            "ms_per_frame": 2666.4,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 46.34762510817627,
+            "frame_mean_db": 46.411756269945315,
+            "frame_min_db": 43.578959277500886
+          },
+          "sync": {
+            "lse_c_delta": -0.0027408599853515625,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.746702194213867,
+              "lse_d": 9.30853271484375,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.749443054199219,
+              "lse_d": 9.308996200561523,
+              "offset": 1
+            }
+          }
+        },
+        "face06_english_female_2": {
+          "baseline": {
+            "setup_s": 0.827,
+            "frames": 215,
+            "audio_motion_s": 1.73,
+            "render_s": 31.31,
+            "ms_per_frame": 139.1,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 1.735,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 4.71,
+            "render_s": 600.92,
+            "ms_per_frame": 2793.9,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 46.18334837955437,
+            "frame_mean_db": 46.252124032290816,
+            "frame_min_db": 43.578959277500886
+          },
+          "sync": {
+            "lse_c_delta": 0.05186271667480469,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.613897800445557,
+              "lse_d": 7.649094104766846,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.562035083770752,
+              "lse_d": 7.708491802215576,
+              "offset": 1
+            }
+          }
+        },
+        "monalisa_nepali_male_1": {
+          "baseline": {
+            "setup_s": 1.296,
+            "frames": 213,
+            "audio_motion_s": 2.93,
+            "render_s": 25.39,
+            "ms_per_frame": 118.7,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 1.33,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 3.59,
+            "render_s": 382.72,
+            "ms_per_frame": 1795.6,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 38.839160424214626,
+            "frame_mean_db": 39.49053674541719,
+            "frame_min_db": 34.41543083057299
+          },
+          "sync": {
+            "lse_c_delta": -0.07407331466674805,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.3056559562683105,
+              "lse_d": 7.979556560516357,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.379729270935059,
+              "lse_d": 7.9114532470703125,
+              "offset": 1
+            }
+          }
+        },
+        "monalisa_english_female_2": {
+          "baseline": {
+            "setup_s": 1.906,
+            "frames": 215,
+            "audio_motion_s": 4.18,
+            "render_s": 21.12,
+            "ms_per_frame": 95.9,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 1.032,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 2.15,
+            "render_s": 298.44,
+            "ms_per_frame": 1386.9,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 39.416679289441994,
+            "frame_mean_db": 39.872120392380275,
+            "frame_min_db": 35.1200087007468
+          },
+          "sync": {
+            "lse_c_delta": -0.02736186981201172,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 6.15718412399292,
+              "lse_d": 6.703174114227295,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 6.184545993804932,
+              "lse_d": 6.708104610443115,
+              "offset": 1
+            }
+          }
+        }
+      },
+      "summary": {
+        "clips": 8,
+        "frames": 1712,
+        "min_psnr": 34.41543083057299,
+        "baseline_ms": 112.81296728971962,
+        "baseline_median": 115.4,
+        "baseline_range": [
+          78.7,
+          139.1
+        ],
+        "onnx_ms": 2363.140245327103,
+        "onnx_median": 2472.3500000000004,
+        "onnx_range": [
+          1386.9,
+          3095.3
+        ],
+        "scored": 8,
+        "sync_min": -0.07407331466674805,
+        "sync_mean": -0.014035522937774658,
+        "quality": "Fail"
+      }
+    },
+    "mac-full": {
+      "device": "M4 Pro \u00b7 CPU only",
+      "reference": "PyTorch full",
+      "backend": "ORT CPU",
+      "cases": {
+        "face04_nepali_male_1": {
+          "baseline": {
+            "frames": 213,
+            "audio_motion_s": 2.42,
+            "render_s": 1266.44,
+            "ms_per_frame": 5944.3,
+            "backend": "torch-cpu"
+          },
+          "onnx": {
+            "setup_s": 0.461,
+            "frames": 213,
+            "audio_motion_s": 2.72,
+            "render_s": 485.58,
+            "ms_per_frame": 2278.3,
+            "backend": "onnx-cpu"
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 31.477378281910585,
+            "frame_mean_db": 31.56136737068192,
+            "frame_min_db": 30.35473537833652
+          },
+          "sync": {
+            "lse_c_delta": -0.25954437255859375,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.708752632141113,
+              "lse_d": 8.554012298583984,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.968297004699707,
+              "lse_d": 8.287176132202148,
+              "offset": 1
+            }
+          }
+        },
+        "face04_english_female_2": {
+          "baseline": {
+            "frames": 215,
+            "audio_motion_s": 1.77,
+            "render_s": 998.88,
+            "ms_per_frame": 4644.4,
+            "backend": "torch-cpu"
+          },
+          "onnx": {
+            "setup_s": 0.973,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 1.92,
+            "render_s": 450.26,
+            "ms_per_frame": 2093.6,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 31.59690632026283,
+            "frame_mean_db": 31.675854392683735,
+            "frame_min_db": 30.081079859912194
+          },
+          "sync": {
+            "lse_c_delta": 0.07367277145385742,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.47796630859375,
+              "lse_d": 7.308287620544434,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.404293537139893,
+              "lse_d": 7.283815860748291,
+              "offset": 1
+            }
+          }
+        },
+        "face15_nepali_male_1": {
+          "baseline": {
+            "frames": 213,
+            "audio_motion_s": 1.66,
+            "render_s": 702.2,
+            "ms_per_frame": 3296.1,
+            "backend": "torch-cpu"
+          },
+          "onnx": {
+            "setup_s": 0.385,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 1.31,
+            "render_s": 596.52,
+            "ms_per_frame": 2795.9,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 30.75857606431157,
+            "frame_mean_db": 30.849177823343148,
+            "frame_min_db": 26.9274709018977
+          },
+          "sync": {
+            "lse_c_delta": 0.4791889190673828,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.229365348815918,
+              "lse_d": 8.381478309631348,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.750176429748535,
+              "lse_d": 8.815424919128418,
+              "offset": 0
+            }
+          }
+        },
+        "face15_english_female_2": {
+          "baseline": {
+            "frames": 215,
+            "audio_motion_s": 0.99,
+            "render_s": 366.39,
+            "ms_per_frame": 1704.0,
+            "backend": "torch-cpu"
+          },
+          "onnx": {
+            "setup_s": 4.765,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 5.93,
+            "render_s": 665.82,
+            "ms_per_frame": 3095.3,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 29.936133095959384,
+            "frame_mean_db": 30.052715722977204,
+            "frame_min_db": 25.983792478220693
+          },
+          "sync": {
+            "lse_c_delta": -0.10493993759155273,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.3239054679870605,
+              "lse_d": 7.50258207321167,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.428845405578613,
+              "lse_d": 7.407356262207031,
+              "offset": 1
+            }
+          }
+        }
+      },
+      "summary": {
+        "clips": 4,
+        "frames": 856,
+        "min_psnr": 25.983792478220693,
+        "baseline_ms": 3893.821495327103,
+        "baseline_median": 3970.25,
+        "baseline_range": [
+          1704.0,
+          5944.3
+        ],
+        "onnx_ms": 2565.9089953271027,
+        "onnx_median": 2537.1000000000004,
+        "onnx_range": [
+          2093.6,
+          3095.3
+        ],
+        "scored": 4,
+        "sync_min": -0.25954437255859375,
+        "sync_mean": 0.04709434509277344,
+        "quality": "Fail"
+      }
+    },
+    "mac-native": {
+      "device": "M4 Pro",
+      "reference": "Core ML",
+      "backend": "Core ML",
+      "cases": {
+        "face04_nepali_male_1": {
+          "baseline": {
+            "setup_s": 0.768,
+            "frames": 213,
+            "audio_motion_s": 1.66,
+            "render_s": 16.88,
+            "ms_per_frame": 78.7,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 5.076,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 10.96,
+            "render_s": 20.59,
+            "ms_per_frame": 94.6,
+            "backend": "coreml",
+            "renderer_attempts": [
+              {
+                "backend": "coreml",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "sync": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.773476600646973,
+              "lse_d": 8.430559158325195,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.773476600646973,
+              "lse_d": 8.430559158325195,
+              "offset": 1
+            }
+          }
+        },
+        "face04_english_female_2": {
+          "baseline": {
+            "setup_s": 1.127,
+            "frames": 215,
+            "audio_motion_s": 3.22,
+            "render_s": 25.79,
+            "ms_per_frame": 119.6,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 2.133,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 6.03,
+            "render_s": 17.39,
+            "ms_per_frame": 78.8,
+            "backend": "coreml",
+            "renderer_attempts": [
+              {
+                "backend": "coreml",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "sync": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.471056938171387,
+              "lse_d": 7.261872291564941,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.471056938171387,
+              "lse_d": 7.261872291564941,
+              "offset": 1
+            }
+          }
+        },
+        "face15_nepali_male_1": {
+          "baseline": {
+            "setup_s": 0.974,
+            "frames": 213,
+            "audio_motion_s": 2.13,
+            "render_s": 23.98,
+            "ms_per_frame": 112.1,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 2.121,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 3.95,
+            "render_s": 22.53,
+            "ms_per_frame": 104.5,
+            "backend": "coreml",
+            "renderer_attempts": [
+              {
+                "backend": "coreml",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "sync": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.243285179138184,
+              "lse_d": 8.382015228271484,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.243285179138184,
+              "lse_d": 8.382015228271484,
+              "offset": 0
+            }
+          }
+        },
+        "face15_english_female_2": {
+          "baseline": {
+            "setup_s": 0.85,
+            "frames": 215,
+            "audio_motion_s": 2.05,
+            "render_s": 23.41,
+            "ms_per_frame": 107.7,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 2.452,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 6.96,
+            "render_s": 23.66,
+            "ms_per_frame": 108.8,
+            "backend": "coreml",
+            "renderer_attempts": [
+              {
+                "backend": "coreml",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "sync": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.3121418952941895,
+              "lse_d": 7.522604465484619,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.3121418952941895,
+              "lse_d": 7.522604465484619,
+              "offset": 0
+            }
+          }
+        },
+        "face06_nepali_male_1": {
+          "baseline": {
+            "setup_s": 0.664,
+            "frames": 213,
+            "audio_motion_s": 3.4,
+            "render_s": 27.91,
+            "ms_per_frame": 130.6,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 2.683,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 6.63,
+            "render_s": 19.82,
+            "ms_per_frame": 90.4,
+            "backend": "coreml",
+            "renderer_attempts": [
+              {
+                "backend": "coreml",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "sync": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.749443054199219,
+              "lse_d": 9.308996200561523,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.749443054199219,
+              "lse_d": 9.308996200561523,
+              "offset": 1
+            }
+          }
+        },
+        "face06_english_female_2": {
+          "baseline": {
+            "setup_s": 0.827,
+            "frames": 215,
+            "audio_motion_s": 1.73,
+            "render_s": 31.31,
+            "ms_per_frame": 139.1,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 3.229,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 7.07,
+            "render_s": 27.08,
+            "ms_per_frame": 123.4,
+            "backend": "coreml",
+            "renderer_attempts": [
+              {
+                "backend": "coreml",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "sync": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.562035083770752,
+              "lse_d": 7.708491802215576,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.562035083770752,
+              "lse_d": 7.708491802215576,
+              "offset": 1
+            }
+          }
+        },
+        "monalisa_nepali_male_1": {
+          "baseline": {
+            "setup_s": 1.296,
+            "frames": 213,
+            "audio_motion_s": 2.93,
+            "render_s": 25.39,
+            "ms_per_frame": 118.7,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 2.27,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 5.97,
+            "render_s": 28.16,
+            "ms_per_frame": 128.5,
+            "backend": "coreml",
+            "renderer_attempts": [
+              {
+                "backend": "coreml",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "sync": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.379729270935059,
+              "lse_d": 7.9114532470703125,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.379729270935059,
+              "lse_d": 7.9114532470703125,
+              "offset": 1
+            }
+          }
+        },
+        "monalisa_english_female_2": {
+          "baseline": {
+            "setup_s": 1.906,
+            "frames": 215,
+            "audio_motion_s": 4.18,
+            "render_s": 21.12,
+            "ms_per_frame": 95.9,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 1.715,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 4.05,
+            "render_s": 19.97,
+            "ms_per_frame": 91.6,
+            "backend": "coreml",
+            "renderer_attempts": [
+              {
+                "backend": "coreml",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "sync": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 6.184545993804932,
+              "lse_d": 6.708104610443115,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 6.184545993804932,
+              "lse_d": 6.708104610443115,
+              "offset": 1
+            }
+          }
+        }
+      },
+      "summary": {
+        "clips": 8,
+        "frames": 1712,
+        "min_psnr": 300.0,
+        "baseline_ms": 112.81296728971962,
+        "baseline_median": 115.4,
+        "baseline_range": [
+          78.7,
+          139.1
+        ],
+        "onnx_ms": 102.5660046728972,
+        "onnx_median": 99.55,
+        "onnx_range": [
+          78.8,
+          128.5
+        ],
+        "scored": 8,
+        "sync_min": 0.0,
+        "sync_mean": 0.0,
+        "quality": "Pass"
+      }
+    },
+    "windows-cuda": {
+      "device": "RTX 3050 Ti / Ryzen 5 5600H",
+      "reference": "TensorRT",
+      "backend": "ORT CUDA",
+      "cases": {
+        "face04_nepali_male_1": {
+          "onnx": {
+            "setup_s": 1.34,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 5.05,
+            "render_s": 160.31,
+            "ms_per_frame": 750.5,
+            "backend": "onnx-cuda",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cuda",
+                "probe_ms": 403.76
+              },
+              {
+                "backend": "onnx-cuda",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 44.73973970241636,
+            "frame_mean_db": 44.74805780053867,
+            "frame_min_db": 43.9712773533524
+          },
+          "baseline": {
+            "setup_s": 14.896,
+            "frames": 213,
+            "audio_motion_s": 6.14,
+            "render_s": 21.34,
+            "ms_per_frame": 98.0,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "lse_c_delta": 0.01585102081298828,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.620523452758789,
+              "lse_d": 8.579972267150879,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.604672431945801,
+              "lse_d": 8.566083908081055,
+              "offset": 1
+            }
+          }
+        },
+        "face04_english_female_2": {
+          "onnx": {
+            "setup_s": 1.427,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 5.25,
+            "render_s": 100.11,
+            "ms_per_frame": 463.4,
+            "backend": "onnx-cuda",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cuda",
+                "probe_ms": 108.61
+              },
+              {
+                "backend": "onnx-cuda",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 44.85638131736765,
+            "frame_mean_db": 44.86593860354895,
+            "frame_min_db": 43.89612526675254
+          },
+          "baseline": {
+            "setup_s": 15.574,
+            "frames": 215,
+            "audio_motion_s": 6.51,
+            "render_s": 21.57,
+            "ms_per_frame": 96.8,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "lse_c_delta": 0.03281831741333008,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.467690944671631,
+              "lse_d": 7.205389499664307,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.434872627258301,
+              "lse_d": 7.263171195983887,
+              "offset": 1
+            }
+          }
+        },
+        "face15_nepali_male_1": {
+          "onnx": {
+            "setup_s": 1.363,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 4.94,
+            "render_s": 930.45,
+            "ms_per_frame": 4364.8,
+            "backend": "onnx-cuda",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cuda",
+                "probe_ms": 339.51
+              },
+              {
+                "backend": "onnx-cuda",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 46.79416153825083,
+            "frame_mean_db": 46.819227055574075,
+            "frame_min_db": 45.739284556055615
+          },
+          "baseline": {
+            "setup_s": 19.871,
+            "frames": 213,
+            "audio_motion_s": 10.98,
+            "render_s": 21.4,
+            "ms_per_frame": 95.5,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "lse_c_delta": -0.01857471466064453,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.253665924072266,
+              "lse_d": 8.40176010131836,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.27224063873291,
+              "lse_d": 8.414530754089355,
+              "offset": 0
+            }
+          }
+        },
+        "face15_english_female_2": {
+          "onnx": {
+            "setup_s": 1.694,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 5.94,
+            "render_s": 107.0,
+            "ms_per_frame": 494.3,
+            "backend": "onnx-cuda",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cuda",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "CUDAExecutionProvider": 221
+                  },
+                  "decoder": {
+                    "CUDAExecutionProvider": 207
+                  }
+                }
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 46.461512021153055,
+            "frame_mean_db": 46.489344574844324,
+            "frame_min_db": 45.414077013597336
+          },
+          "baseline": {
+            "setup_s": 19.516,
+            "frames": 215,
+            "audio_motion_s": 7.28,
+            "render_s": 21.03,
+            "ms_per_frame": 94.8,
+            "backend": "tensorrt"
+          }
+        },
+        "face06_nepali_male_1": {
+          "onnx": {
+            "setup_s": 1.818,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 5.97,
+            "render_s": 106.47,
+            "ms_per_frame": 497.4,
+            "backend": "onnx-cuda",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cuda",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "CUDAExecutionProvider": 221
+                  },
+                  "decoder": {
+                    "CUDAExecutionProvider": 207
+                  }
+                }
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.7203797259839,
+            "frame_mean_db": 45.72525199839144,
+            "frame_min_db": 45.08809541467495
+          },
+          "baseline": {
+            "setup_s": 19.589,
+            "frames": 213,
+            "audio_motion_s": 17.76,
+            "render_s": 8.79,
+            "ms_per_frame": 38.6,
+            "backend": "tensorrt"
+          }
+        },
+        "face06_english_female_2": {
+          "onnx": {
+            "setup_s": 1.624,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 5.72,
+            "render_s": 105.97,
+            "ms_per_frame": 490.5,
+            "backend": "onnx-cuda",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cuda",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "CUDAExecutionProvider": 221
+                  },
+                  "decoder": {
+                    "CUDAExecutionProvider": 207
+                  }
+                }
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 45.3840519985177,
+            "frame_mean_db": 45.392869158254356,
+            "frame_min_db": 44.66609686260415
+          },
+          "baseline": {
+            "setup_s": 14.417,
+            "frames": 215,
+            "audio_motion_s": 10.47,
+            "render_s": 9.37,
+            "ms_per_frame": 40.6,
+            "backend": "tensorrt"
+          }
+        },
+        "monalisa_nepali_male_1": {
+          "onnx": {
+            "setup_s": 1.916,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 5.94,
+            "render_s": 97.75,
+            "ms_per_frame": 455.5,
+            "backend": "onnx-cuda",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cuda",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "CUDAExecutionProvider": 221
+                  },
+                  "decoder": {
+                    "CUDAExecutionProvider": 207
+                  }
+                }
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.35112152987912,
+            "frame_mean_db": 45.35234409378612,
+            "frame_min_db": 45.00554720635792
+          },
+          "baseline": {
+            "setup_s": 21.123,
+            "frames": 213,
+            "audio_motion_s": 13.38,
+            "render_s": 16.23,
+            "ms_per_frame": 70.4,
+            "backend": "tensorrt"
+          }
+        },
+        "monalisa_english_female_2": {
+          "onnx": {
+            "setup_s": 2.301,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 6.1,
+            "render_s": 109.61,
+            "ms_per_frame": 506.5,
+            "backend": "onnx-cuda",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cuda",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "CUDAExecutionProvider": 221
+                  },
+                  "decoder": {
+                    "CUDAExecutionProvider": 207
+                  }
+                }
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 45.16876694888268,
+            "frame_mean_db": 45.17106390323755,
+            "frame_min_db": 44.710130607688825
+          },
+          "baseline": {
+            "setup_s": 15.336,
+            "frames": 215,
+            "audio_motion_s": 10.38,
+            "render_s": 30.65,
+            "ms_per_frame": 138.6,
+            "backend": "tensorrt"
+          }
+        }
+      },
+      "summary": {
+        "clips": 8,
+        "frames": 1712,
+        "min_psnr": 43.89612526675254,
+        "baseline_ms": 84.20239485981308,
+        "baseline_median": 95.15,
+        "baseline_range": [
+          38.6,
+          138.6
+        ],
+        "onnx_ms": 1000.4597546728972,
+        "onnx_median": 495.85,
+        "onnx_range": [
+          455.5,
+          4364.8
+        ],
+        "scored": 3,
+        "sync_min": -0.01857471466064453,
+        "sync_mean": 0.010031541188557943,
+        "quality": "Partial"
+      }
+    },
+    "windows-directml": {
+      "device": "RTX 3050 Ti / Ryzen 5 5600H",
+      "reference": "TensorRT",
+      "backend": "ORT DirectML",
+      "cases": {},
+      "summary": {
+        "clips": 0,
+        "quality": "Unmeasured"
+      }
+    },
+    "windows-cpu": {
+      "device": "RTX 3050 Ti / Ryzen 5 5600H",
+      "reference": "TensorRT",
+      "backend": "ORT CPU",
+      "cases": {
+        "face04_nepali_male_1": {
+          "onnx": {
+            "setup_s": 1.732,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 4.72,
+            "render_s": 418.09,
+            "ms_per_frame": 1960.2,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 44.64808596007063,
+            "frame_mean_db": 44.65661423266512,
+            "frame_min_db": 43.90430700450673
+          },
+          "baseline": {
+            "setup_s": 14.896,
+            "frames": 213,
+            "audio_motion_s": 6.14,
+            "render_s": 21.34,
+            "ms_per_frame": 98.0,
+            "backend": "tensorrt"
+          }
+        },
+        "face04_english_female_2": {
+          "onnx": {
+            "setup_s": 1.431,
+            "network_backend": "onnx",
+            "frames": 215,
+            "audio_motion_s": 4.88,
+            "render_s": 444.24,
+            "ms_per_frame": 2063.3,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 44.82200584487833,
+            "frame_mean_db": 44.831558627635175,
+            "frame_min_db": 43.836974348542455
+          },
+          "baseline": {
+            "setup_s": 15.574,
+            "frames": 215,
+            "audio_motion_s": 6.51,
+            "render_s": 21.57,
+            "ms_per_frame": 96.8,
+            "backend": "tensorrt"
+          }
+        }
+      },
+      "summary": {
+        "clips": 2,
+        "frames": 428,
+        "min_psnr": 43.836974348542455,
+        "baseline_ms": 97.39719626168224,
+        "baseline_median": 97.4,
+        "baseline_range": [
+          96.8,
+          98.0
+        ],
+        "onnx_ms": 2011.9908878504675,
+        "onnx_median": 2011.75,
+        "onnx_range": [
+          1960.2,
+          2063.3
+        ],
+        "scored": 0,
+        "quality": "Partial"
+      }
+    },
+    "windows-native": {
+      "device": "RTX 3050 Ti / Ryzen 5 5600H",
+      "reference": "TensorRT",
+      "backend": "TensorRT",
+      "cases": {
+        "face04_nepali_male_1": {
+          "onnx": {
+            "setup_s": 15.272,
+            "network_backend": "torch",
+            "frames": 213,
+            "audio_motion_s": 6.95,
+            "render_s": 18.85,
+            "ms_per_frame": 85.9,
+            "backend": "tensorrt",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "baseline": {
+            "setup_s": 14.896,
+            "frames": 213,
+            "audio_motion_s": 6.14,
+            "render_s": 21.34,
+            "ms_per_frame": 98.0,
+            "backend": "tensorrt"
+          }
+        },
+        "face04_english_female_2": {
+          "onnx": {
+            "setup_s": 15.394,
+            "network_backend": "torch",
+            "frames": 215,
+            "audio_motion_s": 6.9,
+            "render_s": 26.95,
+            "ms_per_frame": 123.2,
+            "backend": "tensorrt",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "baseline": {
+            "setup_s": 15.574,
+            "frames": 215,
+            "audio_motion_s": 6.51,
+            "render_s": 21.57,
+            "ms_per_frame": 96.8,
+            "backend": "tensorrt"
+          }
+        },
+        "face15_nepali_male_1": {
+          "onnx": {
+            "setup_s": 14.094,
+            "network_backend": "torch",
+            "frames": 213,
+            "audio_motion_s": 6.76,
+            "render_s": 18.95,
+            "ms_per_frame": 85.8,
+            "backend": "tensorrt",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "baseline": {
+            "setup_s": 19.871,
+            "frames": 213,
+            "audio_motion_s": 10.98,
+            "render_s": 21.4,
+            "ms_per_frame": 95.5,
+            "backend": "tensorrt"
+          }
+        },
+        "face15_english_female_2": {
+          "onnx": {
+            "setup_s": 16.103,
+            "network_backend": "torch",
+            "frames": 215,
+            "audio_motion_s": 6.78,
+            "render_s": 20.36,
+            "ms_per_frame": 91.8,
+            "backend": "tensorrt",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "baseline": {
+            "setup_s": 19.516,
+            "frames": 215,
+            "audio_motion_s": 7.28,
+            "render_s": 21.03,
+            "ms_per_frame": 94.8,
+            "backend": "tensorrt"
+          }
+        },
+        "face06_nepali_male_1": {
+          "onnx": {
+            "setup_s": 13.873,
+            "network_backend": "torch",
+            "frames": 213,
+            "audio_motion_s": 6.87,
+            "render_s": 18.32,
+            "ms_per_frame": 83.5,
+            "backend": "tensorrt",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "baseline": {
+            "setup_s": 19.589,
+            "frames": 213,
+            "audio_motion_s": 17.76,
+            "render_s": 8.79,
+            "ms_per_frame": 38.6,
+            "backend": "tensorrt"
+          }
+        },
+        "face06_english_female_2": {
+          "onnx": {
+            "setup_s": 14.431,
+            "network_backend": "torch",
+            "frames": 215,
+            "audio_motion_s": 6.77,
+            "render_s": 20.15,
+            "ms_per_frame": 91.1,
+            "backend": "tensorrt",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "baseline": {
+            "setup_s": 14.417,
+            "frames": 215,
+            "audio_motion_s": 10.47,
+            "render_s": 9.37,
+            "ms_per_frame": 40.6,
+            "backend": "tensorrt"
+          }
+        },
+        "monalisa_nepali_male_1": {
+          "onnx": {
+            "setup_s": 15.357,
+            "network_backend": "torch",
+            "frames": 213,
+            "audio_motion_s": 6.61,
+            "render_s": 18.6,
+            "ms_per_frame": 83.9,
+            "backend": "tensorrt",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "baseline": {
+            "setup_s": 21.123,
+            "frames": 213,
+            "audio_motion_s": 13.38,
+            "render_s": 16.23,
+            "ms_per_frame": 70.4,
+            "backend": "tensorrt"
+          }
+        },
+        "monalisa_english_female_2": {
+          "onnx": {
+            "setup_s": 14.238,
+            "network_backend": "torch",
+            "frames": 215,
+            "audio_motion_s": 5.89,
+            "render_s": 22.89,
+            "ms_per_frame": 103.1,
+            "backend": "tensorrt",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 215,
+            "global_db": 300.0,
+            "frame_mean_db": 300.0,
+            "frame_min_db": 300.0
+          },
+          "baseline": {
+            "setup_s": 15.336,
+            "frames": 215,
+            "audio_motion_s": 10.38,
+            "render_s": 30.65,
+            "ms_per_frame": 138.6,
+            "backend": "tensorrt"
+          }
+        }
+      },
+      "summary": {
+        "clips": 8,
+        "frames": 1712,
+        "min_psnr": 300.0,
+        "baseline_ms": 84.20239485981308,
+        "baseline_median": 95.15,
+        "baseline_range": [
+          38.6,
+          138.6
+        ],
+        "onnx_ms": 93.57844626168223,
+        "onnx_median": 88.5,
+        "onnx_range": [
+          83.5,
+          123.2
+        ],
+        "scored": 0,
+        "quality": "Partial"
+      }
+    },
+    "k2-cpu": {
+      "device": "M2 Ultra",
+      "reference": "Core ML",
+      "backend": "ORT CPU",
+      "cases": {
+        "face04_nepali_male_1": {
+          "baseline": {
+            "setup_s": 0.424,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 22.81,
+            "render_s": 8.24,
+            "ms_per_frame": 38.4,
+            "backend": "coreml"
+          },
+          "onnx": {
+            "setup_s": 0.428,
+            "network_backend": "onnx",
+            "frames": 213,
+            "audio_motion_s": 1.07,
+            "render_s": 200.78,
+            "ms_per_frame": 942.4,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "psnr": {
+            "frames": 213,
+            "global_db": 48.1047551080649,
+            "frame_mean_db": 48.35301130921958,
+            "frame_min_db": 44.56136347919426
+          },
+          "sync": {
+            "torch": {
+              "lse_d": 8.53801155090332,
+              "lse_c": 4.698558807373047,
+              "offset": 1,
+              "frames": 213
+            },
+            "onnx": {
+              "lse_d": 8.493430137634277,
+              "lse_c": 4.706307411193848,
+              "offset": 1,
+              "frames": 213
+            },
+            "lse_c_delta": 0.007748603820800781
+          }
+        }
+      },
+      "summary": {
+        "clips": 1,
+        "frames": 213,
+        "min_psnr": 44.56136347919426,
+        "baseline_ms": 38.4,
+        "baseline_median": 38.4,
+        "baseline_range": [
+          38.4,
+          38.4
+        ],
+        "onnx_ms": 942.3999999999999,
+        "onnx_median": 942.4,
+        "onnx_range": [
+          942.4,
+          942.4
+        ],
+        "scored": 1,
+        "sync_min": 0.007748603820800781,
+        "sync_mean": 0.007748603820800781,
+        "quality": "Partial"
+      }
+    }
+  },
+  "native_repeats": {
+    "mac_initial": [
+      {
+        "setup_s": 1.243,
+        "network_backend": "onnx",
+        "frames": 213,
+        "audio_motion_s": 2.94,
+        "render_s": 18.48,
+        "ms_per_frame": 85.8,
+        "backend": "coreml"
+      },
+      {
+        "setup_s": 2.7,
+        "network_backend": "onnx",
+        "frames": 213,
+        "audio_motion_s": 6.16,
+        "render_s": 20.21,
+        "ms_per_frame": 92.9,
+        "backend": "coreml",
+        "renderer_attempts": [
+          {
+            "backend": "coreml",
+            "status": "loaded"
+          }
+        ]
+      },
+      {
+        "setup_s": 3.24,
+        "network_backend": "onnx",
+        "frames": 213,
+        "audio_motion_s": 5.6,
+        "render_s": 17.03,
+        "ms_per_frame": 79.0,
+        "backend": "coreml",
+        "renderer_attempts": [
+          {
+            "backend": "coreml",
+            "status": "loaded"
+          }
+        ]
+      },
+      {
+        "setup_s": 1.615,
+        "network_backend": "onnx",
+        "frames": 213,
+        "audio_motion_s": 3.96,
+        "render_s": 16.68,
+        "ms_per_frame": 77.3,
+        "backend": "coreml"
+      }
+    ],
+    "mac_repeat": [],
+    "windows": [
+      {
+        "setup_s": 15.125,
+        "network_backend": "torch",
+        "frames": 213,
+        "audio_motion_s": 7.76,
+        "render_s": 21.28,
+        "ms_per_frame": 97.9,
+        "backend": "tensorrt"
+      },
+      {
+        "setup_s": 18.24,
+        "network_backend": "torch",
+        "frames": 213,
+        "audio_motion_s": 10.38,
+        "render_s": 23.5,
+        "ms_per_frame": 108.2,
+        "backend": "tensorrt",
+        "renderer_attempts": [
+          {
+            "backend": "tensorrt",
+            "status": "loaded"
+          }
+        ]
+      },
+      {
+        "setup_s": 17.368,
+        "network_backend": "torch",
+        "frames": 213,
+        "audio_motion_s": 7.08,
+        "render_s": 25.09,
+        "ms_per_frame": 115.1,
+        "backend": "tensorrt",
+        "renderer_attempts": [
+          {
+            "backend": "tensorrt",
+            "status": "loaded"
+          }
+        ]
+      },
+      {
+        "setup_s": 16.379,
+        "network_backend": "torch",
+        "frames": 213,
+        "audio_motion_s": 7.9,
+        "render_s": 20.24,
+        "ms_per_frame": 92.6,
+        "backend": "tensorrt"
+      }
+    ],
+    "windows_repeat": []
+  },
+  "windows_diagnostics": {
+    "dml_nofusion": [
+      "{\"ep\": \"DmlExecutionProvider\", \"ort\": \"1.24.4\", \"threads\": 6, \"raw_ms\": [3078.497, 2098.667], \"median_ms\": 2098.667, \"mean_img\": 0.254353404045105}",
+      "profile-warp_2026-11-29_16-51-03.json {'DmlExecutionProvider': 418}",
+      "profile-decoder_2026-11-29_16-51-05.json {'DmlExecutionProvider': 344}"
+    ],
+    "cuda_profile": [
+      "{\"ep\": \"CUDAExecutionProvider\", \"ort\": \"1.23.2\", \"threads\": 6, \"raw_ms\": [1171.004, 245.878], \"median_ms\": 245.878, \"mean_img\": 0.2543516755104065}",
+      "profile-warp_2026-11-29_16-51-13.json {'CUDAExecutionProvider': 442}",
+      "profile-decoder_2026-11-29_16-51-13.json {'CUDAExecutionProvider': 414}"
+    ],
+    "cuda_graphs": [
+      "{\"format\": \"published-fp32\", \"backend\": \"CUDAExecutionProvider\", \"ms\": [360.624, 111.766, 111.762, 120.419], \"psnr\": 300.0}",
+      "{\"format\": \"converted-fp16\", \"backend\": \"CUDAExecutionProvider\", \"ms\": [389.957, 242.826, 226.449, 229.503], \"psnr\": 29.321481704711914}",
+      "{\"format\": \"published-trt\", \"error\": \"[ONNXRuntimeError] : 10 : INVALID_GRAPH : Load model from C:\\\\Users\\\\User\\\\.cache\\\\ampixa_talkinghead\\\\weights\\\\onnx\\\\decoder_b4.onnx failed:This is an invalid model. Type Error: Type 'tensor(float16)' of input parameter (/up/Constant_output_0) of operator (Resize) in node (/up/Resize) is invalid.\"}"
+    ],
+    "cuda_selected": [
+      "{\"tier\": \"offline\", \"backend\": \"onnx-cuda\", \"renderer\": \"realtime\", \"ms_per_frame\": 110.2, \"device\": \"NVIDIA GeForce RTX 3050 Ti Laptop GPU\", \"attempts\": [{\"backend\": \"onnx-cpu\", \"probe_ms\": 2377.29}, {\"backend\": \"onnx-cuda\", \"probe_ms\": 115.45}, {\"backend\": \"onnx-directml\", \"probe_error\": \"DmlExecutionProvider is unavailable in ONNX Runtime 1.23.2\"}, {\"backend\": \"onnx-openvino-gpu\", \"probe_error\": \"OpenVINOExecutionProvider is unavailable in ONNX Runtime 1.23.2\"}, {\"backend\": \"onnx-openvino-cpu\", \"probe_error\": \"OpenVINOExecutionProvider is unavailable in ONNX Runtime 1.23.2\"}, {\"backend\": \"onnx-cuda\", \"status\": \"loaded\", \"kernels\": {\"warp\": {\"CUDAExecutionProvider\": 221}, \"decoder\": {\"CUDAExecutionProvider\": 207}}}]}"
+    ]
+  },
+  "k2_video_checksums": {
+    "onnx.mp4": "3a2edc82aabc51cfcded4324437dfeda74179b77e977d10fe9abb0df460cbbc8",
+    "torch.mp4": "fa63285a944b8b095f123e7b162148789226b4e9fab9bc9b7351a8453ccc0392"
+  }
+}
