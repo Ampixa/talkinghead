@@ -2,9 +2,24 @@
 from types import SimpleNamespace
 
 import numpy as np
+import onnxruntime
+import pytest
 
 from ampixa_talkinghead import onnx_renderer, renderers
 from ampixa_talkinghead.avatar import Avatar
+
+
+def test_missing_openvino_dlls_cannot_exit_the_application(monkeypatch):
+    def broken_runtime(name):
+        assert name == "openvino"
+        raise SystemExit("missing DLL path")
+
+    monkeypatch.setattr(onnx_renderer.platform, "system", lambda: "Windows")
+    monkeypatch.setattr(onnxruntime, "get_available_providers", lambda: ["OpenVINOExecutionProvider"])
+    monkeypatch.setattr(onnx_renderer.importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setattr(onnx_renderer.importlib, "import_module", broken_runtime)
+    with pytest.raises(RuntimeError, match="missing DLL path"):
+        onnx_renderer.OnnxRenderer("openvino-cpu")
 
 
 def test_opt_in_recovers_before_registration_with_broken_torch(monkeypatch, caplog):
