@@ -68,6 +68,7 @@ def evaluate(avatar, audio, case, args):
 
     path = args.media / f"{case}_stream.mp4"
     pieces = []
+    returned = []
     started = time.perf_counter()
     with avatar.speak_stream(out=path, seed=1) as stream:
         setup = time.perf_counter() - started
@@ -84,16 +85,19 @@ def evaluate(avatar, audio, case, args):
                 t0 = time.perf_counter()
                 piece = stream.push((segment, rate), next_segment=upcoming, final=upcoming is None)
                 t1 = time.perf_counter()
-                temp = args.media / f"{case}_piece.mp4"
-                temp.write_bytes(piece.mp4)
-                digest = inspect_pcm(temp, segment)
-                temp.unlink()
+                returned.append((piece.mp4, segment))
                 pieces.append(dict(start=piece.first_frame, frames=piece.frame_count, duration=piece.duration_s,
-                                   first_frame=piece.first_frame_s, playable=t1-t0, pcm_sha256=digest))
+                                   first_frame=piece.first_frame_s, playable=t1-t0, arrived=t1-started))
         if stream.stitch.idx != stream.frames:
             raise AssertionError("stitch clock diverged")
         before_end = time.perf_counter()
-    finalize = time.perf_counter() - before_end
+    done = time.perf_counter()
+    finalize = done - before_end
+    temp = args.media / f"{case}_piece.mp4"
+    for entry, (mp4, samples) in zip(pieces, returned):
+        temp.write_bytes(mp4)
+        entry["pcm_sha256"] = inspect_pcm(temp, samples)
+        temp.unlink()
     digest = inspect_pcm(path, pcm)
     traces = dict(pose=np.asarray(pose), exp=np.asarray(exp), kp=np.asarray(kp))
     if {len(v) for v in traces.values()} != {sum(p["frames"] for p in pieces)}:
@@ -107,7 +111,7 @@ def evaluate(avatar, audio, case, args):
                              seams=changes[seams].tolist())
     buffer = playback_buffer([p["playable"] for p in pieces], [p["duration"] for p in pieces])
     return dict(case=case, rate=rate, cuts=cuts, setup=setup, finalize=finalize, pcm_sha256=digest,
-                metrics=metrics, pieces=pieces, buffer=buffer)
+                metrics=metrics, pieces=pieces, buffer=buffer, elapsed=done-started)
 
 
 def playback_buffer(pushes, durations):
