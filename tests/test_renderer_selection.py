@@ -42,6 +42,11 @@ def test_absent_tensorrt_selects_onnx_networks_only_on_opt_in(monkeypatch):
     monkeypatch.setenv("AMPIXA_TH_ORT_FALLBACK", "directml")
     assert Avatar._select_network_backend("auto", "auto") == "onnx"
     assert Avatar._select_network_backend("torch", "auto") == "torch"
+    monkeypatch.setattr(renderers, "torch_device", lambda *_: pytest.fail("unexpected CUDA context"))
+    monkeypatch.setattr(onnx_renderer, "OnnxRenderer", lambda _: object())
+    chain, selected = renderers.create()
+    assert selected == "onnx-directml"
+    assert chain.attempts[0] == {"backend": "tensorrt", "status": "skipped", "reason": "TensorRT is not installed"}
 
 
 def test_device_report_times_at_least_one_batch(monkeypatch):
@@ -116,6 +121,7 @@ def test_opt_in_fallback_preserves_native_priority(monkeypatch):
             raise OSError("native engine could not load")
 
     monkeypatch.setenv("AMPIXA_TH_ORT_FALLBACK", "cpu")
+    monkeypatch.setattr(renderers.importlib.util, "find_spec", lambda name: object())
     monkeypatch.setattr(renderers, "apple_silicon", lambda: False)
     monkeypatch.setattr(renderers, "torch_device", lambda attempts=None: "cuda")
     monkeypatch.setattr(renderers, "TensorRTRenderer", Native)

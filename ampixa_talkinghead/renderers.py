@@ -421,16 +421,25 @@ class _RendererChain:
         apple = apple_silicon()
         if apple and renderer != "full":
             yield "coreml", CoreMLRenderer
+        try_fallback = bool(fallback and not explicit and renderer != "full")
+        missing_tensorrt = try_fallback and not apple and importlib.util.find_spec("tensorrt") is None
+        if missing_tensorrt:
+            # Probing PyTorch CUDA creates a device context. On a 4 GB GPU it can
+            # compete with ORT even though there is no TensorRT engine to try.
+            reason = "TensorRT is not installed"
+            self.attempts.append({"backend": "tensorrt", "status": "skipped", "reason": reason})
+            log.warning("%s; trying the opted-in ONNX renderer", reason)
+            yield from onnx_choices(fallback)
         try:
             dev = torch_device(self.attempts)
         except (ImportError, RuntimeError, OSError) as exc:
-            if not fallback or renderer == "full" or explicit:
+            if not try_fallback:
                 raise
             self._failed("torch", "device discovery", exc)
             dev = None
-        if dev == "cuda" and renderer != "full":
+        if dev == "cuda" and renderer != "full" and not missing_tensorrt:
             yield "tensorrt", TensorRTRenderer
-        if fallback and not explicit and renderer != "full":
+        if try_fallback and not missing_tensorrt:
             yield from onnx_choices(fallback)
         if dev is None:
             return
