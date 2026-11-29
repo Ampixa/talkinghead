@@ -1,0 +1,42 @@
+from pathlib import Path
+
+import pytest
+
+import ampixa_talkinghead
+from ampixa_talkinghead.cli import main
+
+
+def test_example_uses_packaged_inputs(tmp_path, monkeypatch):
+    class Avatar:
+        def __init__(self, photo):
+            assert photo.name == "face15.jpg" and photo.is_file()
+
+        def speak(self, audio, out):
+            assert audio.name == "english_female_2.wav" and audio.is_file()
+            out.write_bytes(b"completed")
+            self.last_stats = {"frames": 215, "backend": "test", "ms_per_frame": 1}
+            return out
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(ampixa_talkinghead, "Avatar", Avatar)
+    assert main(["--example", "-o", "demo.mp4"]) == 0
+    assert Path("demo.mp4").read_bytes() == b"completed"
+
+
+def test_render_failure_preserves_existing_output(tmp_path, monkeypatch):
+    class Avatar:
+        def __init__(self, photo):
+            pass
+
+        def speak(self, audio, out):
+            out.write_bytes(b"incomplete")
+            raise RuntimeError("encoder failed")
+
+    monkeypatch.setattr(ampixa_talkinghead, "Avatar", Avatar)
+    out = tmp_path / "demo.mp4"
+    out.write_bytes(b"original")
+    with pytest.raises(SystemExit) as error:
+        main(["--example", "-o", str(out)])
+    assert error.value.code == 1
+    assert out.read_bytes() == b"original"
+    assert list(tmp_path.iterdir()) == [out]
