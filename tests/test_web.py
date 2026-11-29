@@ -69,3 +69,17 @@ def test_render_http_contract(monkeypatch):
         server.shutdown()
         server.server_close()
         thread.join(timeout=3)
+
+
+def test_disconnected_client_receives_no_second_response(caplog):
+    import logging
+    from unittest.mock import Mock
+    from ampixa_talkinghead.web.server import DemoHandler
+
+    handler = Mock(path="/api/render")
+    handler.wfile.write.side_effect = BrokenPipeError("client stopped playback")
+    with caplog.at_level(logging.INFO):
+        DemoHandler._send_bytes(handler, b"clip", "video/mp4")
+    assert handler.close_connection is True
+    handler.send_response.assert_called_once()
+    assert "client disconnected before response delivery" in caplog.text
