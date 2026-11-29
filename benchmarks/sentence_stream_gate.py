@@ -44,6 +44,15 @@ def inspect_pcm(path, pcm):
     return hashlib.sha256(decoded).hexdigest()
 
 
+def queued_segments(pcm, rate, cuts):
+    """The producer already has these samples. Bound its view of the future."""
+    first = 0
+    for end in [*cuts, len(pcm)]:
+        preview = (pcm[end:end + 4 * rate], rate) if end < len(pcm) else None
+        yield pcm[first:end], preview
+        first = end
+
+
 def evaluate(avatar, audio, case, args):
     rate, pcm = wavfile.read(audio)
     if pcm.dtype != np.int16:
@@ -71,14 +80,8 @@ def evaluate(avatar, audio, case, args):
 
         stream.stitch.stitch_net = capture_kp
         with patch.object(motion_stitch, "transform_keypoint", capture):
-            segments = np.split(pcm, cuts)
-            for i, segment in enumerate(segments):
+            for segment, upcoming in queued_segments(pcm, rate, cuts):
                 t0 = time.perf_counter()
-                # These source files are already available in full. Give the API
-                # up to four seconds of queued PCM, crossing a short next sentence
-                # if needed. Emitted pieces retain the original pause boundaries.
-                end_sample = cuts[i] if i < len(cuts) else len(pcm)
-                upcoming = (pcm[end_sample:end_sample + 4 * rate], rate) if i < len(cuts) else None
                 piece = stream.push((segment, rate), next_segment=upcoming, final=upcoming is None)
                 t1 = time.perf_counter()
                 temp = args.media / f"{case}_piece.mp4"
@@ -117,6 +120,28 @@ def playback_buffer(pushes, durations):
     return buffer
 
 
+def time_reply(avatar, audio, case, directory):
+    """Measure real consecutive push returns without pausing for verification or trace I/O."""
+    rate, pcm = wavfile.read(audio)
+    cuts = pause_cuts(pcm, rate)
+    pieces = []
+    path = directory / f"{case}_stream.mp4"
+    started = time.perf_counter()
+    with avatar.speak_stream(path, seed=1) as stream:
+        created = time.perf_counter()
+        ready = created
+        for segment, upcoming in queued_segments(pcm, rate, cuts):
+            previous = ready
+            piece = stream.push((segment, rate), next_segment=upcoming, final=upcoming is None)
+            ready = time.perf_counter()
+            pieces.append(dict(duration=piece.duration_s, first_frame=piece.first_frame_s,
+                               playable=ready-previous, arrived=ready-started))
+    done = time.perf_counter()
+    buffer = playback_buffer([p["playable"] for p in pieces], [p["duration"] for p in pieces])
+    return dict(case=case, rate=rate, cuts=cuts, setup=created-started, finalize=done-ready,
+                elapsed=done-started, pieces=pieces, buffer=buffer, pcm_sha256=inspect_pcm(path, pcm))
+
+
 def duration_probes(avatar, face, audio, directory):
     rate, pcm = wavfile.read(audio)
     for seconds in (1, 2, 3, 4):
@@ -143,7 +168,10 @@ def main():
         p.add_argument("--"+name, type=Path, required=True)
     p.add_argument("--duration-probes", action="store_true",
                    help="use two equal sentences of 1, 2, 3 and 4 seconds on each warm avatar")
+    p.add_argument("--timing-only", action="store_true", help="run consecutive pushes without trace instrumentation")
     args = p.parse_args()
+    if args.duration_probes and args.timing_only:
+        p.error("choose one timing mode")
     args.traces.mkdir(parents=True, exist_ok=True)
     args.media.mkdir(parents=True, exist_ok=True)
     root = Path(__file__).resolve().parents[1] / "examples"
@@ -159,9 +187,10 @@ def main():
                     print(json.dumps(row), file=out)
                 continue
             for audio in [*sorted((root/"audio").glob("*.wav")), args.kokoro]:
-                row = evaluate(avatar, audio, f"{face.stem}_{audio.stem}", args)
+                case = f"{face.stem}_{audio.stem}"
+                row = time_reply(avatar, audio, case, args.media) if args.timing_only else evaluate(avatar, audio, case, args)
                 print(json.dumps(row), file=out)
-                print(row["case"], row["metrics"], flush=True)
+                print(row["case"], row.get("metrics", row["buffer"]), flush=True)
 
 
 if __name__ == "__main__":
