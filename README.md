@@ -282,7 +282,7 @@ M4 Pro comparisons use main’s full CPU default. The full-export row uses separ
 | GTX 1650 · Ubuntu | PyTorch CUDA → ORT CUDA | 1 | 0 | 654.5 | 177.0 | 10.03 | — / — | Fail |
 
 Quality requires all eight video comparisons, 40 dB on every decoded frame, mean Δ LSE-C ≥ −0.1 and
-every clip Δ ≥ −0.3. Identical denotes zero decoded-frame error. Native speed is a separate requirement. The eight-clip TensorRT run slowed by 11.1%. The first native repeat slowed by 17.2% and the second improved by 1.1%. Native speed parity remains unresolved.
+every clip Δ ≥ −0.3. Identical denotes zero decoded-frame error. Native speed is a separate requirement. The eight-clip TensorRT run slowed by 11.1%. The first native repeat slowed by 17.2% and the second improved by 1.1%. Those historical timings disagreed. The final adjacent eight-pair Windows speed gate passed. The M4 Pro missed the same speed rule.
 Both Mona Lisa clips missed 40 dB on the M4 Pro Core ML comparison. In the Nepali clip, raw ORT and
 Core ML decoder crops at frame 108 reached 53.22 dB while the decoded RGB frame reached only 34.42 dB.
 M2 Ultra clips ran at low priority in a disposable environment, with breaks between clips on the live host. M1/M2 base, AMD GPUs, Intel iGPUs

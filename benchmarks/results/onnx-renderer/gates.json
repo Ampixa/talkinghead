@@ -1,6 +1,6 @@
 {
   "baseline": "41fa7b667e98abe4f0e3a900c714d39d276cb240",
-  "time_utc": "2026-11-29T17:03:09.430157+00:00",
+  "time_utc": "2026-11-29T17:09:28.339500+00:00",
   "comparisons": {
     "mac-cpu": {
       "device": "M4 Pro",
@@ -7299,10 +7299,10 @@
     "torch.mp4": "fa63285a944b8b095f123e7b162148789226b4e9fab9bc9b7351a8453ccc0392"
   },
   "release_source_check": {
-    "measured_renderer_commit": "d33b1f6",
+    "measured_renderer_commit": "c0e5d56",
     "source_sha256": {
       "files": 34,
-      "sha256": "66f93c14cdbfca1d4affa93c1608c6e1c83d624b29d678aabd2a6038665f2aca"
+      "sha256": "9e25d62449ac222b22c5325784215d5ad11ca3726cafb9dacd915b9f3b6af40c"
     },
     "main_checked_at_report": "485a905286933d3f9d82fc0628701b95ab4a765f",
     "working_branch": "onnx-renderer"
@@ -8846,6 +8846,15 @@
       "int8/warp.onnx": "973bf396da32008042e8b0d82f902aeec8c1add6be6cfbd8cb8dbdebc9ca1713",
       "int8/decoder.onnx": "9f6cdeae7f2361f45326798080bbfba6ec3de34305a33b2412a8b2564eb71ded"
     }
+  },
+  "retry_windows_wheel": {
+    "revision": "c0e5d56a788b6c778d52a93002148ccfe5b06cab",
+    "installed_source": {
+      "files": 34,
+      "sha256": "9e25d62449ac222b22c5325784215d5ad11ca3726cafb9dacd915b9f3b6af40c"
+    },
+    "wheel_sha256": "4efcbb5f4d40d45984bc7d3485a857aec21a3c3163a3e25ec586a40b244a0c07",
+    "source_modules": 34
   },
   "qualified_windows_wheel": {
     "wheel": "ampixa_talkinghead-0.1.0-py3-none-any.whl",

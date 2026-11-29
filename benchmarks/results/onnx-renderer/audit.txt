@@ -1,0 +1,39 @@
+Independent Codex release audit of branch onnx-renderer
+2026-11-29 UTC, job 8cfc2354. Baseline 41fa7b667e98abe4f0e3a900c714d39d276cb240.
+Implementation and gates through 35d2901. This review is retained with the gate measurements.
+
+Independent hardware evidence reviewer, /root/audit, final verdict (table reformatted as plain text)
+
+NO MERGE at 35d2901. The installed, torch-free Windows configuration qualified for automatic DirectML selection and CPU recovery. Both passed all eight cases. The broader release still fails the fixed gates.
+
+Windows DirectML default: 119.57 ms/frame, minimum 43.86 dB, mean/worst SyncNet delta +0.008/−0.046.
+Windows CPU after injected DirectML failure: 1,849.72 ms/frame, minimum 43.82 dB, mean/worst −0.004/−0.059.
+Windows with TensorRT absent: Opted-in DirectML passed at 44.35 dB and +0.024/−0.032. It took 120.15 ms/frame against 67.52 for main’s PyTorch CUDA path.
+Apple CPU: M4 Pro reached 25.98 dB against the full CPU reference. M2 Ultra reached 32.23 dB against Core ML. Both failed the 40 dB gate.
+GTX 1650: All 213 frames in the one completed case missed 40 dB. The minimum was 10.03 dB. SyncNet could not score main, leaving the paired delta undefined.
+Native speed: The final paired TensorRT suite improved 2.28%, while the original suite slowed 11.1%. The final M4 Pro paired suite slowed 0.35%. Native nonregression remains unproven.
+
+I found no silent weakening of the release gates or additional blocker for the single measured Windows configuration. I have released the Mac and Windows scratch videos for cleanup.
+
+Disposition of the initial independent CLI audit of 41fa7b6..eeedc0e
+
+The first audit held the merge. It found that the comparison script could accept a same-tree comparison and a recovered renderer; commits 389bb7c and 8142872 added distinct, clean, pinned checkout checks, source stability checks and explicit backend requirements for renderer qualification. A terminal failure could also leave a cached, exhausted Avatar renderer. Commits ceb2229 and 7bba938 release that state, terminate and join the compositor, and remove the partial video. The next call on the same Avatar produced 213 decoded frames identical to main. The concerns about generic CPU quality, untested hardware and native timings remain release blockers. See gates.json and network-probes.json.
+
+Independent Codex CLI audit at 35d2901 (verbatim)
+
+Audited `35d2901` against `41fa7b6` read-only. All 16 comparison summaries agree with the per-case frame counts, PSNR minima, paired LSE-C scores and frame-weighted timings. In the evidence column, `results/` means `benchmarks/results/onnx-renderer/`.
+
+| Finding | Severity | Evidence relative paths |
+|---|---|---|
+| **M4 Pro Core ML misses the fixed speed gate.** Across eight adjacent pairs and 1,712 frames, main averaged 32.7123 ms/frame and the branch 32.8252, **0.345% slower**. RTX 3050 Ti TensorRT passed the same comparison at 39.3346 → 38.4360, **2.284% faster**. Earlier single-clip repeats varied. The owner’s gate allows no slowdown. | serious | `results/gates.json` → `native_paired_final`, `native_repeats` |
+| **Gate identity and native image quality check out.** The gate verifies distinct clean package trees, the frozen reference revision, the worker’s import path and the actual backend. I reproduced the 33-file baseline and 34-file candidate source hashes. Both native suites had equal decoded RGB frames and zero LSE-C delta throughout. The scorer represents zero decoded error as 300 dB. MP4 byte equality requires separate evidence. | none | `benchmarks/e2e_onnx_gate.py`, `benchmarks/syncnet_onnx_gate.py`, `results/gates.json` |
+| **The installed Windows wheel exercised both automatic providers.** Eligibility requires torch-free Windows AMD64, CPython 3.11, active DirectML 1.24.4 with both providers, a Ryzen 5 5600H and one healthy `10DE:25E0` adapter. All eight normal clips loaded DML, with 209 warp and 172 decoder kernels. All eight injected first-frame failures then loaded CPU and completed. Against working TensorRT main, worst dB / mean Δ / worst Δ were **43.859 / +0.0079 / −0.0459** for DML and **43.818 / −0.0037 / −0.0587** for CPU recovery. | none | `ampixa_talkinghead/onnx_renderer.py`, `ampixa_talkinghead/renderers.py`, `results/gates.json` |
+| **One Windows retry bug remains.** I reproduced a hardware-query timeout followed by a healthy mocked response. The eligibility cache retained `()` and skipped the second query, so a fresh `Avatar` still selected missing PyTorch. Cache successful verification only, or retry transient failures. The earlier exhausted-Avatar bug **is fixed**: the chain resets, and the recorded next `speak()` on the same instance recovered all 213 frames in Core ML. | serious | `ampixa_talkinghead/onnx_renderer.py:30`, `ampixa_talkinghead/avatar.py`, `results/gates.json` → `terminal_recovery` |
+| **The TensorRT-absent evidence is distinct from the torch-free trial.** With real PyTorch CUDA installed and TensorRT absent, explicitly opted-in DML passed 8/8 against PyTorch CUDA main at **44.348 dB / +0.0245 / −0.0321**. All eight candidate MP4 hashes matched the torch-free automatic outputs. The two injected TensorRT initialization failures cover one clip per provider only. | none | `results/gates.json` → `windows-fallback`, `windows_no_tensorrt_environment`, `missing_tensorrt` |
+| **Broader ORT qualification fails.** Slim CPU passed the image floor on 0/8 clips against full PyTorch on M4 Pro and 6/8 against Core ML on each of M4 Pro and M2 Ultra. Both full-export variants still missed Mona Lisa. Linux GTX 1650 completed 1/8 at **10.03 dB**, with zero paired sync scores because main failed face detection. OpenVINO ran graph probes on AMD CPU and NVIDIA GPU. Intel hardware, AMD GPUs, physical Pascal and base M1/M2 remain unqualified. The Windows `sm_61` binary inspection establishes no hardware pass. | serious | `results/gates.json`, `results/network-probes.json`, `results/index.html` |
+| **Correct the report wording and inventory.** The earlier TensorRT section still says parity is unresolved, although the final paired Windows gate passed. Label that statement as historical. The evidence README also lists `audit.txt` and `retention.json` as retained files, but neither exists at the audited HEAD. | minor | `README.md:233`, `results/index.html`, `results/README.md:81` |
+
+Hold the merge. The torch-free Windows DirectML and CPU recovery paths passed on the tested laptop. M4 Pro Core ML missed the fixed no-slowdown gate, and a transient Windows eligibility failure still prevents automatic retry in the same process.
+Response to the CLI findings
+
+c0e5d56 caches a successful hardware match only. A regression test times out the first CIM call, succeeds on the second in the same process, and verifies that the successful result is reused. All 30 tests passed. The adjacent eight-pair Windows speed result passed; the earlier inconsistent series is retained as historical evidence. The Mac native slowdown and failed general CPU and GTX image gates still hold the merge.
