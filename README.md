@@ -193,6 +193,8 @@ quality comparison. `avatar.last_stats["backend"]` identifies the final renderer
 To try ORT only after the native backend fails, set `AMPIXA_TH_ORT_FALLBACK=auto` or name one provider
 (`cpu`, `cuda`, `directml`, `openvino-cpu`, `openvino-gpu`). On a CPU-only machine this opt-in selects the slim
 model ahead of the usual full PyTorch model. Explicit `renderer="full"` selects the full model.
+With an opted-in fallback and TensorRT absent, automatic small-network selection uses ONNX. If an installed
+TensorRT engine fails during rendering, face registration has already selected its small networks.
 Before choosing PyTorch CUDA or TensorRT, the package checks the wheel's architecture list and runs a CUDA kernel.
 ORT CUDA has its own kernels. NVIDIA cuobjdump found `sm_61` cubins in the Windows Python 3.11
 `onnxruntime-gpu==1.23.2` provider DLL. Running the renderer on a Pascal card still needs a hardware test.
@@ -231,26 +233,26 @@ other builds. [ORT install guide](https://onnxruntime.ai/docs/install/) ·
 The slim ONNX renderer missed the 40 dB image gate against the full PyTorch renderer used on CPU-only
 machines. The new providers are experimental and require opt-in. These runs compare the complete
 render loop under shared machine load. Times weight each clip by its encoded frame count. The CPU-only
-M4 Pro row compares the same ORT CPU videos with main’s full CPU default. The other rows use the host’s
-native renderer as the reference.
+M4 Pro comparisons use main’s full CPU default. The full-export row uses separate, locally exported graphs. The Windows TensorRT-absent comparison uses main’s fallback with PyTorch CUDA. Other comparisons use the host’s native renderer.
 
 | Device | Main → branch | Clips / 8 | SyncNet clips / 8 | Main ms/frame | Branch ms/frame | Worst frame dB | Mean / worst Δ LSE-C | Quality |
 |---|---|---:|---:|---:|---:|---:|---:|---|
 | M4 Pro | Core ML → ORT CPU | 8 | 8 | 112.8 | 2,363.1 | 34.42 | -0.014 / -0.074 | Fail |
-| M4 Pro · CPU only | PyTorch full → ORT CPU | 4 | 4 | 3,893.8 | 2,565.9 | 25.98 | +0.047 / -0.260 | Fail |
+| M4 Pro · CPU only | PyTorch full → ORT CPU | 8 | 8 | 2,676.8 | 2,363.1 | 25.98 | +0.083 / -0.260 | Fail |
 | M4 Pro | Core ML → Core ML | 8 | 8 | 112.8 | 102.6 | identical | +0.000 / +0.000 | Pass |
-| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CUDA | 8 | 3 | 84.2 | 1,000.5 | 43.90 | +0.010 / -0.019 | Partial |
-| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML | 0 | 0 | — | — | — | — / — | Unmeasured |
+| M4 Pro · CPU only | PyTorch full → ORT CPU (full export) | 2 | 0 | 5,291.3 | 1,495.5 | 43.26 | — / — | Partial |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CUDA | 8 | 8 | 84.2 | 1,000.5 | 43.90 | -0.002 / -0.060 | Pass |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML | 8 | 8 | 84.2 | 113.1 | 43.83 | +0.008 / -0.064 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU | 2 | 0 | 97.4 | 2,012.0 | 43.84 | — / — | Partial |
-| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → TensorRT | 8 | 0 | 84.2 | 93.6 | identical | — / — | Partial |
-| M2 Ultra | Core ML → ORT CPU | 1 | 1 | 38.4 | 942.4 | 44.56 | +0.008 / +0.008 | Partial |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → TensorRT | 8 | 8 | 84.2 | 93.6 | identical | +0.000 / +0.000 | Pass |
+| M2 Ultra | Core ML → ORT CPU | 8 | 8 | 31.8 | 946.8 | 32.23 | -0.008 / -0.024 | Fail |
 
 Quality requires all eight video comparisons, 40 dB on every decoded frame, mean Δ LSE-C ≥ −0.1 and
 every clip Δ ≥ −0.3. Identical denotes zero decoded-frame error. Native speed is a separate requirement.
 Both Mona Lisa clips missed 40 dB on the M4 Pro Core ML comparison. In the Nepali clip, raw ORT and
 Core ML decoder crops at frame 108 reached 53.22 dB while the decoded RGB frame reached only 34.42 dB.
-The M2 Ultra test was limited to one clip on a live service host. M1/M2 base, AMD GPUs, Intel iGPUs
-and CPUs with OpenVINO, and actual Pascal hardware remain untested. The shared GTX 1650 was occupied.
+M2 Ultra clips ran at low priority in a disposable environment, with breaks between clips on the live host. M1/M2 base, AMD GPUs, Intel iGPUs
+and CPUs with OpenVINO, and actual Pascal hardware remain untested. The shared GTX 1650 briefly became idle, then a training process reclaimed it during setup of the first clip.
 
 Both converted formats missed the synthetic crop fidelity screen. On M4 Pro and Ryzen 5 5600H, converted fp16 and
 dynamic int8 reached 39.94–39.98 dB and 19.23–19.36 dB respectively on a synthetic crop against
