@@ -174,8 +174,12 @@ How the backend is chosen:
   accuracy check and CPU+GPU passed. On M3 Pro the Neural Engine also gives wrong output for this decoder. Frames go through in batches
   of 4, with paste-back and the hardware H.264 encoder in a child process.
 - **NVIDIA**: TensorRT engines are built from ONNX on first use and cached per GPU in
-  `~/.cache/ampixa_talkinghead/tensorrt/`. Without `tensorrt` installed, PyTorch CUDA is used.
-- **Everything else**: PyTorch on CPU with the full renderer (offline tier; install the `[torch]` extra).
+  `~/.cache/ampixa_talkinghead/tensorrt/`. With working PyTorch CUDA and no TensorRT, the default is PyTorch CUDA.
+- **Torch-free Windows with the measured DirectML install.** On Windows x64 with CPython 3.11, a Ryzen 5 5600H,
+  one healthy RTX 3050 Ti Laptop GPU (PCI `10DE:25E0`) and active `onnxruntime-directml==1.24.4`,
+  `Avatar(photo)` measures DirectML and CPU, selects the faster verified provider and retries on the next verified provider after a failure.
+  The independent gate covered the normal DirectML route and a first-frame device failure that recovered on CPU.
+- **Other CPU-only installations** use the full PyTorch renderer (offline tier, install the `[torch]` extra).
 
 ### Trying an ONNX Runtime renderer
 
@@ -210,9 +214,19 @@ $env:PYTHONPATH = (Resolve-Path .ort-cuda).Path
 python -c "from ampixa_talkinghead import device_report; print(device_report(renderer='onnx-cuda'))"
 ```
 
-For DirectML on Windows x64, substitute `.ort-directml`, `onnxruntime-directml==1.24.4`, and
-`onnx-directml` in the commands (CPython 3.11–3.14). To try OpenVINO on Windows x64 with CPython
-3.11–3.13, install both the runtime and the EP in the isolated directory so pip resolves their dependencies.
+For the measured torch-free DirectML installation, run these commands from this branch in a fresh Windows
+x64 CPython 3.11 virtual environment. The final command uses the same selection policy as `Avatar(photo)`.
+
+```powershell
+python -m pip install . coloredlogs sympy
+python -m pip install --no-deps --target .ort-directml onnxruntime-directml==1.24.4
+$env:PYTHONPATH = (Resolve-Path .ort-directml).Path
+python -c "from ampixa_talkinghead import device_report; print(device_report(renderer='auto'))"
+```
+
+On other DX12 adapters or with other DirectML wheel configurations, request the experimental `onnx-directml` renderer
+explicitly. DirectML publishes wheels for CPython 3.11–3.14. Only CPython 3.11 completed this Windows qualification.
+To try OpenVINO on Windows x64 with CPython 3.11–3.13, install both the runtime and EP in an isolated directory.
 
 ```powershell
 python -m pip install --target .ort-openvino openvino==2025.4.1 onnxruntime-openvino==1.24.1
@@ -244,7 +258,7 @@ and use that directory with `onnx-openvino-cpu` or `onnx-openvino-gpu`. [OpenVIN
 ### ONNX renderer qualification
 
 The slim ONNX renderer missed the 40 dB image gate against the full PyTorch renderer used on CPU-only
-machines. The new providers are experimental and require opt-in. These runs compare the complete
+machines. The torch-free Windows configuration above qualified for automatic DirectML/CPU selection on this branch. Other new provider and hardware configurations require experimental opt-in. These runs compare the complete
 render loop under shared machine load. Times weight each clip by its encoded frame count. The CPU-only
 M4 Pro comparisons use main’s full CPU default. The full-export row uses separate, locally exported graphs. The Windows TensorRT-absent comparison uses main’s fallback with PyTorch CUDA. Other comparisons use the host’s native renderer. Automatic Windows and recovery rows use a torch-free DirectML installation. Frozen main could not register a face in that environment. These rows use the working TensorRT main on the same laptop as their video reference.
 
@@ -261,8 +275,8 @@ M4 Pro comparisons use main’s full CPU default. The full-export row uses separ
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → TensorRT | 8 | 8 | 84.2 | 93.6 | identical | +0.000 / +0.000 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (clean install) | 8 | 8 | 84.2 | 119.0 | 43.86 | +0.008 / -0.046 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (initial auto trial) | 8 | 8 | 84.2 | 276.3 | 43.86 | +0.008 / -0.046 | Pass |
-| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (qualified auto trial) | 8 | 8 | 84.2 | 119.6 | 43.86 | +0.008 / -0.046 | Pass |
-| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU (clean failover trial) | 7 | 0 | 76.4 | 1,852.2 | 43.82 | — / — | Partial |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (installed auto) | 8 | 8 | 84.2 | 119.6 | 43.86 | +0.008 / -0.046 | Pass |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU (installed auto recovery) | 8 | 8 | 84.2 | 1,849.7 | 43.82 | -0.004 / -0.059 | Pass |
 | M2 Ultra | Core ML → ORT CPU | 8 | 8 | 31.8 | 946.8 | 32.23 | -0.008 / -0.024 | Fail |
 | GTX 1650 · Ubuntu | PyTorch CUDA → ORT CUDA | 1 | 0 | 654.5 | 177.0 | 10.03 | — / — | Fail |
 
