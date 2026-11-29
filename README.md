@@ -26,7 +26,7 @@ uv tool install --python 3.11 "git+https://github.com/Ampixa/talkinghead.git@887
 uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"
 ```
 
-**Windows NVIDIA, PowerShell (experimental first-time engine build)**. TensorRT rendering passed with cached engines on an RTX 3050 Ti laptop (driver 610.62). A cold engine build ran out of memory on the shared laptop.
+**Windows NVIDIA, PowerShell**. First use builds and caches TensorRT engines for your GPU. This path rendered from an empty engine cache on an RTX 3050 Ti laptop with driver 610.62.
 
 ```powershell
 uv tool install --python 3.11 --torch-backend cu121 "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"
@@ -62,7 +62,7 @@ M1 hardware was unavailable for this install test.
   include both inputs.
 - **`onnxruntime` has no attribute `set_global_thread_pool_sizes`.** Install the current branch with the command above.
   The package requires ONNX Runtime 1.20+ and uses per-session threads when the global API is absent. [M1 report](https://github.com/Ampixa/talkinghead/issues/2)
-- **Windows runs out of memory or reports a locked temporary MP4.** Free memory before retrying. The first CPU tool run stopped after 15 frames while Windows reported low virtual memory. The current CLI completed the same example on retry.
+- **Windows runs out of memory or reports a locked temporary MP4.** Free memory before retrying. The first CPU tool run stopped after 15 frames while Windows reported low virtual memory. The current CLI completed the same example on retry. A first-time TensorRT build also reported `LLVM ERROR: out of memory` under contention and passed on a later run with an empty cache.
 - **Offline models.** Set `AMPIXA_TH_WEIGHTS` to a complete local copy of the pinned weights before rendering.
 
 ## Python API
