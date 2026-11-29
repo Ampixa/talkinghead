@@ -196,6 +196,19 @@ class Compositor:
         if self.proc.wait() != 0 or self.error is not None:
             raise RuntimeError(f"compositor process failed (exit code {self.proc.returncode}, {self.error!r})")
 
+    def abort(self):
+        """Release the writer and its feeder when the producer cannot finish the clip."""
+        self.proc.kill()
+        self.proc.wait()
+        while True:
+            try:
+                self.jobs.get_nowait()
+            except queue.Empty:
+                break
+        self.jobs.put_nowait(None)  # wake a feeder waiting on an empty queue
+        self.thread.join()
+        self.proc.stdin.close()
+
 
 if __name__ == "__main__":
     main(sys.argv[1])

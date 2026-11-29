@@ -365,6 +365,7 @@ class Avatar:
         kw, info = self.kw, self.info
         if self._render is None:
             self._render, self.backend = renderers.create(self.renderer_choice)
+        if self._stitch is None:
             if self.network_backend == "onnx":
                 self._stitch = self._onnx_networks().stitch
             else:
@@ -416,7 +417,12 @@ class Avatar:
             loop_s = time.perf_counter() - t0
             comp.close()
         except BaseException:
-            comp.proc.kill()
+            if render.active is None:
+                self._render, self.backend = None, None
+            try:
+                comp.abort()
+            except OSError:
+                log.exception("could not finish cleaning up the failed compositor")
             raise
         render_s = time.perf_counter() - t0
         try:
