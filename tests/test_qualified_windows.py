@@ -12,7 +12,6 @@ from ampixa_talkinghead import onnx_renderer
 @pytest.fixture
 def windows_runtime(monkeypatch):
     qualified = onnx_renderer.qualified_windows_providers
-    qualified.cache_clear()
     monkeypatch.setattr(onnx_renderer.platform, "system", lambda: "Windows")
     monkeypatch.setattr(onnx_renderer.platform, "machine", lambda: "AMD64")
     monkeypatch.setattr(onnx_renderer.sys, "version_info", (3, 11, 15))
@@ -20,8 +19,8 @@ def windows_runtime(monkeypatch):
     monkeypatch.setattr(onnx_renderer.importlib.metadata, "version", lambda _: "1.24.4")
     monkeypatch.setattr(onnxruntime, "__version__", "1.24.4")
     monkeypatch.setattr(onnxruntime, "get_available_providers", lambda: ["DmlExecutionProvider", "CPUExecutionProvider"])
-    yield qualified
-    qualified.cache_clear()
+    monkeypatch.setattr(onnx_renderer, "_windows_host_verified", False)
+    return qualified
 
 
 @pytest.mark.parametrize(("controllers", "eligible"), [
@@ -66,12 +65,23 @@ def test_both_providers_required(windows_runtime, monkeypatch):
     assert windows_runtime() == ()
 
 
-def test_adapter_query_timeout_declines_default(windows_runtime, monkeypatch, caplog):
-    def timeout(*args, **kwargs):
-        raise subprocess.TimeoutExpired("powershell", 6)
-    monkeypatch.setattr(onnx_renderer.subprocess, "run", timeout)
+def test_adapter_query_recovers_from_timeout_and_caches_success(windows_runtime, monkeypatch, caplog):
+    healthy = {"cpu": ["AMD Ryzen 5 5600H with Radeon Graphics"],
+               "adapters": [{"PNPDeviceID": r"PCI\VEN_10DE&DEV_25E0&SUBSYS_0000",
+                             "ConfigManagerErrorCode": 0, "Status": "OK"}]}
+    responses = iter([subprocess.TimeoutExpired("powershell", 6), SimpleNamespace(stdout=json.dumps(healthy))])
+
+    def query(*args, **kwargs):
+        response = next(responses)
+        if isinstance(response, BaseException):
+            raise response
+        return response
+
+    monkeypatch.setattr(onnx_renderer.subprocess, "run", query)
     assert windows_runtime() == ()
     assert "could not verify" in caplog.text
+    assert windows_runtime() == ("directml", "cpu")
+    assert windows_runtime() == ("directml", "cpu")
 
 
 def test_other_interpreter_declines_before_hardware_query(windows_runtime, monkeypatch):

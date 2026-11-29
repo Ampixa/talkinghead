@@ -1,5 +1,4 @@
 """Batch-one realtime warp and decoder exported with fp32 inputs and outputs."""
-import functools
 import importlib.metadata
 import importlib.util
 import json
@@ -27,9 +26,12 @@ PROVIDERS = {
 }
 
 
-@functools.lru_cache(maxsize=1)
+_windows_host_verified = False
+
+
 def qualified_windows_providers():
     """Providers qualified end to end for the optional torch-free Windows install."""
+    global _windows_host_verified
     if (platform.system() != "Windows" or platform.machine().lower() != "amd64"
             or sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 11)
             or importlib.util.find_spec("torch") is not None):
@@ -39,6 +41,9 @@ def qualified_windows_providers():
             return ()
     except importlib.metadata.PackageNotFoundError:
         return ()
+    except (OSError, ValueError) as exc:
+        log.warning("could not read DirectML package metadata: %s", exc)
+        return ()
     try:
         import onnxruntime as ort
 
@@ -46,6 +51,8 @@ def qualified_windows_providers():
         if ort.__version__ != "1.24.4" or not {"DmlExecutionProvider", "CPUExecutionProvider"}.issubset(available):
             log.warning("installed DirectML wheel is not active: loaded ORT %s with providers %s", ort.__version__, available)
             return ()
+        if _windows_host_verified:
+            return ("directml", "cpu")
         query = subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
              "$ErrorActionPreference='Stop'; [pscustomobject]@{"
@@ -67,6 +74,8 @@ def qualified_windows_providers():
             KeyError, TypeError, AttributeError, SystemExit) as exc:
         log.warning("could not verify the installed DirectML runtime and host hardware: %s", exc)
         return ()
+    # A transient CIM failure must allow a later Avatar to discover the adapter.
+    _windows_host_verified = True
     return ("directml", "cpu")
 
 
