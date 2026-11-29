@@ -34,7 +34,7 @@ Issues = "https://github.com/Ampixa/talkinghead/issues"
 Models = "https://huggingface.co/ampixa/talkinghead"
 
 [project.optional-dependencies]
-stream = ["av>=17.1,<18"]
+stream = ["av>=17.1,<18", "pyobjc-framework-VideoToolbox>=12.2,<13; sys_platform == 'darwin'"]
 torch = ["torch>=2.1"]
 tensorrt = ["tensorrt", "torch>=2.1"]
 

@@ -12,6 +12,7 @@ from ._compositor import PutBack
 
 class SentenceEncoder:
     def __init__(self, width, height, fps):
+        self.width, self.height = width, height
         self.time_base = Fraction(1, fps)
         self.codec = av.CodecContext.create("libx264", "w")
         self.codec.width = width
@@ -24,7 +25,7 @@ class SentenceEncoder:
         self.codec.thread_count = 4
         self.index = 0
 
-    def packet(self, rgb, local_index):
+    def packets(self, rgb, local_index):
         frame = av.VideoFrame.from_ndarray(rgb, format="rgb24")
         frame.pts = self.index
         if local_index == 0:
@@ -36,7 +37,14 @@ class SentenceEncoder:
         packet = packets[0]
         packet.dts = packet.pts = local_index
         packet.duration = 1
-        return packet
+        yield packet
+
+    def finish(self):
+        return ()  # zerolatency libx264 returns one packet for every input frame
+
+    def close(self):
+        if self.codec.encode(None):
+            raise RuntimeError("unexpected delayed libx264 packets")
 
 
 def crops(job, decoder):
@@ -57,7 +65,7 @@ def write_segment(stream, sources, decoder, putback, encoder, last, settings):
     count = 0
     with av.open(path, mode="w", options={"movflags": "+faststart"}) as dest:
         dest.metadata["comment"] = comment
-        video = dest.add_mux_stream("h264", rate=fps, width=encoder.codec.width, height=encoder.codec.height,
+        video = dest.add_mux_stream("h264", rate=fps, width=encoder.width, height=encoder.height,
                                     time_base=encoder.time_base)
         sound = dest.add_stream(audio_codec, rate=rate)
         sound.layout = layout
@@ -76,10 +84,13 @@ def write_segment(stream, sources, decoder, putback, encoder, last, settings):
                     last = putback(image, putback.to_hwc(crop), affine)
                 if first is None:
                     first = time.perf_counter()
-                packet = encoder.packet(last, count)
-                packet.stream = video
-                dest.mux(packet)
+                for packet in encoder.packets(last, count):
+                    packet.stream = video
+                    dest.mux(packet)
                 count += 1
+        for packet in encoder.finish():
+            packet.stream = video
+            dest.mux(packet)
         fmt = {"uint8": "u8", "int16": "s16", "int32": "s32", "float32": "flt", "float64": "dbl"}[pcm.dtype.name]
         for start in range(0, len(pcm), 4096):
             frame = av.AudioFrame.from_ndarray(pcm[start:start + 4096].reshape(1, -1), format=fmt, layout=layout)
@@ -102,11 +113,19 @@ def main():
         from .renderers import _CoreMLModel
         decoder = _CoreMLModel(*decoder_config)
     putback, encoder, last = PutBack(), None, None
-    while (command := pickle.load(stream)) is not None:
-        size, settings = command
-        if encoder is None:
-            encoder = SentenceEncoder(*size, settings[-2])
-        last = write_segment(stream, sources, decoder, putback, encoder, last, settings)
+    if sys.platform == "darwin":
+        from ._videotoolbox import AppleSentenceEncoder as encoder_type
+    else:
+        encoder_type = SentenceEncoder
+    try:
+        while (command := pickle.load(stream)) is not None:
+            size, settings = command
+            if encoder is None:
+                encoder = encoder_type(*size, settings[-2])
+            last = write_segment(stream, sources, decoder, putback, encoder, last, settings)
+    finally:
+        if encoder is not None:
+            encoder.close()
 
 
 if __name__ == "__main__":
