@@ -216,6 +216,12 @@ class Avatar:
                 img_crop = crop["img_crop"]
                 mesh = face.mesh(img_crop)
                 if mesh is not None:
+                    if is_image:
+                        # The aligned crop is square, so the two normalized 2-D distances share a scale.
+                        lip_gap = np.linalg.norm(mesh[13, :2] - mesh[14, :2])
+                        mouth_width = np.linalg.norm(mesh[61, :2] - mesh[291, :2])
+                        if mouth_width > 0 and lip_gap >= 0.12 * mouth_width:
+                            log.warning("The mouth may not fully close; use a closed-mouth photo.")
                     attr = EyeAttrUtilsByMP(mesh[None])
                     eyes = (attr.LR_open().reshape(-1, 2), attr.LR_ball_move().reshape(-1, 6))
                 elif eyes is None:
