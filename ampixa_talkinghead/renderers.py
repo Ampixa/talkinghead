@@ -16,6 +16,7 @@ import importlib.machinery
 import importlib.metadata
 import importlib.util
 import logging
+import os
 import platform
 import re
 import subprocess
@@ -390,26 +391,45 @@ class _RendererChain:
     def _choices(self, renderer):
         from .onnx_renderer import PROVIDERS, OnnxRenderer, ranked
 
-        if renderer == "onnx" or renderer.startswith("onnx-"):
-            names = tuple(PROVIDERS) if renderer == "onnx" else (renderer.removeprefix("onnx-"),)
-            if any(name not in PROVIDERS for name in names):
-                raise ValueError(f"unknown ONNX renderer {renderer!r}")
-            selected = ranked(names, self.attempts) if renderer == "onnx" else names
-            for name in selected:
-                yield f"onnx-{name}", functools.partial(OnnxRenderer, name)
-            if "cpu" not in names:
-                yield "onnx-cpu", functools.partial(OnnxRenderer, "cpu")
-            renderer = "realtime"
-        elif renderer not in ("auto", "realtime", "full"):
+        explicit = renderer == "onnx" or renderer.startswith("onnx-")
+        if not explicit and renderer not in ("auto", "realtime", "full"):
             raise ValueError(f"unknown renderer {renderer!r}")
+        fallback = os.environ.get("AMPIXA_TH_ORT_FALLBACK", "").strip()
+        if fallback and fallback != "auto" and fallback not in PROVIDERS:
+            raise ValueError(f"unknown AMPIXA_TH_ORT_FALLBACK {fallback!r}")
+
+        def onnx_choices(choice):
+            if choice == "auto":
+                names = ranked(PROVIDERS, self.attempts)
+            elif choice in PROVIDERS:
+                names = (choice,) if choice == "cpu" else (choice, "cpu")
+            else:
+                raise ValueError(f"unknown ONNX renderer {choice!r}")
+            for name in names:
+                yield f"onnx-{name}", functools.partial(OnnxRenderer, name)
+
+        if explicit:
+            choice = "auto" if renderer == "onnx" else renderer.removeprefix("onnx-")
+            yield from onnx_choices(choice)
+            renderer = "realtime"
 
         apple = apple_silicon()
         if apple and renderer != "full":
             yield "coreml", CoreMLRenderer
-        dev = torch_device()
-        kind = "full" if renderer == "full" or (renderer == "auto" and not apple and dev != "cuda") else "realtime"
-        if dev == "cuda" and kind == "realtime":
+        try:
+            dev = torch_device()
+        except (ImportError, RuntimeError, OSError) as exc:
+            if not fallback or renderer == "full" or explicit:
+                raise
+            self._failed("torch", "device discovery", exc)
+            dev = None
+        if dev == "cuda" and renderer != "full":
             yield "tensorrt", TensorRTRenderer
+        if fallback and not explicit and renderer != "full":
+            yield from onnx_choices(fallback)
+        if dev is None:
+            return
+        kind = "full" if renderer == "full" or (renderer == "auto" and not apple and dev != "cuda") else "realtime"
         yield f"torch-{dev}", functools.partial(TorchRenderer, kind, dev)
         if dev != "cpu":
             yield "torch-cpu", functools.partial(TorchRenderer, kind, "cpu")

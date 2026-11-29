@@ -8,6 +8,7 @@ or run benchmarks/rss_gate.py with a representative face and audio clip.
 """
 import gc
 import json
+import importlib.util
 import logging
 import math
 import os
@@ -141,7 +142,9 @@ class Avatar:
                 f"(including {NETWORK_BACKEND_ENV})"
             )
         if selected == "auto":
-            if renderer == "onnx" or renderer.startswith("onnx-"):
+            if (renderer == "onnx" or renderer.startswith("onnx-") or
+                    (renderer != "full" and os.environ.get("AMPIXA_TH_ORT_FALLBACK")
+                     and importlib.util.find_spec("torch") is None)):
                 return "onnx"
             return "onnx" if renderers.apple_silicon() and renderer in ("auto", "realtime") else "torch"
         return selected
