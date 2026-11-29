@@ -403,3 +403,36 @@ def test_reset_failure_preserves_existing_join(avatar, cheap_images, tmp_path, m
         stream.end()
     assert stream.closed and proc.poll() is not None
     assert out.read_bytes() == b"original"
+
+
+def test_piece_decode_matches_continuous_video_across_nonkeyframe_cuts(avatar, monkeypatch, tmp_path):
+    avatar.info["M_c2o_lst"][0] *= 32 / 512
+
+    def changing_crops(stream, motion, controls):
+        for i in range(len(motion)):
+            level = ((stream.frames + i) * 23 % 255) / 255
+            stream.writer.composite(0, np.full((3, 512, 512), level, np.float16))
+
+    def decode(path):
+        raw = subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", str(path),
+                                       "-map", "0:v", "-fps_mode", "passthrough", "-pix_fmt", "rgb24",
+                                       "-f", "rawvideo", "-"])
+        return np.frombuffer(raw, np.uint8).reshape(-1, 32, 32, 3)
+
+    monkeypatch.setattr(sentence_stream.SentenceStream, "_render_crops", changing_crops)
+    out = tmp_path / "joined.mp4"
+    visible = []
+    with avatar.speak_stream(out) as stream:
+        for i, samples in enumerate((5 * 640 - 2, 1, 14 * 640, 3 * 640)):
+            piece = stream.push(np.zeros(samples, np.int16))
+            path = tmp_path / f"piece-{i}.mp4"
+            path.write_bytes(piece.mp4)
+            frames = decode(path)
+            assert len(frames) == max(1, piece.frame_count)
+            if piece.frame_count:
+                visible.extend(frames)
+            else:
+                np.testing.assert_array_equal(frames[0], visible[-1])
+    joined = decode(out)
+    np.testing.assert_array_equal(joined, visible)
+    assert not np.array_equal(joined[0], joined[1])

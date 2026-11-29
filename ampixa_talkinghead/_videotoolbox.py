@@ -13,6 +13,8 @@ import VideoToolbox as vt
 # PyObjC 12 describes the session as an opaque pointer in Create/Encode and
 # a CFTypeRef in SetProperty. Register Apple's type ID so both APIs share
 # the same managed object and Core Foundation lifetime.
+_GOP = 12  # Match the whole-file FFmpeg encoder.
+
 objc.registerCFSignature("VTCompressionSessionRef", b"^{OpaqueVTCompressionSession=}",
                          vt.VTCompressionSessionGetTypeID())
 
@@ -43,6 +45,8 @@ class AppleSentenceEncoder:
         self.time_base = Fraction(1, fps)
         self.index = self.piece_start = self.emitted = 0
         self.ready = deque()
+        self.gop = []
+        self.headers = None
         ready = self.ready
 
         @objc.callbackFor(vt.VTCompressionSessionCreate, 7)
@@ -59,6 +63,7 @@ class AppleSentenceEncoder:
         try:
             properties = {vt.kVTCompressionPropertyKey_AverageBitRate: 10_000_000,
                           vt.kVTCompressionPropertyKey_AllowFrameReordering: False,
+                          vt.kVTCompressionPropertyKey_MaxKeyFrameInterval: _GOP,
                           vt.kVTCompressionPropertyKey_ProfileLevel: vt.kVTProfileLevel_H264_High_AutoLevel}
             _check(vt.VTSessionSetProperties(self.session, properties), "set properties")
             _check(vt.VTCompressionSessionPrepareToEncodeFrames(self.session), "prepare")
@@ -90,9 +95,8 @@ class AppleSentenceEncoder:
                 dst[:, :self.width] = src[:, :self.width]
         finally:
             _check(cv.CVPixelBufferUnlockBaseAddress(buf, 0), "unlock input")
-        props = {vt.kVTEncodeFrameOptionKey_ForceKeyFrame: True} if local_index == 0 else None
         status, _ = vt.VTCompressionSessionEncodeFrame(
-            self.session, buf, cm.CMTimeMake(self.index, self.fps), cm.CMTimeMake(1, self.fps), props, None, None)
+            self.session, buf, cm.CMTimeMake(self.index, self.fps), cm.CMTimeMake(1, self.fps), None, None, None)
         _check(status, "encode")
         self.index += 1
         yield from self._drain()
@@ -107,29 +111,50 @@ class AppleSentenceEncoder:
             block = cm.CMSampleBufferGetDataBuffer(sample)
             status, data = cm.CMBlockBufferCopyDataBytes(block, 0, cm.CMBlockBufferGetDataLength(block), None)
             _check(status, "read output")
-            local = self.emitted - self.piece_start
-            if local == 0:
+            if self.headers is None:
                 fmt = cm.CMSampleBufferGetFormatDescription(sample)
-                atoms = cm.CMFormatDescriptionGetExtension(fmt, cm.kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms)
+                atoms = cm.CMFormatDescriptionGetExtension(
+                    fmt, cm.kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms)
                 config = bytes(atoms["avcC"])
                 self.nal_width = (config[4] & 3) + 1
                 sps, pos = _units(config, 6, 2, config[5] & 31)
                 pps, _ = _units(config, pos + 1, 2, config[pos])
-                headers = sps + pps
-            else:
-                headers = []
+                self.headers = sps + pps
             units, _ = _units(data, 0, self.nal_width)
-            keyframe = any(unit[0] & 31 == 5 for unit in units)
-            if local == 0 and not keyframe:
-                raise RuntimeError("VideoToolbox did not start the sentence with an IDR frame")
-            # The MP4 muxer takes Annex B and derives its avcC record from SPS/PPS.
+            keyframe = any((unit[0] & 31) == 5 for unit in units)
+            if keyframe:
+                self.gop.clear()
+                units = self.headers + units
+            elif not self.gop or len(self.gop) >= _GOP:
+                raise RuntimeError("VideoToolbox exceeded the configured random-access interval")
+            elif self.emitted == self.piece_start:
+                # Edit-list preroll lets this standalone MP4 decode a P frame
+                # without changing the continuous encoder's reference pictures.
+                yield from self._history(self.piece_start)
             startcode = b"\x00\x00\x00\x01"
-            packet = av.Packet(startcode + startcode.join(headers + units))
-            packet.is_keyframe = keyframe
-            packet.pts = packet.dts = local
-            packet.duration, packet.time_base = 1, self.time_base
+            item = (self.emitted, startcode + startcode.join(units), keyframe)
+            self.gop.append(item)
             self.emitted += 1
-            yield packet
+            yield self._packet(item, self.piece_start)
+
+    def _packet(self, item, first):
+        index, data, keyframe = item
+        packet = av.Packet(data)
+        packet.is_keyframe = keyframe
+        packet.pts = packet.dts = index - first
+        packet.duration, packet.time_base = 1, self.time_base
+        return packet
+
+    def _history(self, first):
+        for item in self.gop:
+            yield self._packet(item, first)
+
+    def hold_packets(self, rgb, local_index):
+        # A sub-frame audio piece has one visible held picture and contributes
+        # no new frame or encoder reference to the full reply.
+        if not self.gop:
+            raise RuntimeError("no previous picture to hold")
+        yield from self._history(self.emitted - 1)
 
     def finish(self):
         _check(vt.VTCompressionSessionCompleteFrames(self.session, cm.kCMTimeInvalid), "complete sentence")

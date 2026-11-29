@@ -263,11 +263,12 @@ class SentenceStream:
                 src = None if info["is_image_flag"] else (info["img_rgb_lst"][k], info["M_c2o_lst"][k])
                 self.writer.composite(k, image, src)
 
-    def _segment_settings(self, path, pcm):
+    def _segment_settings(self, path, pcm, frames):
         h, w = self.avatar.info["img_rgb_lst"][0].shape[:2]
         _, rate, channels, mask = self.audio_format
         layout = hex(mask) if mask is not None else f"{channels}c"
-        return (w, h), (str(path), pcm, rate, layout, self.audio_codec, FPS, VIDEO_COMMENT)
+        spool = str(self.dir / "video.h264") if self.out is not None and frames else None
+        return (w, h), (str(path), pcm, rate, layout, self.audio_codec, spool, FPS, VIDEO_COMMENT)
 
     def _audio_input(self, path):
         fmt, rate, channels, mask = self.audio_format
@@ -344,7 +345,7 @@ class SentenceStream:
                         idle_finalizer.detach()
                     self._abort_writer = weakref.finalize(self, self.writer.abort)
                 deadline = entered + (self.timeout or max(30.0, 5.0 * len(pcm) / rate))
-                self.writer.start_segment(self._segment_settings(path, pcm), deadline)
+                self.writer.start_segment(self._segment_settings(path, pcm, n), deadline)
                 motion, y = self.motion.advance(mono, rate, total, preview)
                 controls = self._controls(y[-math.ceil(len(mono) * SR / rate):], n, rate)
                 if n:
@@ -356,11 +357,7 @@ class SentenceStream:
                 if self.out is not None:
                     with (self.dir / "audio.pcm").open("ab") as track:
                         pcm.tofile(track)
-                    if n:
-                        with (self.dir / "video.txt").open("a") as files:
-                            files.write(f"file '{path.name}'\nduration {n / FPS:.8f}\n")
-                if self.out is None or not n:
-                    path.unlink()
+                path.unlink()
                 self.samples, self.frames = total_samples, total
                 self.pieces += 1
                 return piece
@@ -400,7 +397,7 @@ class SentenceStream:
         with tempfile.NamedTemporaryFile(dir=self.out.parent, suffix=".mp4", delete=False) as f:
             dest = Path(f.name)
         try:
-            cmd = _ffmpeg("-f", "concat", "-safe", 1, "-i", self.dir / "video.txt",
+            cmd = _ffmpeg("-f", "h264", "-r", FPS, "-i", self.dir / "video.h264",
                           *self._audio_input(self.dir / "audio.pcm"), "-map", "0:v", "-map", "1:a",
                           "-c:v", "copy", "-c:a", self.audio_codec, "-metadata", f"comment={VIDEO_COMMENT}",
                           "-movflags", "+faststart", dest)

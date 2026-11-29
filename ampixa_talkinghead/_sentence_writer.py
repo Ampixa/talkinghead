@@ -2,6 +2,7 @@
 import pickle
 import sys
 import time
+from contextlib import nullcontext
 from fractions import Fraction
 
 import av
@@ -39,6 +40,8 @@ class SentenceEncoder:
         packet.duration = 1
         yield packet
 
+    hold_packets = packets
+
     def finish(self):
         return ()  # zerolatency libx264 returns one packet for every input frame
 
@@ -60,13 +63,20 @@ def crops(job, decoder):
 
 
 def write_segment(stream, sources, decoder, putback, encoder, last, settings):
-    path, pcm, rate, layout, audio_codec, fps, comment = settings
+    path, pcm, rate, layout, audio_codec, spool, fps, comment = settings
     first = None
     count = 0
-    with av.open(path, mode="w", options={"movflags": "+faststart"}) as dest:
+    options = {"movflags": "+faststart", "avoid_negative_ts": "disabled", "use_editlist": "1"}
+    with (open(spool, "ab") if spool else nullcontext()) as continuous, av.open(path, "w", options=options) as dest:
         dest.metadata["comment"] = comment
         video = dest.add_mux_stream("h264", rate=fps, width=encoder.width, height=encoder.height,
                                     time_base=encoder.time_base)
+        def mux(packet):
+            if continuous is not None and packet.pts >= 0:
+                continuous.write(bytes(packet))
+            packet.stream = video
+            dest.mux(packet)
+
         sound = dest.add_stream(audio_codec, rate=rate)
         sound.layout = layout
         # Select 16-bit ALAC explicitly. Its first supported input format is planar 32-bit.
@@ -84,13 +94,12 @@ def write_segment(stream, sources, decoder, putback, encoder, last, settings):
                     last = putback(image, putback.to_hwc(crop), affine)
                 if first is None:
                     first = time.perf_counter()
-                for packet in encoder.packets(last, count):
-                    packet.stream = video
-                    dest.mux(packet)
+                encode = encoder.hold_packets if item is None else encoder.packets
+                for packet in encode(last, count):
+                    mux(packet)
                 count += 1
         for packet in encoder.finish():
-            packet.stream = video
-            dest.mux(packet)
+            mux(packet)
         fmt = {"uint8": "u8", "int16": "s16", "int32": "s32", "float32": "flt", "float64": "dbl"}[pcm.dtype.name]
         for start in range(0, len(pcm), 4096):
             frame = av.AudioFrame.from_ndarray(pcm[start:start + 4096].reshape(1, -1), format=fmt, layout=layout)
