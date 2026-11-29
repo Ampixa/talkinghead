@@ -398,7 +398,7 @@ class _RendererChain:
         self._advance()
 
     def _choices(self, renderer):
-        from .onnx_renderer import PROVIDERS, OnnxRenderer, ranked
+        from .onnx_renderer import PROVIDERS, OnnxRenderer, qualified_windows_providers, ranked
 
         explicit = renderer == "onnx" or renderer.startswith("onnx-")
         if not explicit and renderer not in ("auto", "realtime", "full"):
@@ -425,6 +425,12 @@ class _RendererChain:
         apple = apple_silicon()
         if apple and renderer != "full":
             yield "coreml", CoreMLRenderer
+        if not explicit and not fallback and renderer != "full" and not apple:
+            qualified = qualified_windows_providers()
+            if qualified:
+                self.attempts.append({"backend": "tensorrt", "status": "skipped", "reason": "PyTorch is not installed"})
+                for name in ranked(qualified, self.attempts):
+                    yield f"onnx-{name}", functools.partial(OnnxRenderer, name)
         try_fallback = bool(fallback and not explicit and renderer != "full")
         missing_tensorrt = try_fallback and not apple and importlib.util.find_spec("tensorrt") is None
         if missing_tensorrt:

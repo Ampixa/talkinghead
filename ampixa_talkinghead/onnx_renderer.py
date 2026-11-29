@@ -1,8 +1,13 @@
 """Batch-one realtime warp and decoder exported with fp32 inputs and outputs."""
+import functools
+import importlib.metadata
 import importlib.util
 import json
 import logging
 import platform
+import re
+import subprocess
+import sys
 import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,6 +25,49 @@ PROVIDERS = {
     "openvino-cpu": ("OpenVINOExecutionProvider", {"device_type": "CPU"}),
     "cpu": ("CPUExecutionProvider", {}),
 }
+
+
+@functools.lru_cache(maxsize=1)
+def qualified_windows_providers():
+    """Providers qualified end to end for the optional torch-free Windows install."""
+    if (platform.system() != "Windows" or platform.machine().lower() != "amd64"
+            or sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 11)
+            or importlib.util.find_spec("torch") is not None):
+        return ()
+    try:
+        if importlib.metadata.version("onnxruntime-directml") != "1.24.4":
+            return ()
+    except importlib.metadata.PackageNotFoundError:
+        return ()
+    try:
+        import onnxruntime as ort
+
+        available = ort.get_available_providers()
+        if ort.__version__ != "1.24.4" or not {"DmlExecutionProvider", "CPUExecutionProvider"}.issubset(available):
+            log.warning("installed DirectML wheel is not active: loaded ORT %s with providers %s", ort.__version__, available)
+            return ()
+        query = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             "$ErrorActionPreference='Stop'; [pscustomobject]@{"
+             "cpu=@((Get-CimInstance Win32_Processor).Name);"
+             "adapters=@(Get-CimInstance Win32_VideoController | "
+             "Select-Object PNPDeviceID,ConfigManagerErrorCode,Status)} | ConvertTo-Json -Compress"],
+            capture_output=True, text=True, timeout=6, check=True,
+        )
+        system = json.loads(query.stdout)
+        cpu, = system["cpu"]
+        adapter, = system["adapters"]
+        if (cpu.strip() != "AMD Ryzen 5 5600H with Radeon Graphics"
+                or adapter["ConfigManagerErrorCode"] != 0 or adapter["Status"] != "OK"):
+            return ()
+        # A hybrid or disabled display controller cannot identify the measured DML device.
+        if not re.match(r"^PCI\\VEN_10DE&DEV_25E0(?:&|\\)", adapter["PNPDeviceID"], re.IGNORECASE):
+            return ()
+    except (ImportError, OSError, RuntimeError, subprocess.SubprocessError, ValueError,
+            KeyError, TypeError, AttributeError, SystemExit) as exc:
+        log.warning("could not verify the installed DirectML runtime and host hardware: %s", exc)
+        return ()
+    return ("directml", "cpu")
 
 
 class OnnxRenderer:

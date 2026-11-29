@@ -146,6 +146,11 @@ class Avatar:
         if (renderer == "onnx" or renderer.startswith("onnx-") or
                 (renderer in ("auto", "realtime") and renderers.apple_silicon())):
             return "onnx"
+        if renderer in ("auto", "realtime") and not os.environ.get("AMPIXA_TH_ORT_FALLBACK"):
+            from .onnx_renderer import qualified_windows_providers
+
+            if qualified_windows_providers():
+                return "onnx"
         if renderer != "full" and os.environ.get("AMPIXA_TH_ORT_FALLBACK"):
             if importlib.util.find_spec("tensorrt") is None:
                 # No native NVIDIA renderer can run. Avoid allocating PyTorch GPU
