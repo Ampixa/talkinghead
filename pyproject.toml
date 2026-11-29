@@ -13,6 +13,7 @@ requires-python = ">=3.10"
 dependencies = [
     "numpy",
     "scipy",
+    "soxr",
     # OpenCV 5 wheels require macOS 15. Keep both packages on the last series that supports our macOS 14 floor;
     # mediapipe depends on the contrib package separately, so bounding only opencv-python is insufficient.
     "opencv-python<5",

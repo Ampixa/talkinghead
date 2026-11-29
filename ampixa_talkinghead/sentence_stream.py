@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import imageio_ffmpeg
-import librosa
 import numpy as np
+import soxr
 from scipy.io import wavfile
 
 from ._compositor import Compositor
@@ -68,6 +68,17 @@ def _read_audio(segment):
     return pcm, int(rate), mono.astype(np.float32)
 
 
+def _model_audio(audio, rate):
+    if rate == SR:
+        return audio
+    # Same HQ kernel and ceiling-length contract as librosa.load(..., sr=SR).
+    samples = soxr.resample(audio, rate, SR, quality="HQ")
+    length = math.ceil(len(audio) * (SR / rate))
+    if len(samples) < length:
+        samples = np.pad(samples, (0, length - len(samples)))
+    return samples[:length]
+
+
 class _SentenceMotion:
     """Checkpoint complete global 80-frame windows. Revisit only the unfinished suffix."""
     def __init__(self, avatar, emotion, seed):
@@ -81,7 +92,7 @@ class _SentenceMotion:
 
     def advance(self, mono, rate, total):
         audio = np.concatenate((self.history, mono))
-        y = audio if rate == SR else librosa.resample(audio, orig_sr=rate, target_sr=SR)
+        y = _model_audio(audio, rate)
         feat = self.avatar._audio_features(y, total - self.audio_start)
         cond = self.ch(feat, self.audio_start)
         a2m = self.driver

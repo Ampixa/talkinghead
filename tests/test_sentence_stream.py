@@ -171,3 +171,13 @@ def test_abandoned_stream_reaps_writer(avatar, cheap_images):
     assert ref() is None
     assert proc.poll() is not None
     assert not directory.exists()
+
+
+@pytest.mark.parametrize("rate", [8000, 22050, 24000, 44100, 48000])
+def test_model_resampling_matches_file_path(rate):
+    import librosa
+
+    y = np.random.default_rng(1).uniform(-1, 1, 2137).astype(np.float32)
+    actual = sentence_stream._model_audio(y, rate)
+    expected = librosa.resample(y, orig_sr=rate, target_sr=16000)
+    np.testing.assert_array_equal(actual, expected)
