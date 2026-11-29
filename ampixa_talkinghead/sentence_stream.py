@@ -164,7 +164,7 @@ class _SentenceMotion:
             self.avatar._noise = old_noise
             a2m.kp_cond, a2m.clip_idx, self.rng.bit_generator.state = state
         end = min(result.shape[1], available - base)
-        result = a2m._smo(result[:, :end], max(0, self.frames - 1 - base), total - base)
+        result = a2m._smo(result[:, :end], max(0, self.frames - 1 - base), min(end, total - base + 1))
         new = result[:, self.frames - base:total - base].copy()
         # Correct the boundary discrepancy between the old prediction and the one
         # with new right context. Release the correction over the model's overlap.
@@ -177,9 +177,15 @@ class _SentenceMotion:
             anchor = (result[:, self.frames - 1 - base:self.frames - base]
                       if self.had_preview else new[:, :1])
             new[:, :length] += (self.previous - anchor) * fade
+            if self.had_preview:
+                new[:, :1] += 0.25 * (self.previous - new[:, :1])
         self.had_preview = preview is not None
         if new.shape[1]:
             self.previous = new[:, -1:].copy()
+            # A two-frame crossfade shares the correction across the cut.
+            # Neither endpoint is held, and the adjacent phonemes stay intact.
+            if end > total - base:
+                new[:, -1:] += 0.25 * (result[:, total-base:total-base+1] - self.previous)
         # Keep a frame-aligned native-rate suffix, including resampler history.
         period = FPS // math.gcd(FPS, rate)
         keep_from = max(0, self.next_window - _ENCODER_LEFT) // period * period

@@ -316,9 +316,12 @@ def test_preview_changes_motion_without_advancing_clocks(avatar):
     model = sentence_stream._SentenceMotion(avatar, None, 1)
     actual, _ = model.advance(audio[:boundary], 16000, 23, audio[boundary:])
     whole, _ = sentence_stream._SentenceMotion(avatar, None, 1).advance(audio, 16000, 80)
-    for frame, reference in zip(actual, whole):
+    for frame, reference in zip(actual[:-1], whole):
         for key in frame:
             np.testing.assert_array_equal(frame[key], reference[key])
+    for key in actual[-1]:
+        expected = .75 * whole[22][key] + .25 * whole[23][key]
+        np.testing.assert_allclose(actual[-1][key], expected, atol=2e-7)
     assert model.frames == 23
     np.testing.assert_array_equal(model.history, audio[:boundary])
 
