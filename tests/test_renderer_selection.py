@@ -4,6 +4,32 @@ from types import SimpleNamespace
 import numpy as np
 
 from ampixa_talkinghead import onnx_renderer, renderers
+from ampixa_talkinghead.avatar import Avatar
+
+
+def test_opt_in_recovers_before_registration_with_broken_torch(monkeypatch, caplog):
+    def broken():
+        raise OSError("missing runtime DLL")
+
+    monkeypatch.setattr(renderers, "apple_silicon", lambda: False)
+    monkeypatch.setattr(renderers, "_torch", broken)
+    monkeypatch.setenv("AMPIXA_TH_ORT_FALLBACK", "auto")
+    assert Avatar._select_network_backend("auto", "auto") == "onnx"
+    assert "missing runtime DLL" in caplog.text
+
+
+def test_device_report_times_at_least_one_batch(monkeypatch):
+    class Probe:
+        batch = 1
+        backend = "onnx-cpu"
+        active = None
+        attempts = []
+
+        def __call__(self, *_):
+            pass
+
+    monkeypatch.setattr(renderers, "create", lambda _: (Probe(), "onnx-cpu"))
+    assert renderers.device_report(seconds=1e-15)["ms_per_frame"] >= 0
 
 
 def test_runtime_failure_replays_whole_batch(monkeypatch, caplog):

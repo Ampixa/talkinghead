@@ -8,7 +8,6 @@ or run benchmarks/rss_gate.py with a representative face and audio clip.
 """
 import gc
 import json
-import importlib.util
 import logging
 import math
 import os
@@ -141,13 +140,18 @@ class Avatar:
                 f"network_backend must be 'auto', 'onnx' or 'torch', not {selected!r} "
                 f"(including {NETWORK_BACKEND_ENV})"
             )
-        if selected == "auto":
-            if (renderer == "onnx" or renderer.startswith("onnx-") or
-                    (renderer != "full" and os.environ.get("AMPIXA_TH_ORT_FALLBACK")
-                     and importlib.util.find_spec("torch") is None)):
+        if selected != "auto":
+            return selected
+        if (renderer == "onnx" or renderer.startswith("onnx-") or
+                (renderer in ("auto", "realtime") and renderers.apple_silicon())):
+            return "onnx"
+        if renderer != "full" and os.environ.get("AMPIXA_TH_ORT_FALLBACK"):
+            try:
+                renderers._torch()
+            except (ImportError, OSError, RuntimeError) as exc:
+                log.warning("PyTorch could not load for face registration: %s; using ONNX small networks", exc)
                 return "onnx"
-            return "onnx" if renderers.apple_silicon() and renderer in ("auto", "realtime") else "torch"
-        return selected
+        return "torch"
 
     def _onnx_networks(self):
         if self._networks is None:

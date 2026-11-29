@@ -505,18 +505,18 @@ def device_report(seconds=2.0, renderer="realtime"):
     """Time the render networks on this machine with random inputs (model load / engine build not included;
     paste-back and video encoding run in a separate process during speak() and are not included either).
     Returns tier, backend, renderer, ms_per_frame, device and backend selection attempts."""
+    if seconds <= 0 or not np.isfinite(seconds):
+        raise ValueError("seconds must be finite and positive")
     render, backend = create(renderer)
     rng = np.random.default_rng(0)
     f_s = [rng.standard_normal((1, 32, 16, 64, 64)).astype(np.float32)] * render.batch
     kp_s = rng.uniform(-0.6, 0.6, (render.batch, 21, 3)).astype(np.float32)
     kp_d = (kp_s + rng.normal(0, 0.03, kp_s.shape)).astype(np.float32)
-    if seconds <= 0 or not np.isfinite(seconds):
-        raise ValueError("seconds must be finite and positive")
     while True:
         render(f_s, kp_s, kp_d)  # warm up the selected backend
         backend = render.backend
         frames, t0 = 0, time.perf_counter()
-        while time.perf_counter() - t0 < seconds:
+        while frames == 0 or time.perf_counter() - t0 < seconds:
             render(f_s, kp_s, kp_d)
             if render.backend != backend:
                 break

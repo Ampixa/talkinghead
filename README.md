@@ -185,7 +185,8 @@ by default. `renderer="onnx"` measures the combined warp and decoder, including 
 It compares accelerator output with CPU output on the same input (40 dB minimum) and ranks usable providers by
 median time. Model initialization and inference failures produce warnings. A failed batch is retried before its
 frames go to the compositor. `device_report(renderer="onnx")["attempts"]` shows probe times, rejections, and the
-kernels assigned to an accelerator. `avatar.last_stats["backend"]` identifies the final renderer.
+kernels assigned to an accelerator. Direct `onnx-<provider>` requests skip the ranking and cross-provider
+quality comparison. `avatar.last_stats["backend"]` identifies the final renderer.
 
 To try ORT only after the native backend fails, set `AMPIXA_TH_ORT_FALLBACK=auto` or name one provider
 (`cpu`, `cuda`, `directml`, `openvino-cpu`, `openvino-gpu`). On a CPU-only machine this opt-in selects the slim
