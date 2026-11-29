@@ -197,13 +197,15 @@ environment and put it first on the Python path for the process. The existing en
 dependencies. For example, in PowerShell inside the talkinghead environment:
 
 ```powershell
+python -m pip install coloredlogs sympy
 python -m pip install --no-deps --target .ort-cuda onnxruntime-gpu==1.23.2
 $env:PYTHONPATH = (Resolve-Path .ort-cuda).Path
 python -c "from ampixa_talkinghead import device_report; print(device_report(renderer='onnx-cuda'))"
 ```
 
-For DirectML the Windows wheel is `onnxruntime-directml==1.24.4`. For Intel OpenVINO the wheel is
-`onnxruntime-openvino`. Use a separate directory for each wheel. CUDA needs compatible CUDA and cuDNN libraries.
+For DirectML substitute `.ort-directml`, `onnxruntime-directml==1.24.4`, and `onnx-directml` in the commands.
+For Intel OpenVINO substitute `.ort-openvino`, `onnxruntime-openvino==1.24.1`, and `onnx-openvino-cpu`
+or `onnx-openvino-gpu`. CUDA needs compatible CUDA and cuDNN libraries.
 The Windows test used PyTorch 2.5.1+cu121 with cuDNN 9.1. Consult the vendor instructions for dependencies of
 other builds. [ORT install guide](https://onnxruntime.ai/docs/install/) ·
 [CUDA compatibility](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html) ·
