@@ -70,6 +70,19 @@ and the separate GPU trace. The first three CUDA gate workers predated automatic
 The input videos are separate from the retained metrics. The native comparison uses `onnx` as the
 historical candidate-side *file label* even when its recorded backend is Core ML or TensorRT.
 
+## Retained files
+
+| File | Role |
+|---|---|
+| `README.md` | Fixed protocol, reproduction, source identity, coverage and retention record. |
+| `index.html` | Standalone review with speed, image and sync tables, individual clips and failure diagnostics. Open directly in a browser. |
+| `gates.json` | Per-clip measurements, backend attempts, hardware, source and input hashes, paired controls, full-model conversions and recovery outcomes. |
+| `network-probes.json` | Raw warp and decoder probe samples, provider and thread settings, format hashes and precision comparisons. |
+| `audit.txt` | Independent Codex findings, the disposition of earlier findings and the merge verdict. |
+| `retention.json` | Per-host cleanup paths, reasons, clip digests, measured storage and checksums of the retained evidence. |
+
+Git preserves these files on the `onnx-renderer` branch of `Ampixa/talkinghead`. Use the corresponding Git revision to restore the compact evidence. Exact discarded video bitstreams, temporary worker state and wall-clock conditions cannot be restored. A Git file blob or model checksum identifies bytes and does not contain the deleted artifact.
+
 ## Deviations
 
 - The CPU-only reference on the M4 Pro disabled Apple detection and forced PyTorch CPU before face registration. The worker asserted main's full renderer and PyTorch small networks. A separate comparison kept normal Core ML selection on the same host. On k2 the reference used stock Core ML and the candidate used four ORT CPU threads. Work ran one clip at a time with pauses on the live host.
@@ -88,3 +101,7 @@ The torch-free Windows trials used CPython 3.11, ORT DirectML 1.24.4, a Ryzen 5 
 On the GTX 1650 the canonical scorer exited with `ValueError: no face detected in frame 0` on frozen main. The ORT CUDA candidate scored 4.63949 LSE-C. A paired delta cannot be computed. The next clip yielded when training resumed, so seven pairs are unavailable. Every decoded frame of the completed pair missed 40 dB. The bitstream SHA-256 values and the independent decode were verified on Windows before the GTX workspace was removed.
 
 The versioned precision converter reproduced all twelve measured graph hashes (two models × three formats × two source capacities). See `reproduced_precision_graphs` in `gates.json`. The final M4 Pro native repeat used the normal constructor with the hardware selector in place. The four face04/Nepali render-loop timings were 32.9, 32.4, 32.2 and 32.2 ms/frame in main, branch, branch, main order. All 213 decoded frames matched throughout.
+
+For the final Windows automatic trials, setuptools 84.2.1 produced a wheel from the staged selector. All 34 production Python files in the wheel matched the tested source tree. The wheel and the installed site-packages tree were hashed again on Windows. The workers asserted the site-packages import path and recorded `installed_wheel` for every accepted clip. The exact wheel hash describes the tested build. Rebuilding with updated documentation or ZIP timestamps can change the wheel digest while preserving every runtime source file.
+
+The paired encoder diagnostic reused each real Mona Lisa motion input for both full renderers, converted each output crop to fp16 as the production compositor does, and applied the same paste-back. Both the original VideoToolbox writer and the stock non-Apple libx264/CRF18 settings received each RGB frame. Across the Nepali and English clips, respectively, minimum pasted RGB PSNR was 94.14 and 94.21 dB. VideoToolbox yielded 37.73 and 32.97 dB, and libx264 yielded 43.88 and 43.69 dB. These comparisons localize a codec-sensitive discrepancy. The original decoded-video gate still failed. The two diagnostics do not qualify a non-Apple CPU deployment.

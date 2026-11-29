@@ -158,8 +158,8 @@ HuBERT, LMDM and stitching with ONNX Runtime while the renderer uses Core ML, so
 
 ```python
 import ampixa_talkinghead
-ampixa_talkinghead.device_report()
-# {'tier': 'realtime', 'backend': 'coreml', 'renderer': 'realtime', 'ms_per_frame': 30.0, 'device': 'Apple M4 Pro'}
+report = ampixa_talkinghead.device_report(renderer="auto")  # same policy as Avatar(photo)
+print(report["backend"], report["ms_per_frame"], report["attempts"])
 ```
 
 `device_report()` times the render networks for about 2 s. Model loading is not timed. Paste-back and
@@ -261,7 +261,8 @@ M4 Pro comparisons use main’s full CPU default. The full-export row uses separ
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → TensorRT | 8 | 8 | 84.2 | 93.6 | identical | +0.000 / +0.000 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (clean install) | 8 | 8 | 84.2 | 119.0 | 43.86 | +0.008 / -0.046 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (initial auto trial) | 8 | 8 | 84.2 | 276.3 | 43.86 | +0.008 / -0.046 | Pass |
-| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (qualified auto trial) | 4 | 0 | 96.3 | 120.1 | 43.86 | — / — | Partial |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (qualified auto trial) | 8 | 8 | 84.2 | 119.6 | 43.86 | +0.008 / -0.046 | Pass |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU (clean failover trial) | 7 | 0 | 76.4 | 1,852.2 | 43.82 | — / — | Partial |
 | M2 Ultra | Core ML → ORT CPU | 8 | 8 | 31.8 | 946.8 | 32.23 | -0.008 / -0.024 | Fail |
 | GTX 1650 · Ubuntu | PyTorch CUDA → ORT CUDA | 1 | 0 | 654.5 | 177.0 | 10.03 | — / — | Fail |
 
@@ -281,6 +282,8 @@ This probe is separate from the decoded-video gate. On the full export, fp32 and
 [Per-clip times and scores](benchmarks/results/onnx-renderer/gates.json) ·
 [Raw precision and provider probes](benchmarks/results/onnx-renderer/network-probes.json) ·
 [Protocol and provenance](benchmarks/results/onnx-renderer/README.md)
+
+The final native repeat paired main and branch back to back for each of the eight cases, alternating their order by audio. M4 Pro Core ML 32.71 → 32.83 ms/frame (+0.35%). A positive change misses the fixed no-slowdown rule even when the difference is small. Details for every pair are in the qualification report.
 
 <!-- end-onnx-qualification -->
 ## Measured

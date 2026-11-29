@@ -1,6 +1,6 @@
 {
   "baseline": "41fa7b667e98abe4f0e3a900c714d39d276cb240",
-  "time_utc": "2026-11-29T15:01:39.250984+00:00",
+  "time_utc": "2026-11-29T16:05:08.592831+00:00",
   "comparisons": {
     "mac-cpu": {
       "device": "M4 Pro",
@@ -4761,6 +4761,23 @@
             "render_s": 21.34,
             "ms_per_frame": 98.0,
             "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.604672431945801,
+              "lse_d": 8.566083908081055,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.680034637451172,
+              "lse_d": 8.496244430541992,
+              "offset": 1
+            },
+            "lse_c_delta": 0.0753622055053711,
+            "candidate_sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970",
+            "source": "byte-identical to scored clean DirectML video"
           }
         },
         "face04_english_female_2": {
@@ -4816,6 +4833,23 @@
             "render_s": 21.57,
             "ms_per_frame": 96.8,
             "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.434872627258301,
+              "lse_d": 7.263171195983887,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.445316314697266,
+              "lse_d": 7.250749588012695,
+              "offset": 1
+            },
+            "lse_c_delta": 0.010443687438964844,
+            "candidate_sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0",
+            "source": "byte-identical to scored clean DirectML video"
           }
         },
         "face15_nepali_male_1": {
@@ -4871,6 +4905,23 @@
             "render_s": 21.4,
             "ms_per_frame": 95.5,
             "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.27224063873291,
+              "lse_d": 8.414530754089355,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.226319313049316,
+              "lse_d": 8.435068130493164,
+              "offset": 0
+            },
+            "lse_c_delta": -0.04592132568359375,
+            "candidate_sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339",
+            "source": "byte-identical to scored clean DirectML video"
           }
         },
         "face15_english_female_2": {
@@ -4926,25 +4977,807 @@
             "render_s": 21.03,
             "ms_per_frame": 94.8,
             "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.253546237945557,
+              "lse_d": 7.55410623550415,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.252707004547119,
+              "lse_d": 7.544613361358643,
+              "offset": 0
+            },
+            "lse_c_delta": -0.0008392333984375,
+            "candidate_sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d",
+            "source": "byte-identical to scored clean DirectML video"
+          }
+        },
+        "face06_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.692640029189334,
+            "frame_mean_db": 45.69694455486309,
+            "frame_min_db": 45.07369476502064
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.279,
+            "cold_wall_s": 50.934,
+            "ranking_s": 13.473,
+            "frames": 213,
+            "audio_motion_s": 6.13,
+            "render_s": 26.37,
+            "ms_per_frame": 120.7,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1947.42
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 112.11
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 19.589,
+            "frames": 213,
+            "audio_motion_s": 17.76,
+            "render_s": 8.79,
+            "ms_per_frame": 38.6,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.7704267501831055,
+              "lse_d": 9.337471961975098,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.75238037109375,
+              "lse_d": 9.347233772277832,
+              "offset": 0
+            },
+            "lse_c_delta": -0.01804637908935547,
+            "candidate_sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed",
+            "source": "byte-identical to scored clean DirectML video"
+          }
+        },
+        "face06_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 45.37294858894231,
+            "frame_mean_db": 45.3812651703248,
+            "frame_min_db": 44.64752737944323
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.602,
+            "cold_wall_s": 50.973,
+            "ranking_s": 13.144,
+            "frames": 215,
+            "audio_motion_s": 6.11,
+            "render_s": 26.46,
+            "ms_per_frame": 120.1,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1953.61
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 108.44
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 14.417,
+            "frames": 215,
+            "audio_motion_s": 10.47,
+            "render_s": 9.37,
+            "ms_per_frame": 40.6,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.554747104644775,
+              "lse_d": 7.726644992828369,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.6046600341796875,
+              "lse_d": 7.696137428283691,
+              "offset": 1
+            },
+            "lse_c_delta": 0.04991292953491211,
+            "candidate_sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b",
+            "source": "byte-identical to scored clean DirectML video"
+          }
+        },
+        "monalisa_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.014383141675154,
+            "frame_mean_db": 45.01542533873215,
+            "frame_min_db": 44.67581833153761
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.277,
+            "cold_wall_s": 50.533,
+            "ranking_s": 13.222,
+            "frames": 213,
+            "audio_motion_s": 6.35,
+            "render_s": 25.96,
+            "ms_per_frame": 117.9,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1903.12
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 106.2
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 21.123,
+            "frames": 213,
+            "audio_motion_s": 13.38,
+            "render_s": 16.23,
+            "ms_per_frame": 70.4,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.275365829467773,
+              "lse_d": 8.02614974975586,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.288544178009033,
+              "lse_d": 7.9947285652160645,
+              "offset": 1
+            },
+            "lse_c_delta": 0.013178348541259766,
+            "candidate_sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e",
+            "source": "byte-identical to scored clean DirectML video"
+          }
+        },
+        "monalisa_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 45.034704839451074,
+            "frame_mean_db": 45.036705580257696,
+            "frame_min_db": 44.58550811272111
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.63,
+            "cold_wall_s": 49.936,
+            "ranking_s": 12.322,
+            "frames": 215,
+            "audio_motion_s": 6.33,
+            "render_s": 26.0,
+            "ms_per_frame": 117.3,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1902.69
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 109.87
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 15.336,
+            "frames": 215,
+            "audio_motion_s": 10.38,
+            "render_s": 30.65,
+            "ms_per_frame": 138.6,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 6.152473449707031,
+              "lse_d": 6.707265853881836,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 6.131523132324219,
+              "lse_d": 6.748185157775879,
+              "offset": 0
+            },
+            "lse_c_delta": -0.0209503173828125,
+            "candidate_sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73",
+            "source": "byte-identical to scored clean DirectML video"
           }
         }
       },
       "summary": {
-        "clips": 4,
-        "frames": 856,
-        "psnr_passing_clips": 4,
+        "clips": 8,
+        "frames": 1712,
+        "psnr_passing_clips": 8,
         "min_psnr": 43.85852135288674,
-        "baseline_ms": 96.27278037383178,
-        "baseline_median": 96.15,
+        "baseline_ms": 84.20239485981308,
+        "baseline_median": 95.15,
         "baseline_range": [
-          94.8,
-          98.0
+          38.6,
+          138.6
         ],
-        "onnx_ms": 120.14883177570093,
-        "onnx_median": 120.3,
+        "onnx_ms": 119.57371495327104,
+        "onnx_median": 119.05,
         "onnx_range": [
           117.2,
           122.8
+        ],
+        "scored": 8,
+        "sync_min": -0.04592132568359375,
+        "sync_mean": 0.007892489433288574,
+        "quality": "Pass"
+      }
+    },
+    "windows-default-cpu-replay": {
+      "device": "RTX 3050 Ti / Ryzen 5 5600H",
+      "reference": "TensorRT",
+      "backend": "ORT CPU (clean failover trial)",
+      "cases": {
+        "face04_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 44.662713184499935,
+            "frame_mean_db": 44.67126817100577,
+            "frame_min_db": 43.87506997865141
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.909,
+            "cold_wall_s": 422.312,
+            "ranking_s": 13.035,
+            "frames": 213,
+            "audio_motion_s": 5.99,
+            "render_s": 397.77,
+            "ms_per_frame": 1865.0,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1795.65
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 109.03
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              },
+              {
+                "backend": "onnx-directml",
+                "stage": "run",
+                "error": "qualification: DirectML device unavailable on first real frame"
+              },
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 14.896,
+            "frames": 213,
+            "audio_motion_s": 6.14,
+            "render_s": 21.34,
+            "ms_per_frame": 98.0,
+            "backend": "tensorrt"
+          }
+        },
+        "face04_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 44.78414812053431,
+            "frame_mean_db": 44.79326994479828,
+            "frame_min_db": 43.81805473393415
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.499,
+            "cold_wall_s": 422.281,
+            "ranking_s": 13.498,
+            "frames": 215,
+            "audio_motion_s": 5.91,
+            "render_s": 397.76,
+            "ms_per_frame": 1847.4,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1957.09
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 108.02
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              },
+              {
+                "backend": "onnx-directml",
+                "stage": "run",
+                "error": "qualification: DirectML device unavailable on first real frame"
+              },
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 15.574,
+            "frames": 215,
+            "audio_motion_s": 6.51,
+            "render_s": 21.57,
+            "ms_per_frame": 96.8,
+            "backend": "tensorrt"
+          }
+        },
+        "face15_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 46.610204726803524,
+            "frame_mean_db": 46.637157992429245,
+            "frame_min_db": 45.62255673445476
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.712,
+            "cold_wall_s": 421.154,
+            "ranking_s": 12.865,
+            "frames": 213,
+            "audio_motion_s": 6.16,
+            "render_s": 396.83,
+            "ms_per_frame": 1860.1,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1786.4
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 109.81
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              },
+              {
+                "backend": "onnx-directml",
+                "stage": "run",
+                "error": "qualification: DirectML device unavailable on first real frame"
+              },
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 19.871,
+            "frames": 213,
+            "audio_motion_s": 10.98,
+            "render_s": 21.4,
+            "ms_per_frame": 95.5,
+            "backend": "tensorrt"
+          }
+        },
+        "face15_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 46.264915859465354,
+            "frame_mean_db": 46.290728315576075,
+            "frame_min_db": 45.2201141178605
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.989,
+            "cold_wall_s": 423.943,
+            "ranking_s": 12.91,
+            "frames": 215,
+            "audio_motion_s": 6.46,
+            "render_s": 398.96,
+            "ms_per_frame": 1852.7,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1760.98
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 109.99
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              },
+              {
+                "backend": "onnx-directml",
+                "stage": "run",
+                "error": "qualification: DirectML device unavailable on first real frame"
+              },
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 19.516,
+            "frames": 215,
+            "audio_motion_s": 7.28,
+            "render_s": 21.03,
+            "ms_per_frame": 94.8,
+            "backend": "tensorrt"
+          }
+        },
+        "face06_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.68814473113376,
+            "frame_mean_db": 45.69252425468356,
+            "frame_min_db": 45.09411699760925
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.492,
+            "cold_wall_s": 419.388,
+            "ranking_s": 12.795,
+            "frames": 213,
+            "audio_motion_s": 6.2,
+            "render_s": 395.31,
+            "ms_per_frame": 1852.9,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1799.8
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 109.19
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              },
+              {
+                "backend": "onnx-directml",
+                "stage": "run",
+                "error": "qualification: DirectML device unavailable on first real frame"
+              },
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 19.589,
+            "frames": 213,
+            "audio_motion_s": 17.76,
+            "render_s": 8.79,
+            "ms_per_frame": 38.6,
+            "backend": "tensorrt"
+          }
+        },
+        "face06_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 45.347352074775735,
+            "frame_mean_db": 45.35581198969385,
+            "frame_min_db": 44.59469520109426
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.523,
+            "cold_wall_s": 421.815,
+            "ranking_s": 12.781,
+            "frames": 215,
+            "audio_motion_s": 6.02,
+            "render_s": 397.86,
+            "ms_per_frame": 1847.8,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1840.83
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 108.51
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              },
+              {
+                "backend": "onnx-directml",
+                "stage": "run",
+                "error": "qualification: DirectML device unavailable on first real frame"
+              },
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 14.417,
+            "frames": 215,
+            "audio_motion_s": 10.47,
+            "render_s": 9.37,
+            "ms_per_frame": 40.6,
+            "backend": "tensorrt"
+          }
+        },
+        "monalisa_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 44.961838364771864,
+            "frame_mean_db": 44.962838261215786,
+            "frame_min_db": 44.6250424218028
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "registration_s": 3.696,
+            "cold_wall_s": 416.604,
+            "ranking_s": 12.519,
+            "frames": 213,
+            "audio_motion_s": 6.12,
+            "render_s": 392.59,
+            "ms_per_frame": 1839.3,
+            "backend": "onnx-cpu",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1743.82
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 106.19
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              },
+              {
+                "backend": "onnx-directml",
+                "stage": "run",
+                "error": "qualification: DirectML device unavailable on first real frame"
+              },
+              {
+                "backend": "onnx-cpu",
+                "status": "loaded"
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 21.123,
+            "frames": 213,
+            "audio_motion_s": 13.38,
+            "render_s": 16.23,
+            "ms_per_frame": 70.4,
+            "backend": "tensorrt"
+          }
+        }
+      },
+      "summary": {
+        "clips": 7,
+        "frames": 1497,
+        "psnr_passing_clips": 7,
+        "min_psnr": 43.81805473393415,
+        "baseline_ms": 76.38977955911824,
+        "baseline_median": 94.8,
+        "baseline_range": [
+          38.6,
+          98.0
+        ],
+        "onnx_ms": 1852.1599198396793,
+        "onnx_median": 1852.7,
+        "onnx_range": [
+          1839.3,
+          1865.0
         ],
         "scored": 0,
         "quality": "Partial"
@@ -6226,6 +7059,914 @@
     "VERSION_ID=\"24.04\"",
     "Python 3.11.14"
   ],
+  "paired_monalisa_codecs": {
+    "nepali_male_1": {
+      "frames": 213,
+      "crop_db_per_frame": [
+        123.26452961465748,
+        123.59413162816995,
+        123.03186406632938,
+        123.31770414764321,
+        123.03802953308205,
+        123.36878432705711,
+        122.01705745563116,
+        123.35841173072393,
+        123.37430453872598,
+        122.24602994275175,
+        122.87999733853712,
+        121.57147225265052,
+        122.42434545881169,
+        113.80914059237965,
+        121.19415787821862,
+        119.80337694848347,
+        111.50074489372102,
+        109.87906522941614,
+        122.59009722780924,
+        118.39747822976777,
+        123.79734323398458,
+        122.21990008078939,
+        123.16253897634633,
+        122.26604161500241,
+        121.0722796185749,
+        120.72204761268924,
+        123.08503858505973,
+        121.05779734252336,
+        123.11916871080285,
+        123.5520451498207,
+        123.99284019597282,
+        123.1826043586289,
+        123.16277932115008,
+        123.62093375559256,
+        123.57207931241028,
+        123.13557206202445,
+        123.60011227196983,
+        123.7187500284648,
+        123.58461908553576,
+        123.32469722006566,
+        123.30277372793748,
+        122.62304361334607,
+        123.58805157820098,
+        123.5241978054401,
+        122.88346688256055,
+        122.68062406351105,
+        122.66999080669196,
+        123.68904158170538,
+        123.82523847405449,
+        123.42450661433382,
+        123.52651956371122,
+        123.45168711579899,
+        123.41286923728015,
+        123.12439479282688,
+        122.69424657770061,
+        123.51780068824073,
+        123.48770899328642,
+        123.47980580239442,
+        123.20881671015768,
+        123.1512653232949,
+        122.94314537794298,
+        123.46648800351373,
+        123.26660754738354,
+        122.94588307196436,
+        122.83768878799341,
+        123.62464011822297,
+        123.90770197337282,
+        123.15611398520497,
+        123.3041925279612,
+        123.33968890949889,
+        123.22125254638179,
+        123.1086619133854,
+        123.2176674563865,
+        123.20469182707063,
+        122.45817545676857,
+        122.99913016760922,
+        121.68937875514759,
+        118.03643455582494,
+        123.69226638472045,
+        118.06850313166109,
+        123.67417952929509,
+        120.32494504193605,
+        118.72195756642013,
+        123.67321080630474,
+        123.79589509508536,
+        123.43982769309844,
+        117.87662485216698,
+        120.89990069381587,
+        121.64266340492169,
+        120.23214121554633,
+        123.52012615576149,
+        123.39899318789735,
+        123.91667566590556,
+        123.58909306596561,
+        123.54715917062676,
+        123.15159685205919,
+        110.76923898292586,
+        120.39792269480532,
+        123.06334048718054,
+        122.09489865938698,
+        124.13215735810469,
+        122.88498671413693,
+        122.93024365160663,
+        122.80747494782746,
+        123.11989577054385,
+        120.23978454115053,
+        120.53558145639388,
+        122.39928219440195,
+        123.93232202749708,
+        123.38841317993285,
+        123.04339938699675,
+        121.22660775986512,
+        123.57914173960924,
+        123.2026094339078,
+        122.54673759291131,
+        119.69141682231717,
+        120.74098970176492,
+        123.60177041041337,
+        122.95029274428948,
+        123.01400771585944,
+        123.07428884804008,
+        123.18425054570938,
+        121.52733607862244,
+        121.46718259464818,
+        123.64417352805852,
+        122.34927256771167,
+        121.13698815275345,
+        123.91766805574531,
+        121.29358508639481,
+        120.49213276257662,
+        121.28116738169707,
+        122.98860144463204,
+        123.76880030336548,
+        123.14718211526987,
+        119.69497896078636,
+        123.12693045641498,
+        122.2059480696835,
+        123.31590594879872,
+        122.73639843201317,
+        123.40121153166692,
+        121.80009633343438,
+        122.9389809556202,
+        123.22544512013458,
+        122.91408418076871,
+        117.33979619709328,
+        122.23621630740254,
+        123.12061388441376,
+        121.74930214990542,
+        123.46335148855111,
+        121.43419899865623,
+        120.16843180950984,
+        117.49045701532364,
+        119.54219876512256,
+        122.07412847055375,
+        121.71075499860719,
+        120.43433043057067,
+        121.41903839950395,
+        121.20835394774245,
+        123.92678626836786,
+        122.906978968501,
+        121.75011956502414,
+        121.03346916554251,
+        122.66006437415547,
+        123.21330739377777,
+        123.34757599563562,
+        124.03415755497176,
+        122.50774239580998,
+        122.78333728607173,
+        123.30890085806557,
+        124.01386664436384,
+        122.9304150512643,
+        122.71753637019404,
+        123.58894397460537,
+        121.69697834895115,
+        121.18998564984156,
+        122.93281208820586,
+        123.51372267630725,
+        121.72415095572066,
+        123.20440115567547,
+        124.01809404012106,
+        122.27313087427545,
+        122.77789857667258,
+        123.3839753388827,
+        122.82041033006635,
+        123.62451863982265,
+        123.21905085295134,
+        123.90497038132878,
+        123.11911046352394,
+        124.17100265420736,
+        122.91292144742052,
+        122.45662446340975,
+        122.2202609309992,
+        119.61764030948487,
+        124.10458476140451,
+        123.07456161144171,
+        123.6709115287993,
+        123.39169053985643,
+        123.68066181444564,
+        121.19020311242684,
+        122.55545373631044,
+        120.22915701714324,
+        119.67121265825841,
+        122.56826256795509,
+        121.25310863235612,
+        122.64297515622376,
+        114.8261115679195,
+        121.6255917988144,
+        122.34269114747207,
+        123.80701765591982,
+        123.6929918821445,
+        121.6063365326855,
+        123.42760943125825,
+        123.76978324414182
+      ],
+      "pasted_rgb_db_per_frame": [
+        95.49879798944698,
+        95.49879798944698,
+        95.25056215219665,
+        95.3113036293186,
+        94.82021582994464,
+        95.49879798944698,
+        94.16246978911902,
+        95.79614986358959,
+        95.66147411659152,
+        94.7929872465899,
+        95.3113036293186,
+        95.07327448259234,
+        95.49879798944698,
+        94.13905763096999,
+        94.73903692772284,
+        95.62844776109065,
+        94.84761620360493,
+        94.71231102910957,
+        95.04441760021747,
+        95.10232438902642,
+        95.01575119370143,
+        95.76208737667046,
+        94.76592831283065,
+        95.43539620913678,
+        95.13156991919958,
+        94.4537260418612,
+        94.98727276497317,
+        95.01575119370143,
+        95.43539620913678,
+        95.01575119370143,
+        95.10232438902642,
+        95.53084938819909,
+        95.97058876640168,
+        94.63310619274861,
+        94.68574859267218,
+        94.90294108960454,
+        95.04441760021747,
+        94.52969785936642,
+        95.16101372566739,
+        94.55532002701241,
+        94.71231102910957,
+        95.22050705079941,
+        94.95897986478452,
+        94.98727276497317,
+        94.71231102910957,
+        95.37290671636677,
+        94.71231102910957,
+        95.72828997015665,
+        95.37290671636677,
+        95.46698140158509,
+        95.22050705079941,
+        95.04441760021747,
+        94.63310619274861,
+        94.65934763101009,
+        95.01575119370143,
+        94.71231102910957,
+        95.10232438902642,
+        95.53084938819909,
+        94.65934763101009,
+        94.55532002701241,
+        95.49879798944698,
+        94.84761620360493,
+        94.47890260407365,
+        94.20967617584486,
+        94.52969785936642,
+        95.01575119370143,
+        95.49879798944698,
+        94.84761620360493,
+        94.90294108960454,
+        94.76592831283065,
+        95.76208737667046,
+        94.68574859267218,
+        94.76592831283065,
+        95.16101372566739,
+        94.98727276497317,
+        95.3113036293186,
+        95.79614986358959,
+        95.22050705079941,
+        95.5956706634783,
+        94.93087009144624,
+        96.15232845568754,
+        96.30340263831496,
+        96.0423746126729,
+        95.16101372566739,
+        94.95897986478452,
+        95.46698140158509,
+        95.62844776109065,
+        95.46698140158509,
+        95.10232438902642,
+        94.90294108960454,
+        95.01575119370143,
+        95.19065851530479,
+        95.22050705079941,
+        95.3113036293186,
+        96.22720866961303,
+        95.25056215219665,
+        95.28082669849853,
+        94.32998705006021,
+        95.34199594659535,
+        95.19065851530479,
+        95.22050705079941,
+        95.93513595875518,
+        95.62844776109065,
+        95.37290671636677,
+        95.07327448259234,
+        94.16246978911902,
+        95.01575119370143,
+        94.84761620360493,
+        95.4040390706082,
+        94.7929872465899,
+        94.95897986478452,
+        94.82021582994464,
+        95.25056215219665,
+        95.62844776109065,
+        94.98727276497317,
+        95.10232438902642,
+        94.42869459032316,
+        95.37290671636677,
+        94.95897986478452,
+        95.8999702215268,
+        95.28082669849853,
+        94.76592831283065,
+        95.3113036293186,
+        94.40380658628621,
+        94.76592831283065,
+        95.43539620913678,
+        95.01575119370143,
+        95.56313908950108,
+        95.46698140158509,
+        95.79614986358959,
+        95.16101372566739,
+        95.10232438902642,
+        95.46698140158509,
+        95.56313908950108,
+        95.13156991919958,
+        95.34199594659535,
+        94.84761620360493,
+        94.52969785936642,
+        94.68574859267218,
+        95.56313908950108,
+        94.50422596922762,
+        95.66147411659152,
+        94.71231102910957,
+        95.4040390706082,
+        94.32998705006021,
+        95.07327448259234,
+        95.16101372566739,
+        95.69475355008079,
+        95.43539620913678,
+        95.22050705079941,
+        94.95897986478452,
+        95.25056215219665,
+        95.10232438902642,
+        96.00633336998465,
+        95.3113036293186,
+        95.3113036293186,
+        95.49879798944698,
+        95.07327448259234,
+        95.46698140158509,
+        94.58109425589052,
+        94.87519054905682,
+        94.65934763101009,
+        95.3113036293186,
+        95.83048162197352,
+        94.82021582994464,
+        94.93087009144624,
+        94.73903692772284,
+        94.52969785936642,
+        95.01575119370143,
+        95.19065851530479,
+        94.93087009144624,
+        95.34199594659535,
+        95.4040390706082,
+        95.22050705079941,
+        95.66147411659152,
+        95.25056215219665,
+        95.37290671636677,
+        94.87519054905682,
+        96.49994951827965,
+        94.95897986478452,
+        95.19065851530479,
+        96.15232845568754,
+        95.49879798944698,
+        94.84761620360493,
+        95.13156991919958,
+        96.07871745922384,
+        95.16101372566739,
+        95.19065851530479,
+        95.13156991919958,
+        95.34199594659535,
+        95.62844776109065,
+        95.86508694306859,
+        95.86508694306859,
+        94.7929872465899,
+        95.5956706634783,
+        95.5956706634783,
+        95.5956706634783,
+        94.65934763101009,
+        95.4040390706082,
+        95.13156991919958,
+        94.63310619274861,
+        95.79614986358959,
+        94.93087009144624,
+        94.60702236167333,
+        95.56313908950108,
+        94.73903692772284,
+        95.16101372566739,
+        95.34199594659535,
+        95.4040390706082,
+        95.93513595875518,
+        96.00633336998465,
+        94.95897986478452,
+        95.86508694306859
+      ],
+      "composited_rgb_sha256": {
+        "torch": "bdc67b91fd6282477d9a1ec5d8eda5c1a8acfc1e31fe9617afcd63148c2bef41",
+        "onnx": "0414db3ab85459a2d93e77c05b1ed12e802b323863a4db831f073f672091607b"
+      },
+      "encoded": {
+        "apple": {
+          "frames": 213,
+          "global_db": 41.574162766886396,
+          "frame_mean_db": 42.01745643289128,
+          "frame_min_db": 37.73218520733175
+        },
+        "software": {
+          "frames": 213,
+          "global_db": 44.20992581113392,
+          "frame_mean_db": 44.21199092034318,
+          "frame_min_db": 43.88371437535103
+        }
+      }
+    },
+    "english_female_2": {
+      "frames": 215,
+      "crop_db_per_frame": [
+        123.26452961465748,
+        123.16613832676254,
+        123.80124731586115,
+        122.92814598309212,
+        122.34181669848047,
+        122.84270935604508,
+        123.11198042073515,
+        123.03549153522414,
+        123.52154085084052,
+        115.76080459071011,
+        120.63196396686598,
+        123.1629896745366,
+        119.94856661227064,
+        111.45497569669854,
+        114.39636469497526,
+        117.12783002187274,
+        118.8395287558711,
+        116.55053550090133,
+        118.75484534630863,
+        108.61584007330423,
+        109.01901774403085,
+        123.27907606111327,
+        122.5972769638645,
+        121.64296243677613,
+        123.27180550665119,
+        123.85077296558191,
+        123.01571928935338,
+        123.2436528232249,
+        123.65883193240522,
+        123.44605840458263,
+        123.40643594020366,
+        123.1271674837224,
+        123.48008922489524,
+        123.83731230498691,
+        123.82156116789238,
+        123.82503836674941,
+        123.90351029138678,
+        123.5683801965647,
+        123.94792694221167,
+        123.66697312822242,
+        124.12525539718087,
+        123.34041385095794,
+        123.77252719759753,
+        123.56671533495862,
+        123.25680180316489,
+        123.43977949430695,
+        123.25714765611492,
+        122.83646489352995,
+        122.67558610789703,
+        122.78127324647487,
+        123.31181785014068,
+        119.04360348989078,
+        121.61839403287726,
+        123.91864038687558,
+        123.71357253143688,
+        123.34253359254937,
+        123.13352758835457,
+        123.50919018570679,
+        123.92935182044542,
+        123.75504914439504,
+        123.71833638534173,
+        123.05007173664345,
+        123.52090207240224,
+        122.1719552696322,
+        123.81282721208002,
+        123.07803456176886,
+        121.17184753590413,
+        123.18323041524957,
+        123.32794418204743,
+        123.34559124928066,
+        123.65990879666919,
+        122.5730921968478,
+        123.83262013104057,
+        123.16779944923957,
+        122.21432509235387,
+        123.05145112264897,
+        123.28328328055323,
+        123.49652679786206,
+        123.81248839565711,
+        123.6087539891115,
+        125.17654469238076,
+        124.57392687228699,
+        124.6102613983318,
+        124.50148053628239,
+        124.34226817764008,
+        123.5480552108312,
+        121.66433867451389,
+        116.86380712957208,
+        123.8609154524504,
+        123.33258939782243,
+        123.91148440994426,
+        124.00351119290535,
+        124.46447507445299,
+        122.95663322815119,
+        123.85521780027983,
+        124.25893607249773,
+        120.25639884032987,
+        122.1180790870032,
+        123.91085235406409,
+        123.71224790612467,
+        123.64172222738415,
+        123.68257006847853,
+        123.58002385886977,
+        122.06877382584663,
+        123.76363487996537,
+        123.27583614391955,
+        123.4122191471455,
+        123.15333526046935,
+        123.3749369158235,
+        123.60912559472348,
+        123.97906227102192,
+        123.62705724570185,
+        123.407401089346,
+        122.78163987334418,
+        123.53465886733206,
+        123.557520883543,
+        122.28998911385827,
+        123.12362454113637,
+        121.83519744926842,
+        123.44217340275806,
+        123.12974574851322,
+        123.2555733846905,
+        123.50830291639252,
+        123.28648976344564,
+        122.44226223415545,
+        122.53684625481428,
+        123.0414259686323,
+        120.82040439903196,
+        123.76794533012217,
+        120.10417027758992,
+        123.09792835748706,
+        123.39420968938542,
+        122.18523930038398,
+        123.9053405704799,
+        123.72242019456968,
+        122.48021837477168,
+        123.5384450098997,
+        123.33717392834433,
+        123.7942980958268,
+        122.69638480234784,
+        122.32613561682425,
+        122.81905986981485,
+        123.71930385054958,
+        122.78085022942295,
+        122.12512710555916,
+        123.1499845964761,
+        120.88756515140432,
+        123.3831265105907,
+        121.69928906674052,
+        123.77370729685283,
+        123.07203555500035,
+        121.17424771530607,
+        121.43507322114431,
+        121.96039514826577,
+        123.60100493191777,
+        122.58470244938984,
+        123.5237541562799,
+        123.6971746904541,
+        123.98672513932172,
+        122.93333316428115,
+        123.66551656257984,
+        123.38029654574969,
+        122.57240490586068,
+        124.12059419218421,
+        123.66144340652994,
+        122.26056678048393,
+        122.71320941689625,
+        122.12544518660609,
+        122.94192336232214,
+        121.82198355704264,
+        123.68826195670201,
+        123.62200222548908,
+        124.00691373497578,
+        123.17130655903372,
+        122.41860623158576,
+        123.61586167131495,
+        119.26763491671197,
+        121.77284096670436,
+        123.21098929528672,
+        117.2536105151874,
+        122.16021718683885,
+        123.468090205329,
+        117.04769556777487,
+        123.50835952963295,
+        121.72194357751414,
+        121.52495506095286,
+        121.39371640252699,
+        120.14300210167531,
+        122.77884615729397,
+        117.83481310896289,
+        121.19623043280362,
+        115.36380414021492,
+        123.20859998626565,
+        123.2110082239382,
+        121.68590984337995,
+        122.4889615019097,
+        123.2780749478926,
+        122.3584419031661,
+        119.4552607121104,
+        123.00780857029073,
+        123.17324180559753,
+        120.69282060363618,
+        123.10608617486255,
+        120.94554903757675,
+        121.48547652501287,
+        120.30906164893133,
+        123.43171366192975,
+        121.08353245041658,
+        121.00367460518974,
+        123.03439789393403,
+        122.8060711659605,
+        122.8856338764765,
+        123.1400360823094,
+        120.54077059755981,
+        123.54410119733977
+      ],
+      "pasted_rgb_db_per_frame": [
+        95.49879798944698,
+        95.19065851530479,
+        95.93513595875518,
+        94.90294108960454,
+        94.20967617584486,
+        94.98727276497317,
+        94.71231102910957,
+        94.58109425589052,
+        94.95897986478452,
+        94.47890260407365,
+        94.55532002701241,
+        95.86508694306859,
+        95.46698140158509,
+        95.53084938819909,
+        94.52969785936642,
+        95.16101372566739,
+        95.28082669849853,
+        94.71231102910957,
+        95.28082669849853,
+        95.10232438902642,
+        95.19065851530479,
+        95.28082669849853,
+        95.49879798944698,
+        95.01575119370143,
+        95.10232438902642,
+        95.3113036293186,
+        95.3113036293186,
+        95.07327448259234,
+        94.95897986478452,
+        94.42869459032316,
+        94.58109425589052,
+        94.7929872465899,
+        95.53084938819909,
+        95.66147411659152,
+        95.04441760021747,
+        95.25056215219665,
+        95.37290671636677,
+        94.95897986478452,
+        95.04441760021747,
+        95.4040390706082,
+        95.34199594659535,
+        95.4040390706082,
+        94.28146202211609,
+        95.07327448259234,
+        94.93087009144624,
+        95.4040390706082,
+        95.04441760021747,
+        95.5956706634783,
+        94.93087009144624,
+        95.43539620913678,
+        94.95897986478452,
+        95.34199594659535,
+        95.16101372566739,
+        94.87519054905682,
+        94.7929872465899,
+        94.71231102910957,
+        94.23347319329841,
+        95.4040390706082,
+        95.13156991919958,
+        95.93513595875518,
+        95.01575119370143,
+        94.50422596922762,
+        95.28082669849853,
+        95.4040390706082,
+        95.56313908950108,
+        95.10232438902642,
+        94.87519054905682,
+        94.84761620360493,
+        95.46698140158509,
+        95.13156991919958,
+        95.19065851530479,
+        94.98727276497317,
+        95.69475355008079,
+        95.10232438902642,
+        94.60702236167333,
+        94.87519054905682,
+        95.3113036293186,
+        95.4040390706082,
+        95.5956706634783,
+        95.69475355008079,
+        96.1153670000879,
+        96.18960718087997,
+        94.7929872465899,
+        96.58112842050146,
+        95.69475355008079,
+        95.10232438902642,
+        95.16101372566739,
+        95.4040390706082,
+        95.8999702215268,
+        95.93513595875518,
+        96.49994951827965,
+        95.3113036293186,
+        95.62844776109065,
+        95.01575119370143,
+        95.69475355008079,
+        95.37290671636677,
+        94.95897986478452,
+        94.55532002701241,
+        95.10232438902642,
+        94.98727276497317,
+        95.66147411659152,
+        94.93087009144624,
+        95.3113036293186,
+        94.82021582994464,
+        95.19065851530479,
+        95.49879798944698,
+        94.84761620360493,
+        94.87519054905682,
+        95.46698140158509,
+        95.19065851530479,
+        95.37290671636677,
+        95.34199594659535,
+        95.4040390706082,
+        95.56313908950108,
+        95.25056215219665,
+        94.95897986478452,
+        95.13156991919958,
+        95.97058876640168,
+        94.98727276497317,
+        95.5956706634783,
+        94.93087009144624,
+        94.65934763101009,
+        94.98727276497317,
+        94.63310619274861,
+        95.07327448259234,
+        95.19065851530479,
+        94.32998705006021,
+        94.55532002701241,
+        95.10232438902642,
+        94.98727276497317,
+        95.62844776109065,
+        94.95897986478452,
+        94.32998705006021,
+        95.49879798944698,
+        95.79614986358959,
+        95.4040390706082,
+        94.93087009144624,
+        94.87519054905682,
+        95.34199594659535,
+        95.5956706634783,
+        94.73903692772284,
+        95.22050705079941,
+        95.37290671636677,
+        95.37290671636677,
+        95.76208737667046,
+        95.43539620913678,
+        94.65934763101009,
+        95.28082669849853,
+        94.84761620360493,
+        95.16101372566739,
+        95.43539620913678,
+        96.34200684644733,
+        95.49879798944698,
+        95.56313908950108,
+        95.79614986358959,
+        94.84761620360493,
+        94.98727276497317,
+        95.4040390706082,
+        95.04441760021747,
+        94.95897986478452,
+        95.5956706634783,
+        94.68574859267218,
+        94.65934763101009,
+        95.22050705079941,
+        95.37290671636677,
+        95.66147411659152,
+        95.28082669849853,
+        94.55532002701241,
+        96.07871745922384,
+        94.98727276497317,
+        95.04441760021747,
+        95.56313908950108,
+        95.34199594659535,
+        95.8999702215268,
+        94.65934763101009,
+        95.25056215219665,
+        95.5956706634783,
+        94.84761620360493,
+        94.58109425589052,
+        94.65934763101009,
+        95.25056215219665,
+        95.07327448259234,
+        94.58109425589052,
+        95.28082669849853,
+        95.3113036293186,
+        95.01575119370143,
+        95.43539620913678,
+        94.71231102910957,
+        95.3113036293186,
+        94.28146202211609,
+        94.76592831283065,
+        94.50422596922762,
+        94.84761620360493,
+        94.90294108960454,
+        94.4537260418612,
+        95.37290671636677,
+        95.46698140158509,
+        95.04441760021747,
+        94.73903692772284,
+        94.68574859267218,
+        95.53084938819909,
+        95.25056215219665,
+        94.90294108960454,
+        94.7929872465899,
+        94.73903692772284,
+        95.01575119370143,
+        95.5956706634783,
+        94.52969785936642,
+        95.07327448259234,
+        95.07327448259234,
+        95.19065851530479,
+        95.79614986358959,
+        94.76592831283065,
+        95.5956706634783,
+        94.84761620360493
+      ],
+      "composited_rgb_sha256": {
+        "torch": "bbaa67527528ed42fa28e13cb0fe68572204bc8b8fae60b6c872fe79a436e551",
+        "onnx": "88c0c920251db4fa9d2edee687e81faec7ac1fae4ea8df879de826e077dfb626"
+      },
+      "encoded": {
+        "apple": {
+          "frames": 215,
+          "global_db": 39.46150417321477,
+          "frame_mean_db": 41.11244694933378,
+          "frame_min_db": 32.97471922059373
+        },
+        "software": {
+          "frames": 215,
+          "global_db": 44.03773438193586,
+          "frame_mean_db": 44.03948160185828,
+          "frame_min_db": 43.68560011715487
+        }
+      }
+    }
+  },
   "video_writer_identical_input_control": {
     "method": "Re-encoded identical decoded Mona Lisa/English control frames using the original macOS video_writer at two input cadences. Diagnostic only.",
     "runs": [
@@ -6327,6 +8068,267 @@
     },
     "windows_wheel_sha256": "61674a4372c40d2ed1853a53f542a489a35e45202da1e964652b98c5f4d1974b"
   },
+  "native_paired_final": {
+    "mac": {
+      "face04_nepali_male_1": {
+        "order": [
+          "main",
+          "branch"
+        ],
+        "main": {
+          "frames": 213,
+          "audio_motion_s": 1.2,
+          "render_s": 7.0,
+          "ms_per_frame": 32.6,
+          "backend": "coreml"
+        },
+        "branch": {
+          "frames": 213,
+          "audio_motion_s": 0.89,
+          "render_s": 6.94,
+          "ms_per_frame": 32.4,
+          "backend": "coreml",
+          "renderer_attempts": [
+            {
+              "backend": "coreml",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face04_english_female_2": {
+        "order": [
+          "branch",
+          "main"
+        ],
+        "branch": {
+          "frames": 215,
+          "audio_motion_s": 0.89,
+          "render_s": 7.05,
+          "ms_per_frame": 32.5,
+          "backend": "coreml",
+          "renderer_attempts": [
+            {
+              "backend": "coreml",
+              "status": "loaded"
+            }
+          ]
+        },
+        "main": {
+          "frames": 215,
+          "audio_motion_s": 0.91,
+          "render_s": 7.03,
+          "ms_per_frame": 32.5,
+          "backend": "coreml"
+        },
+        "psnr": {
+          "frames": 215,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face15_nepali_male_1": {
+        "order": [
+          "main",
+          "branch"
+        ],
+        "main": {
+          "frames": 213,
+          "audio_motion_s": 0.92,
+          "render_s": 7.01,
+          "ms_per_frame": 32.7,
+          "backend": "coreml"
+        },
+        "branch": {
+          "frames": 213,
+          "audio_motion_s": 0.9,
+          "render_s": 7.0,
+          "ms_per_frame": 32.6,
+          "backend": "coreml",
+          "renderer_attempts": [
+            {
+              "backend": "coreml",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face15_english_female_2": {
+        "order": [
+          "branch",
+          "main"
+        ],
+        "branch": {
+          "frames": 215,
+          "audio_motion_s": 0.92,
+          "render_s": 7.18,
+          "ms_per_frame": 33.2,
+          "backend": "coreml",
+          "renderer_attempts": [
+            {
+              "backend": "coreml",
+              "status": "loaded"
+            }
+          ]
+        },
+        "main": {
+          "frames": 215,
+          "audio_motion_s": 0.93,
+          "render_s": 7.11,
+          "ms_per_frame": 32.8,
+          "backend": "coreml"
+        },
+        "psnr": {
+          "frames": 215,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face06_nepali_male_1": {
+        "order": [
+          "main",
+          "branch"
+        ],
+        "main": {
+          "frames": 213,
+          "audio_motion_s": 0.93,
+          "render_s": 7.04,
+          "ms_per_frame": 32.8,
+          "backend": "coreml"
+        },
+        "branch": {
+          "frames": 213,
+          "audio_motion_s": 0.94,
+          "render_s": 7.07,
+          "ms_per_frame": 33.0,
+          "backend": "coreml",
+          "renderer_attempts": [
+            {
+              "backend": "coreml",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "face06_english_female_2": {
+        "order": [
+          "branch",
+          "main"
+        ],
+        "branch": {
+          "frames": 215,
+          "audio_motion_s": 0.93,
+          "render_s": 7.05,
+          "ms_per_frame": 32.6,
+          "backend": "coreml",
+          "renderer_attempts": [
+            {
+              "backend": "coreml",
+              "status": "loaded"
+            }
+          ]
+        },
+        "main": {
+          "frames": 215,
+          "audio_motion_s": 0.92,
+          "render_s": 7.08,
+          "ms_per_frame": 32.7,
+          "backend": "coreml"
+        },
+        "psnr": {
+          "frames": 215,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "monalisa_nepali_male_1": {
+        "order": [
+          "main",
+          "branch"
+        ],
+        "main": {
+          "frames": 213,
+          "audio_motion_s": 0.93,
+          "render_s": 7.08,
+          "ms_per_frame": 32.9,
+          "backend": "coreml"
+        },
+        "branch": {
+          "frames": 213,
+          "audio_motion_s": 0.93,
+          "render_s": 7.11,
+          "ms_per_frame": 33.1,
+          "backend": "coreml",
+          "renderer_attempts": [
+            {
+              "backend": "coreml",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      "monalisa_english_female_2": {
+        "order": [
+          "branch",
+          "main"
+        ],
+        "branch": {
+          "frames": 215,
+          "audio_motion_s": 0.94,
+          "render_s": 7.21,
+          "ms_per_frame": 33.2,
+          "backend": "coreml",
+          "renderer_attempts": [
+            {
+              "backend": "coreml",
+              "status": "loaded"
+            }
+          ]
+        },
+        "main": {
+          "frames": 215,
+          "audio_motion_s": 0.92,
+          "render_s": 7.09,
+          "ms_per_frame": 32.7,
+          "backend": "coreml"
+        },
+        "psnr": {
+          "frames": 215,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      }
+    },
+    "windows": {}
+  },
   "strict_policy_native_repeats": {
     "mac": [
       {
@@ -6406,7 +8408,84 @@
         }
       }
     ],
-    "windows": []
+    "windows": [
+      {
+        "side": "main",
+        "stats": {
+          "frames": 213,
+          "audio_motion_s": 7.35,
+          "render_s": 8.37,
+          "ms_per_frame": 36.9,
+          "backend": "tensorrt"
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      {
+        "side": "branch",
+        "stats": {
+          "frames": 213,
+          "audio_motion_s": 6.95,
+          "render_s": 8.29,
+          "ms_per_frame": 36.6,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      {
+        "side": "branch",
+        "stats": {
+          "frames": 213,
+          "audio_motion_s": 7.22,
+          "render_s": 8.43,
+          "ms_per_frame": 36.9,
+          "backend": "tensorrt",
+          "renderer_attempts": [
+            {
+              "backend": "tensorrt",
+              "status": "loaded"
+            }
+          ]
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      },
+      {
+        "side": "main",
+        "stats": {
+          "frames": 213,
+          "audio_motion_s": 7.66,
+          "render_s": 8.4,
+          "ms_per_frame": 36.8,
+          "backend": "tensorrt"
+        },
+        "psnr": {
+          "frames": 213,
+          "global_db": 300.0,
+          "frame_mean_db": 300.0,
+          "frame_min_db": 300.0
+        }
+      }
+    ]
   },
   "terminal_recovery": {
     "initial_error": "no usable renderer (coreml: injected coreml transient; torch-cpu: injected CPU transient): ",
@@ -6610,6 +8689,73 @@
     "common/defaults.json": "29b34cb72dbfef8278863f91a2b400dcf80a9c77bebcfbe0f04e98933245c530",
     "common/defaults.npz": "a3782863b8a9137b609bda20c522c836c1e8a3cdc6d5207a420849cd4e22439f",
     "common/face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+  },
+  "windows_no_tensorrt_environment": {
+    "packages": {
+      "torch": {
+        "version": "2.5.1+cu121",
+        "hardlinked_files": 10814,
+        "logical_bytes": 4550710186,
+        "record_sha256": "9e5cf8ed6005b3e44a6f1a5ad78aad68366b52ecbea36b0cdd98f474fe1e08ba"
+      },
+      "typing-extensions": {
+        "version": "4.16.0",
+        "hardlinked_files": 7,
+        "logical_bytes": 182965,
+        "record_sha256": "9670a92bcede089770351209c9017cc2353ae6eb6358e2533b9255a5876a6df5"
+      },
+      "networkx": {
+        "version": "3.6.1",
+        "hardlinked_files": 603,
+        "logical_bytes": 7038797,
+        "record_sha256": "36468df54cf3c2ea8cdba5f0acb4f0617d97550b6cba54d08c210a7b5ac9a81c"
+      },
+      "jinja2": {
+        "version": "3.1.6",
+        "hardlinked_files": 33,
+        "logical_bytes": 497066,
+        "record_sha256": "e9f3b20adbc8e70d5a772a9d501b725e7102106c6461d256aaaa7a03a4842e0c"
+      },
+      "markupsafe": {
+        "version": "3.0.3",
+        "hardlinked_files": 13,
+        "logical_bytes": 37205,
+        "record_sha256": "ca3fcf7062b146590256252a3f0a6f551f11831e50b00495f4f5b3e570507ccc"
+      },
+      "sympy": {
+        "version": "1.13.1",
+        "hardlinked_files": 1556,
+        "logical_bytes": 26311418,
+        "record_sha256": "caacc22375eff5f986c64f2885204ff098c615c51e611538ff60f6bc40a33415"
+      },
+      "mpmath": {
+        "version": "1.3.0",
+        "hardlinked_files": 94,
+        "logical_bytes": 1950371,
+        "record_sha256": "18bca5da2d7d9027eac9332ed6dee02c234d302b64772d73c4771b68d559982e"
+      },
+      "filelock": {
+        "version": "4.2.4",
+        "hardlinked_files": 30,
+        "logical_bytes": 578762,
+        "record_sha256": "5373e43734dfb51d952476a296a0922cb4e8e9baa0614519834a83b2abf1ab44"
+      },
+      "fsspec": {
+        "version": "2026.9.0",
+        "hardlinked_files": 64,
+        "logical_bytes": 810762,
+        "record_sha256": "9f50473d73db8b8a2b599cbaee6ee45ee3f77db23ed07416d7b4136b00aebd7d"
+      }
+    },
+    "smoke": {
+      "torch": "2.5.1+cu121",
+      "cpu_tensor": 2.0,
+      "cv2": "4.14.0",
+      "ort": "1.32.0",
+      "tensorrt_available": false,
+      "python": "3.11.15 (main, May 10 2026, 19:31:25) [MSC v.1944 64 bit (AMD64)]"
+    },
+    "method": "Fresh venv with the torchless dependency path plus local hardlinks to the installed PyTorch CUDA distribution and eight dependencies. No TensorRT module or distribution on its import path."
   },
   "windows_paired_ep": [
     {
