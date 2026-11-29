@@ -18,7 +18,7 @@ dependencies = [
     "opencv-python<5",
     "opencv-contrib-python<5",
     "librosa",
-    "onnxruntime",
+    "onnxruntime>=1.20",  # tested with 1.23-1.32; versions without the global thread-pool API use per-session threads
     "mediapipe>=0.10",
     "einops",
     "imageio",

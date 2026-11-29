@@ -25,7 +25,11 @@ avatar.speak("speech.wav", "out2.mp4", emotion="happy", head_motion=1.2, gesture
 
 ## Install
 
+Use a fresh virtual environment. Installing into an environment shared with other audio/TTS tools can upgrade or
+downgrade their pinned packages (numpy, protobuf, torch).
+
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install "git+https://github.com/Ampixa/talkinghead.git"                                  # Apple silicon (no PyTorch)
 pip install "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git"       # CPU / PyTorch fallback
 pip install "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git"    # NVIDIA (includes PyTorch)
@@ -36,6 +40,8 @@ the files your backend needs (no account or token). Offline: download that repo 
 Python 3.10+, ffmpeg on PATH. The Core ML path requires Apple silicon with macOS 14 or later.
 
 ## Quick start
+
+The example photo and audio live in the repository, so clone it to run this as is (or use your own photo and wav):
 
 ```bash
 git clone https://github.com/Ampixa/talkinghead.git && cd talkinghead
