@@ -1,0 +1,61 @@
+# Renderer qualification, November 2026
+
+The comparison starts at Ampixa/talkinghead commit `41fa7b667e98abe4f0e3a900c714d39d276cb240`.
+Weights come from `ampixa/talkinghead@4b65dd2b5df7c69264302a086d09dd999f26a185`. Each gate uses seed 1,
+face04, face15, face06 and Mona Lisa with both nepali_male_1 and english_female_2. Every decoded frame
+must reach 40 dB against the reference, the mean SyncNet LSE-C delta must reach −0.1, and every clip delta
+must reach −0.3. A missing case or recovered backend cannot qualify a renderer. Core ML and TensorRT must
+also preserve their render-loop speed. The owner fixed these criteria before the runs.
+
+The network probes time warp through decoder with host inputs and outputs. The first pass warms the session.
+The render-loop measurements come from `Avatar.speak()` and include stitching, rendering and submission to
+the compositor. The two timings have different boundaries. The CPU precision diagnostic compares full
+512 × 512 crops on a deterministic random input. Qualification uses decoded videos and the original audio.
+
+To reproduce a comparison, put a clean baseline checkout next to the candidate. Supply the published weights
+or let each checkout fetch them. The following example uses the M4 Pro's stock Core ML reference and an
+explicit CPU-only ONNX candidate.
+
+```sh
+python benchmarks/e2e_onnx_gate.py \
+  --reference-root ../talkinghead-baseline --reference-backend onnx --reference-expect coreml \
+  --candidate-renderer onnx-cpu --candidate-backend onnx --candidate-expect onnx-cpu \
+  --monalisa ~/github/ditto/runs/showcase/faces/monalisa.jpg \
+  --output-dir videos --output-json frames.json
+python benchmarks/syncnet_onnx_gate.py --e2e-report frames.json --video-dir videos --output sync.json \
+  --python ~/github/ditto/.venv/bin/python --scorer ~/github/ditto/tools/syncnet_score.py
+```
+
+On Windows the native reference uses torch small networks and TensorRT. Use `--candidate-provider-dir .ort-cuda` to
+load the CUDA wheel only in the candidate worker.
+
+## Measurement inventory
+
+`network-probes.json` records individual host-to-host inference times, ORT versions, thread counts, source
+graph hashes, frame-level precision diagnostics, and the exploratory full-model CPU export. Expanded fp32,
+converted fp16 and dynamic QUInt8 convolution graphs were generated with the procedure in
+`benchmarks/renderer_precision.py`. A second export reproduced all six graph hashes. The published
+`web/*.onnx` renderer graphs store many weights in fp16 and cast them to fp32 for inference.
+
+The raw timer list begins with warm-up. The precision sweep used six CPU threads, seed 0, one batch-one
+source feature volume, and two runs of each format in reversed order. Synthetic crop PSNR is relative to the
+expanded fp32 version. The local full-model export used the stock `TorchRenderer("full", "cpu")`, PyTorch
+2.14.1, `torch.onnx.export(..., opset_version=20, dynamo=False)` on each subnetwork and three CPU threads.
+
+## Provenance and retention
+
+Codex session `/root`, job `8cfc2354`, collected these measurements on 2026-11-29 UTC in the
+`onnx-renderer` worktree on mbp2 and in owner-authorized disposable workspaces on Windows and k2.
+The original source checkout was `~/github/talkinghead-wt/onnx-renderer`. The local scratch directory
+was `~/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch`. The Windows path was
+`~/tmp/onnx-renderer-41fa7b6`. The GTX 1650 had an active compute process when checked and supplied
+no timing or quality data. Reproduction requires the source revision and input files identified above,
+the graph checksums and wheel versions in the JSON, and Ditto's SyncNet weights and detector.
+
+The release decision for ORT optional providers is the current consumer. The benchmark records are
+reference material owned by the talkinghead maintainers (cdjk). Last review 2026-11-29 UTC, next review
+2026-12-06. Retain the compact results while this branch or its measurements inform a release.
+Remove them when a versioned replacement covers these device, quality and fallback decisions.
+The metrics and report are not on Hugging Face. The original weights are on Hugging Face at the pinned
+revision. Source and original benchmark tooling use the project licence. The source images/audio retain
+the terms in `examples/ATTRIBUTION.md`; this directory redistributes neither input media nor generated video.

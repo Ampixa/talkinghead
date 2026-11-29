@@ -1,0 +1,555 @@
+{
+  "baseline": "41fa7b667e98abe4f0e3a900c714d39d276cb240",
+  "method": "seed 0, batch one, warp then decoder with CPU array inputs and outputs. raw_ms starts with a warmup, followed by six measured frames. median_ms excludes warmup. Concurrent loads varied.",
+  "graphs": {
+    "fp32/decoder.onnx": {
+      "bytes": 62005597,
+      "sha256": "c17b5a154bb73765ded875133db4676fb4c06c835934942e07681d6cb6356f59"
+    },
+    "fp32/warp.onnx": {
+      "bytes": 50865108,
+      "sha256": "f9cc75e4f054c86e556f438bc1a810dc87538a61de44d71b126b4f5541deba7a"
+    },
+    "fp16/decoder.onnx": {
+      "bytes": 31082398,
+      "sha256": "b916f7a05a25c2c86346d9f27573501306c1e2fb3d7419394be9286becf9af92"
+    },
+    "fp16/warp.onnx": {
+      "bytes": 25492133,
+      "sha256": "05c4a4d548c90e94a200c7c74581fd9c5ae68185853f9ac227f86fd236abdcc2"
+    },
+    "int8/decoder.onnx": {
+      "bytes": 15777339,
+      "sha256": "00ab3b4009a6d91dbb92b4e10cf14b4e3a0a3f7843d3334e7afef9f28127ae25"
+    },
+    "int8/warp.onnx": {
+      "bytes": 12873312,
+      "sha256": "10310115980af47d39874016b4fa09fac31fc793bfcb78e2e76d91135fbaaca4"
+    },
+    "web/warp.onnx": {
+      "bytes": 25503037,
+      "sha256": "3dd0f1475e1c101b9f4085d65d7fb7e859830e7f7bb3358c0b20f8f9fcf32f31"
+    },
+    "web/decoder.onnx": {
+      "bytes": 31097525,
+      "sha256": "f5a6d96bf239bcc866c80055df2450be39233d28f677b8e33a917886fa286541"
+    }
+  },
+  "probe": {
+    "m4-pro-cpu": [
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.23.2",
+        "threads": 8,
+        "raw_ms": [
+          1092.671,
+          790.103,
+          661.361,
+          1348.173,
+          875.62,
+          612.638,
+          613.85
+        ],
+        "median_ms": 725.732,
+        "mean_img": 0.2543533742427826
+      }
+    ],
+    "m4-pro-cpu-python311": [
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 10,
+        "raw_ms": [
+          2069.107,
+          2021.028,
+          2287.147,
+          1401.639,
+          2062.567,
+          1709.259,
+          2260.264
+        ],
+        "median_ms": 2041.7975000000001,
+        "mean_img": 0.25435343384742737
+      }
+    ],
+    "m2-ultra-cpu": [
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 4,
+        "raw_ms": [
+          1026.044,
+          1003.891,
+          968.736,
+          968.168,
+          967.965,
+          968.69,
+          967.886
+        ],
+        "median_ms": 968.4290000000001,
+        "mean_img": 0.25435343384742737
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 4,
+        "raw_ms": [
+          1022.048,
+          1012.318,
+          986.017,
+          986.885,
+          986.708,
+          960.252,
+          937.086
+        ],
+        "median_ms": 986.3625,
+        "mean_img": 0.25435343384742737
+      }
+    ],
+    "ryzen-5600h-cpu": [
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          1957.158,
+          1835.6,
+          1743.172,
+          1673.321,
+          1683.672,
+          1528.681,
+          1547.231
+        ],
+        "median_ms": 1678.4965,
+        "mean_img": 0.2543533742427826
+      }
+    ],
+    "rtx-3050-ti-cuda": [
+      {
+        "ep": "CUDAExecutionProvider",
+        "ort": "1.23.2",
+        "threads": 6,
+        "raw_ms": [
+          2968.181,
+          310.761,
+          108.634,
+          114.433,
+          114.201,
+          113.802,
+          111.66
+        ],
+        "median_ms": 114.0015,
+        "mean_img": 0.2543516755104065
+      }
+    ]
+  },
+  "precision_sweep": {
+    "m4-pro-1.23.2": [
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.23.2",
+        "threads": 6,
+        "raw_ms": [
+          3679.795,
+          3636.313,
+          3826.043,
+          3935.011,
+          3100.59,
+          3477.398,
+          4352.875
+        ],
+        "median_ms": 3731.178,
+        "mean_img": 0.25435346364974976,
+        "format": "fp32",
+        "repeat": 1,
+        "probe_psnr": 300.0
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.23.2",
+        "threads": 6,
+        "raw_ms": [
+          3778.571,
+          3133.611,
+          2835.272,
+          3617.037,
+          3887.255,
+          4063.896,
+          3597.097
+        ],
+        "median_ms": 3607.067,
+        "mean_img": 0.2543112337589264,
+        "format": "fp16",
+        "repeat": 1,
+        "probe_psnr": 39.94457483291626
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.23.2",
+        "threads": 6,
+        "raw_ms": [
+          2938.515,
+          2462.491,
+          2403.609,
+          2058.223,
+          3979.713,
+          2542.014,
+          2142.124
+        ],
+        "median_ms": 2433.05,
+        "mean_img": 0.3398926258087158,
+        "format": "int8",
+        "repeat": 1,
+        "probe_psnr": 19.22607421875
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.23.2",
+        "threads": 6,
+        "raw_ms": [
+          1834.428,
+          1797.178,
+          2290.843,
+          1996.368,
+          2098.705,
+          2696.443,
+          2201.712
+        ],
+        "median_ms": 2150.2084999999997,
+        "mean_img": 0.3398926258087158,
+        "format": "int8",
+        "repeat": 2,
+        "probe_psnr": 19.22607421875
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.23.2",
+        "threads": 6,
+        "raw_ms": [
+          2584.04,
+          2300.286,
+          2304.68,
+          2371.92,
+          2441.609,
+          2722.947,
+          3261.526
+        ],
+        "median_ms": 2406.7645,
+        "mean_img": 0.2543112337589264,
+        "format": "fp16",
+        "repeat": 2,
+        "probe_psnr": 39.94457483291626
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.23.2",
+        "threads": 6,
+        "raw_ms": [
+          3999.184,
+          4472.566,
+          4995.973,
+          3590.55,
+          3447.633,
+          3082.344,
+          2576.195
+        ],
+        "median_ms": 3519.0915,
+        "mean_img": 0.25435346364974976,
+        "format": "fp32",
+        "repeat": 2,
+        "probe_psnr": 300.0
+      }
+    ],
+    "m4-pro-1.32.0": [
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          1632.632,
+          1381.524,
+          1491.238,
+          977.935,
+          963.254,
+          994.378,
+          1878.802
+        ],
+        "median_ms": 1187.951,
+        "mean_img": 0.25435343384742737,
+        "format": "fp32",
+        "repeat": 1,
+        "probe_psnr": 300.0
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          2174.786,
+          1141.163,
+          2636.966,
+          2951.203,
+          3183.277,
+          1584.737,
+          1540.382
+        ],
+        "median_ms": 2110.8514999999998,
+        "mean_img": 0.2543199062347412,
+        "format": "fp16",
+        "repeat": 1,
+        "probe_psnr": 39.977081298828125
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          2291.97,
+          1589.388,
+          1852.036,
+          1081.127,
+          1227.538,
+          1418.554,
+          1427.547
+        ],
+        "median_ms": 1423.0505,
+        "mean_img": 0.33929434418678284,
+        "format": "int8",
+        "repeat": 1,
+        "probe_psnr": 19.225173950195312
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          3282.061,
+          2021.727,
+          2044.876,
+          1740.901,
+          1545.861,
+          1533.361,
+          1642.081
+        ],
+        "median_ms": 1691.491,
+        "mean_img": 0.33929434418678284,
+        "format": "int8",
+        "repeat": 2,
+        "probe_psnr": 19.225173950195312
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          3513.386,
+          1603.667,
+          1425.067,
+          1297.111,
+          1103.927,
+          1129.57,
+          854.462
+        ],
+        "median_ms": 1213.3405,
+        "mean_img": 0.2543199062347412,
+        "format": "fp16",
+        "repeat": 2,
+        "probe_psnr": 39.977081298828125
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          2338.133,
+          1328.148,
+          1199.646,
+          1269.332,
+          1358.319,
+          1091.573,
+          1364.11
+        ],
+        "median_ms": 1298.74,
+        "mean_img": 0.25435343384742737,
+        "format": "fp32",
+        "repeat": 2,
+        "probe_psnr": 300.0
+      }
+    ],
+    "ryzen-5600h-1.32.0": [
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          1759.57,
+          2353.246,
+          2928.156,
+          3063.535,
+          2122.047,
+          1570.176,
+          1522.045
+        ],
+        "median_ms": 2237.6465,
+        "mean_img": 0.2543533742427826,
+        "format": "fp32",
+        "repeat": 1,
+        "probe_psnr": 300.0
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          1687.267,
+          1679.337,
+          1786.943,
+          1780.383,
+          1753.711,
+          1631.842,
+          1661.22
+        ],
+        "median_ms": 1716.524,
+        "mean_img": 0.2543165683746338,
+        "format": "fp16",
+        "repeat": 1,
+        "probe_psnr": 39.945899963378906
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          2253.087,
+          2439.842,
+          2309.362,
+          3231.91,
+          4661.354,
+          3921.525,
+          2734.437
+        ],
+        "median_ms": 2983.1735,
+        "mean_img": 0.33844542503356934,
+        "format": "int8",
+        "repeat": 1,
+        "probe_psnr": 19.36012077331543
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          4439.116,
+          8267.346,
+          5315.086,
+          2422.337,
+          2200.603,
+          1942.588,
+          1975.409
+        ],
+        "median_ms": 2311.4700000000003,
+        "mean_img": 0.33844542503356934,
+        "format": "int8",
+        "repeat": 2,
+        "probe_psnr": 19.36012077331543
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          1724.524,
+          1745.321,
+          1717.859,
+          1712.684,
+          1840.014,
+          2176.078,
+          2135.9
+        ],
+        "median_ms": 1792.6675,
+        "mean_img": 0.2543165683746338,
+        "format": "fp16",
+        "repeat": 2,
+        "probe_psnr": 39.945899963378906
+      },
+      {
+        "ep": "CPUExecutionProvider",
+        "ort": "1.32.0",
+        "threads": 6,
+        "raw_ms": [
+          1793.574,
+          2767.026,
+          1781.956,
+          1695.118,
+          1710.553,
+          1615.502,
+          2116.272
+        ],
+        "median_ms": 1746.2545,
+        "mean_img": 0.2543533742427826,
+        "format": "fp32",
+        "repeat": 2,
+        "probe_psnr": 300.0
+      }
+    ]
+  },
+  "full_export_experiment": {
+    "description": "Unshipped local opset 20 export of the full CPU renderer. Three threads per framework, concurrent work, seed 1. PSNR is the full network crop on the probe input.",
+    "ort": {
+      "raw_ms": [
+        22287.482667015865,
+        22681.44758301787,
+        21645.342875039205
+      ],
+      "psnr": 120.638427734375
+    },
+    "torch": {
+      "raw_ms": [
+        9849.833541084081,
+        10841.96116705425,
+        11163.128041895106
+      ],
+      "mean": 0.20595838129520416
+    }
+  },
+  "cuda_binary_inspection": {
+    "distribution": "onnxruntime-gpu 1.23.2 cp311 Windows AMD64",
+    "tool": {
+      "relative_path": "cuda_cuobjdump/windows-x86_64/cuda_cuobjdump-windows-x86_64-12.8.90-archive.zip",
+      "sha256": "af6c4b7678cd9f3f3b8eeff7cc44f9d732bfacf70b1bdd03abccc25fec6c1ac1",
+      "md5": "ed3d68dd6b204049d51d11478cfeaa21",
+      "size": "5484288"
+    },
+    "library_sha256": "65559264a0ac1a90ea8c734c0eef25ac039ced79550ad5ab2ee307a39df81b9a",
+    "elf_list": {
+      "exit": 0,
+      "stderr": "",
+      "architectures": [
+        "sm_52",
+        "sm_61",
+        "sm_75",
+        "sm_86",
+        "sm_89"
+      ],
+      "example": [
+        "ELF file    1: onnxruntime_providers_cuda.1.sm_52.cubin",
+        "ELF file    2: onnxruntime_providers_cuda.2.sm_61.cubin",
+        "ELF file    3: onnxruntime_providers_cuda.3.sm_75.cubin"
+      ],
+      "entries": 920
+    },
+    "ptx_list": {
+      "exit": 0,
+      "stderr": "",
+      "architectures": [
+        "sm_90"
+      ],
+      "example": [
+        "PTX file    1: onnxruntime_providers_cuda.1.sm_90.ptx",
+        "PTX file    2: onnxruntime_providers_cuda.2.sm_90.ptx",
+        "PTX file    3: onnxruntime_providers_cuda.3.sm_90.ptx"
+      ],
+      "entries": 184
+    }
+  }
+}
