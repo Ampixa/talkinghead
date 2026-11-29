@@ -74,6 +74,25 @@ Avatar("talking.mp4").speak("new_speech.wav", "dubbed.mp4")
 
 The examples are Wikimedia Commons photos and FLEURS speech clips; see `examples/ATTRIBUTION.md`.
 
+## ComfyUI
+
+[voidash/ComfyUI-talkinghead](https://github.com/voidash/ComfyUI-talkinghead) adds two nodes:
+- **talkinghead Load Avatar**: IMAGE in, a cached avatar out.
+- **talkinghead Speak**: avatar + AUDIO in; frames, audio, fps and VIDEO out. Options: emotion, head motion, gestures
+  and seed.
+
+The nodes work with Load Image, Load Audio, Save Video and VideoHelperSuite's Video Combine. ComfyUI needs its own
+repository for a node pack, so the nodes live there and install this package as a dependency:
+
+```bash
+git clone https://github.com/voidash/ComfyUI-talkinghead.git ComfyUI/custom_nodes/ComfyUI-talkinghead
+pip install -r ComfyUI/custom_nodes/ComfyUI-talkinghead/requirements.txt   # use ComfyUI's Python environment
+```
+
+Restart ComfyUI and load `example_workflows/talkinghead.json`. It was tested headless on ComfyUI v0.46.0 on an M4 Pro
+(a 10 s clip in ~9 s, ~10 s including Save Video). The output matches `Avatar.speak()` (41.5 dB, SyncNet LSE-C within
+0.03). The pack does not change ComfyUI's PyTorch.
+
 ## Options
 
 `Avatar(source, renderer="auto", network_backend="auto")`: `source` is a photo or a video (25 fps; frames play
