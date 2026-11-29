@@ -138,6 +138,8 @@ HuBERT, LMDM and stitching with ONNX Runtime while the renderer uses Core ML, so
 | `"auto"` | `"realtime"` on Apple silicon and NVIDIA, `"full"` elsewhere | |
 | `"realtime"` | slim renderer | Core ML (Apple silicon), TensorRT (NVIDIA), else PyTorch |
 | `"full"` | full-quality renderer | PyTorch (CUDA / MPS / CPU) |
+| `"onnx"` (experimental) | slim renderer | Measures installed ORT execution providers on this device |
+| `"onnx-cpu"`, `"onnx-cuda"`, `"onnx-directml"`, `"onnx-openvino-cpu"`, `"onnx-openvino-gpu"` (experimental) | slim renderer | Requests one provider directly |
 
 `speak(audio, out, emotion=None, head_motion=None, gestures=None, seed=1)`
 
@@ -174,6 +176,38 @@ How the backend is chosen:
 - **NVIDIA**: TensorRT engines are built from ONNX on first use and cached per GPU in
   `~/.cache/ampixa_talkinghead/tensorrt/`. Without `tensorrt` installed, PyTorch CUDA is used.
 - **Everything else**: PyTorch on CPU with the full renderer (offline tier; install the `[torch]` extra).
+
+### Trying an ONNX Runtime renderer
+
+The CPU provider comes with the regular install. To render the warp and decoder entirely on CPU, including on
+Apple silicon, use `Avatar(photo, renderer="onnx-cpu")`. Explicit ONNX renderers use the CPU ONNX small networks
+by default. `renderer="onnx"` measures the combined warp and decoder, including transfers, after warm-up.
+It compares accelerator output with CPU output on the same input (40 dB minimum) and ranks usable providers by
+median time. Model initialization and inference failures produce warnings. A failed batch is retried before its
+frames go to the compositor. `device_report(renderer="onnx")["attempts"]` shows probe times, rejections, and the
+kernels assigned to an accelerator. `avatar.last_stats["backend"]` identifies the final renderer.
+
+To try ORT only after the native backend fails, set `AMPIXA_TH_ORT_FALLBACK=auto` or name one provider
+(`cpu`, `cuda`, `directml`, `openvino-cpu`, `openvino-gpu`). Explicit `renderer="full"` uses the full PyTorch model.
+Before choosing PyTorch CUDA or TensorRT, the package checks the wheel's architecture list and runs a CUDA kernel.
+ORT CUDA has its own kernels. Pascal support depends on the ORT build and driver and is unverified here.
+
+**Optional provider installs.** The provider wheels expose the same Python module. Use one provider directory per
+environment and put it first on the Python path for the process. The existing environment supplies the common ORT
+dependencies. For example, in PowerShell inside the talkinghead environment:
+
+```powershell
+python -m pip install --no-deps --target .ort-cuda onnxruntime-gpu==1.23.2
+$env:PYTHONPATH = (Resolve-Path .ort-cuda).Path
+python -c "from ampixa_talkinghead import device_report; print(device_report(renderer='onnx-cuda'))"
+```
+
+For DirectML the Windows wheel is `onnxruntime-directml==1.24.4`. For Intel OpenVINO the wheel is
+`onnxruntime-openvino`. Use a separate directory for each wheel. CUDA needs compatible CUDA and cuDNN libraries.
+The Windows test used PyTorch 2.5.1+cu121 with cuDNN 9.1. Consult the vendor instructions for dependencies of
+other builds. [ORT install guide](https://onnxruntime.ai/docs/install/) ·
+[CUDA compatibility](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html) ·
+[OpenVINO installation](https://onnxruntime.ai/docs/execution-providers/OpenVINO-ExecutionProvider.html)
 
 ## Measured
 
