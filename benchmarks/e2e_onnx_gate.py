@@ -127,6 +127,10 @@ def orchestrate(args):
                 raise RuntimeError(f"invalid worker result for {name}/{label} ({backend}): {lines[-1]!r}") from exc
             videos[label] = video
         entry["psnr"] = video_psnr(videos["torch"], videos["onnx"])
+        for side in videos:
+            if entry[side]["frames"] != entry["psnr"]["frames"]:
+                raise RuntimeError(f"{name}/{side}: decoded {entry['psnr']['frames']} frames, "
+                                   f"renderer reported {entry[side]['frames']}")
         result[name] = entry
         print(name, json.dumps(entry["psnr"], sort_keys=True), flush=True)
     text = json.dumps(result, indent=2, sort_keys=True)

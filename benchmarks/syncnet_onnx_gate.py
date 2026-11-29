@@ -1,6 +1,7 @@
 """Run Ditto's exact SyncNet CLI over an e2e_onnx_gate.py report."""
 import argparse
 import json
+import math
 import subprocess
 from pathlib import Path
 
@@ -38,6 +39,10 @@ def main():
                 scores[backend] = json.loads(lines[-1])
             except json.JSONDecodeError as exc:
                 raise RuntimeError(f"invalid SyncNet result for {name}/{backend}: {lines[-1]!r}") from exc
+        if scores["torch"]["frames"] != scores["onnx"]["frames"]:
+            raise RuntimeError(f"SyncNet compared different numbers of audio/video frames for {name}")
+        if not all(math.isfinite(scores[side]["lse_c"]) for side in ("onnx", "torch")):
+            raise RuntimeError(f"non-finite SyncNet LSE-C for {name}")
         delta = scores["onnx"]["lse_c"] - scores["torch"]["lse_c"]
         scores["lse_c_delta"] = delta
         result[name] = scores
