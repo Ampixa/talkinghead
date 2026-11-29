@@ -19,7 +19,7 @@ import soxr
 from scipy.io import wavfile
 
 from ._compositor import Compositor
-from .avatar import FPS, SR, _emotion
+from .avatar import FPS, SR, VIDEO_COMMENT, _emotion
 from .gestures import _prosody_gestures, gesture_offsets
 from .ops.condition_handler import _mirror_index
 
@@ -194,7 +194,7 @@ class SentenceStream:
         codec = ["h264_videotoolbox", "-b:v", "10M"] if sys.platform == "darwin" else ["libx264", "-crf", "18"]
         return _ffmpeg("-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", FPS,
                           "-i", "pipe:0", *audio_args, "-c:v", *codec, "-pix_fmt", "yuv420p",
-                          "-c:a", self.audio_codec, "-movflags", "+faststart", path)
+                          "-c:a", self.audio_codec, "-metadata", f"comment={VIDEO_COMMENT}", "-movflags", "+faststart", path)
 
     def push(self, segment):
         """Render one WAV path, PCM array/bytes, or (PCM, sample_rate) pair."""
@@ -271,7 +271,8 @@ class SentenceStream:
         try:
             cmd = _ffmpeg("-f", "concat", "-safe", 1, "-i", self.dir / "video.txt", "-f", fmt, "-ar", rate,
                           "-ac", channels, "-i", self.dir / "audio.pcm", "-map", "0:v", "-map", "1:a",
-                          "-c:v", "copy", "-c:a", self.audio_codec, "-movflags", "+faststart", dest)
+                          "-c:v", "copy", "-c:a", self.audio_codec, "-metadata", f"comment={VIDEO_COMMENT}",
+                          "-movflags", "+faststart", dest)
             res = subprocess.run(cmd, capture_output=True)
             if res.returncode:
                 raise RuntimeError(f"joining sentences failed: {res.stderr.decode(errors='replace')}")

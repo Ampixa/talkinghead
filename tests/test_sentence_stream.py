@@ -63,6 +63,12 @@ def pcm_bytes(path, fmt):
                                     "-map", "0:a", "-f", fmt, "-"])
 
 
+def check_label(path):
+    meta = subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", str(path),
+                                    "-f", "ffmetadata", "-"], text=True)
+    assert "comment=AI-generated video" in meta
+
+
 def test_public_api_keeps_native_pcm_and_global_frame_clock(avatar, cheap_images, tmp_path):
     rate = 24000
     pcm = np.random.default_rng(7).integers(-32768, 32768, size=(9801, 2), dtype=np.int16)
@@ -76,12 +82,14 @@ def test_public_api_keeps_native_pcm_and_global_frame_clock(avatar, cheap_images
             piece = stream.push(wav if j % 2 == 0 else (segment, rate))
             path = tmp_path / "piece.mp4"
             path.write_bytes(piece.mp4)
+            check_label(path)
             assert pcm_bytes(path, "s16le") == segment.tobytes()
             assert piece.first_frame == frames
             frames += piece.frame_count
             total += len(segment)
             assert frames == (total * 25 + rate - 1) // rate
     assert not stream.dir.exists()
+    check_label(out)
     assert pcm_bytes(out, "s16le") == pcm.tobytes()
     with pytest.raises(RuntimeError, match="closed"):
         stream.push(slices[0])

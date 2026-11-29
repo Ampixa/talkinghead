@@ -42,6 +42,7 @@ EMOTIONS = ("angry", "disgust", "fear", "happy", "neutral", "sad", "surprise", "
 FPS, SR = 25, 16000
 HOP25 = 640
 T_MAX = 999  # the one-step motion model is always queried at the last diffusion step
+VIDEO_COMMENT = "AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)"
 NETWORK_BACKEND_ENV = "AMPIXA_TH_NETWORK_BACKEND"
 
 
@@ -463,7 +464,7 @@ class Avatar:
         try:
             subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-i", str(video), "-i", audio,
                             "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
-                            "-metadata", "comment=AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)", str(out)],
+                            "-metadata", f"comment={VIDEO_COMMENT}", str(out)],
                            check=True, capture_output=True, text=True)
         except subprocess.CalledProcessError as e:
             raise RuntimeError(f"ffmpeg mux failed: {e.stderr.strip()}") from e
