@@ -193,16 +193,20 @@ def torch_device(attempts=None):
         try:
             major, minor = torch.cuda.get_device_capability()
             arches = torch.cuda.get_arch_list()
-            # Cubins are forward-compatible within a major capability. Generic PTX
-            # can JIT on higher capabilities. Probe unrecognized architecture tags.
-            supported = not arches
+            # For older GPUs, rule out incompatible wheels before creating CUDA
+            # allocations. Newer families include renamed capabilities (10.1/11.0)
+            # and family-specific targets. Let the driver test these directly.
+            supported = not arches or major >= 10
             for arch in arches:
-                match = re.fullmatch(r"(sm|compute)_(\d+)(\d)", arch)
+                match = re.fullmatch(r"(sm|compute)_(\d+)(\d)([af]?)", arch)
                 if match is None:
                     supported = True
                     break
                 target = int(match[2]), int(match[3])
-                supported |= target <= (major, minor) and (match[1] == "compute" or target[0] == major)
+                if match[4]:
+                    supported |= target == (major, minor)
+                else:
+                    supported |= target <= (major, minor) and (match[1] == "compute" or target[0] == major)
             if supported:
                 torch.ones(1, device="cuda").add_(1).item()
                 return "cuda"

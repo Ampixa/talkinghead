@@ -93,7 +93,7 @@ def test_runtime_failure_replays_whole_batch(monkeypatch, caplog):
 def test_pascal_is_skipped_before_a_kernel_launch(monkeypatch, caplog):
     fake = SimpleNamespace(
         cuda=SimpleNamespace(is_available=lambda: True, get_device_capability=lambda: (6, 1),
-                             get_arch_list=lambda: ["sm_75", "sm_80", "compute_90"]),
+                             get_arch_list=lambda: ["sm_75", "sm_80", "compute_90", "sm_90a", "compute_100f"]),
         backends=SimpleNamespace(mps=SimpleNamespace(is_available=lambda: False)),
     )
     monkeypatch.setattr(renderers, "_torch", lambda: fake)
