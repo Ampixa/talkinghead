@@ -25,6 +25,7 @@ class SentenceEncoder:
         self.codec.options = {"tune": "zerolatency", "preset": "veryfast", "crf": "18"}
         self.codec.thread_count = 4
         self.index = 0
+        self.gop = []
 
     def packets(self, rgb, local_index):
         frame = av.VideoFrame.from_ndarray(rgb, format="rgb24")
@@ -36,11 +37,24 @@ class SentenceEncoder:
             raise RuntimeError("sentence encoder failed to produce an independently decodable frame on time")
         self.index += 1
         packet = packets[0]
+        if packet.is_keyframe:
+            self.gop.clear()
+        self.gop.append((bytes(packet), packet.is_keyframe))
         packet.dts = packet.pts = local_index
         packet.duration = 1
         yield packet
 
-    hold_packets = packets
+    def hold_packets(self, rgb, local_index):
+        # Replay the encoded references, hiding every picture except the last
+        # with the MP4 edit list. Re-encoding RGB would change decoded pixels.
+        if not self.gop:
+            raise RuntimeError("no previous picture to hold")
+        for index, (data, keyframe) in enumerate(self.gop, 1 - len(self.gop)):
+            packet = av.Packet(data)
+            packet.is_keyframe = keyframe
+            packet.dts = packet.pts = index
+            packet.duration, packet.time_base = 1, self.time_base
+            yield packet
 
     def finish(self):
         return ()  # zerolatency libx264 returns one packet for every input frame
