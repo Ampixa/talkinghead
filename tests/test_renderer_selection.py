@@ -1,0 +1,53 @@
+"""Selection regressions with no vendor libraries, weights, or network access."""
+from types import SimpleNamespace
+
+import numpy as np
+
+from ampixa_talkinghead import onnx_renderer, renderers
+
+
+def test_runtime_failure_replays_whole_batch(monkeypatch, caplog):
+    class Native:
+        batch = 4
+
+        def __call__(self, *args):
+            raise RuntimeError("lost GPU")
+
+    class Cpu:
+        batch = 1
+
+        def __call__(self, fs, kp, driven):
+            assert len(fs) == len(kp) == len(driven) == 1
+            return np.array(fs)
+
+    monkeypatch.setattr(renderers, "apple_silicon", lambda: True)
+    monkeypatch.setattr(renderers, "CoreMLRenderer", Native)
+    monkeypatch.setattr(renderers, "torch_device", lambda: "cpu")
+    monkeypatch.setattr(renderers, "TorchRenderer", lambda kind, device: Cpu())
+    chain, backend = renderers.create()
+    assert backend == "coreml"
+    frames = np.arange(4)
+    np.testing.assert_array_equal(chain(frames, frames, frames), frames)
+    assert chain.backend == "torch-cpu"
+    assert "lost GPU" in caplog.text
+    np.testing.assert_array_equal(chain(frames[:3], frames[:3], frames[:3]), frames[:3])
+
+
+def test_pascal_is_skipped_before_a_kernel_launch(monkeypatch, caplog):
+    fake = SimpleNamespace(
+        cuda=SimpleNamespace(is_available=lambda: True, get_device_capability=lambda: (6, 1),
+                             get_arch_list=lambda: ["sm_75", "sm_80", "compute_90"]),
+        backends=SimpleNamespace(mps=SimpleNamespace(is_available=lambda: False)),
+    )
+    monkeypatch.setattr(renderers, "_torch", lambda: fake)
+    assert renderers.torch_device() == "cpu"
+    assert "sm_61" in caplog.text
+
+
+def test_bad_output_disqualifies_fast_provider(monkeypatch):
+    def fake(name):
+        return lambda *_: np.full(1, 1.0 if name == "cuda" else 0.0, dtype=np.float32)
+    monkeypatch.setattr(onnx_renderer, "OnnxRenderer", fake)
+    attempts = []
+    assert onnx_renderer.ranked(["cuda", "cpu"], attempts) == ["cpu"]
+    assert "minimum 40 dB" in attempts[-1]["probe_error"]

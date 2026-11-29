@@ -71,13 +71,27 @@ def ranked(names, attempts):
     fs = [rng.standard_normal((1, 32, 16, 64, 64), dtype=np.float32)]
     kp = rng.uniform(-0.6, 0.6, (1, 21, 3)).astype(np.float32)
     driven = kp + rng.normal(0, 0.03, kp.shape).astype(np.float32)
+    # A finite but incorrect GPU result must not win on speed. Compare the complete
+    # pair of graphs to the fp32 CPU result on the same inputs before ranking it.
+    reference = None
     timings = []
-    for name in names:
+    for name in dict.fromkeys(("cpu", *names)):
         label = f"onnx-{name}"
         try:
             render = OnnxRenderer(name)
             try:
-                render(fs, kp, driven)
+                result = render(fs, kp, driven)
+                if name == "cpu":
+                    reference = result
+                elif reference is None:
+                    raise RuntimeError("CPU reference inference failed; cannot verify this provider")
+                else:
+                    mse = float(np.square(result - reference).mean())
+                    psnr = -10 * np.log10(max(mse, 1e-30))
+                    if not psnr >= 40:
+                        raise RuntimeError(f"warp and decoder scored {psnr:.2f} dB against CPU; minimum 40 dB")
+                if name not in names:
+                    continue
                 times = []
                 for _ in range(3):
                     start = time.perf_counter()

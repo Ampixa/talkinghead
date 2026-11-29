@@ -394,7 +394,8 @@ class _RendererChain:
             names = tuple(PROVIDERS) if renderer == "onnx" else (renderer.removeprefix("onnx-"),)
             if any(name not in PROVIDERS for name in names):
                 raise ValueError(f"unknown ONNX renderer {renderer!r}")
-            for name in ranked(names, self.attempts):
+            selected = ranked(names, self.attempts) if renderer == "onnx" else names
+            for name in selected:
                 yield f"onnx-{name}", functools.partial(OnnxRenderer, name)
             if "cpu" not in names:
                 yield "onnx-cpu", functools.partial(OnnxRenderer, "cpu")
