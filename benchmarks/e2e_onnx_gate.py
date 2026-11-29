@@ -12,7 +12,11 @@ import numpy as np
 
 
 def render_worker(args):
-    from ampixa_talkinghead import Avatar
+    from ampixa_talkinghead import Avatar, renderers
+
+    expected_root = os.environ.get("AMPIXA_GATE_SOURCE")
+    if expected_root and Path(renderers.__file__).resolve().parents[1] != Path(expected_root):
+        raise RuntimeError(f"expected source {expected_root}, imported {renderers.__file__}")
 
     started = time.perf_counter()
     avatar = Avatar(args.face, network_backend=args.backend, renderer=args.renderer)
@@ -76,7 +80,6 @@ def orchestrate(args):
     args.output_dir.mkdir(parents=True, exist_ok=True)
     result = {}
     env = os.environ.copy()
-    env["PYTHONPATH"] = str(root)
     env["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
     for name, (face, audio) in cases.items():
         if not face.is_file() or not audio.is_file():
@@ -98,7 +101,14 @@ def orchestrate(args):
                 command.extend(["--expect", expected])
             worker_env = env.copy()
             worker_root = (getattr(args, prefix + "_root") or root).resolve()
-            worker_env["PYTHONPATH"] = str(worker_root)
+            paths = [str(worker_root)]
+            provider_dir = getattr(args, prefix + "_provider_dir")
+            if provider_dir:
+                paths.append(str(provider_dir.resolve(strict=True)))
+            if env.get("PYTHONPATH"):
+                paths.append(env["PYTHONPATH"])
+            worker_env["PYTHONPATH"] = os.pathsep.join(paths)
+            worker_env["AMPIXA_GATE_SOURCE"] = str(worker_root)
             if weight_root is not None:
                 worker_env["AMPIXA_TH_WEIGHTS"] = str(weight_root.resolve())
             completed = subprocess.run(command, cwd=worker_root, env=worker_env, capture_output=True, text=True, check=False)
@@ -135,6 +145,7 @@ def main():
     parser.add_argument("--monalisa", type=Path, default=Path.home() / "github/ditto/runs/showcase/faces/monalisa.jpg")
     for prefix in ("reference", "candidate"):
         parser.add_argument(f"--{prefix}-root", type=Path)
+        parser.add_argument(f"--{prefix}-provider-dir", type=Path)
         parser.add_argument(f"--{prefix}-renderer", default="auto")
         parser.add_argument(f"--{prefix}-expect")
     parser.add_argument("--backend", choices=("onnx", "torch"))
