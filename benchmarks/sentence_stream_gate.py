@@ -59,7 +59,9 @@ def evaluate(avatar, audio, case, args):
 
     path = args.media / f"{case}_stream.mp4"
     pieces = []
+    started = time.perf_counter()
     with avatar.speak_stream(out=path, seed=1) as stream:
+        setup = time.perf_counter() - started
         stitch = stream.stitch.stitch_net
 
         def capture_kp(x, y):
@@ -81,6 +83,8 @@ def evaluate(avatar, audio, case, args):
                                    first_frame=piece.first_frame_s, playable=t1-t0, pcm_sha256=digest))
         if stream.stitch.idx != stream.frames:
             raise AssertionError("stitch clock diverged")
+        before_end = time.perf_counter()
+    finalize = time.perf_counter() - before_end
     digest = inspect_pcm(path, pcm)
     traces = dict(pose=np.asarray(pose), exp=np.asarray(exp), kp=np.asarray(kp))
     if {len(v) for v in traces.values()} != {sum(p["frames"] for p in pieces)}:
@@ -92,7 +96,7 @@ def evaluate(avatar, audio, case, args):
         changes = np.linalg.norm(np.diff(trace, axis=0), axis=1)
         metrics[name] = dict(p95=float(np.percentile(np.delete(changes, seams), 95)),
                              seams=changes[seams].tolist())
-    return dict(case=case, rate=rate, cuts=cuts, pcm_sha256=digest, metrics=metrics, pieces=pieces)
+    return dict(case=case, rate=rate, cuts=cuts, setup=setup, finalize=finalize, pcm_sha256=digest, metrics=metrics, pieces=pieces)
 
 
 def main():
@@ -107,6 +111,9 @@ def main():
     with args.report.open("w", buffering=1) as out:
         for face in faces:
             avatar = Avatar(face)
+            warm_rate, warm_pcm = wavfile.read(root / "audio" / "english_female_1.wav")
+            with avatar.speak_stream() as warm:
+                warm.push((warm_pcm[:warm_rate], warm_rate))
             for audio in [*sorted((root/"audio").glob("*.wav")), args.kokoro]:
                 row = evaluate(avatar, audio, f"{face.stem}_{audio.stem}", args)
                 print(json.dumps(row), file=out)
