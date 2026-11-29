@@ -48,11 +48,10 @@ expanded fp32 version. The local full-model export used the stock `TorchRenderer
 ## Provenance and retention
 
 Codex session `/root`, job `8cfc2354`, collected these measurements on 2026-11-29 UTC in the
-`onnx-renderer` worktree on mbp2 and in owner-authorized disposable workspaces on Windows and k2.
+`onnx-renderer` worktree on mbp2 and in owner-authorized disposable workspaces on Windows, k2 and the GTX 1650 host.
 The original source checkout was `~/github/talkinghead-wt/onnx-renderer`. The local scratch directory
 was `~/.claude/jobs/8cfc2354/tmp/codex/onnx-renderer_scratch`. The Windows path was
-`~/tmp/onnx-renderer-41fa7b6`. The GTX 1650 had an active compute process when checked and supplied
-no timing or quality data. Reproduction requires the source revision and input files identified above,
+`~/tmp/onnx-renderer-41fa7b6`. The GTX 1650 measurements used `/tmp/th-ort-1650-1oYWmA` on cdjk during idle intervals. A guard polled for competing CUDA processes and stopped its own process group when another workload appeared. Reproduction requires the source revision and input files identified above,
 the graph checksums and wheel versions in the JSON, and Ditto's SyncNet weights and detector.
 
 The release decision for ORT optional providers is the current consumer. The benchmark records are
@@ -78,6 +77,10 @@ historical candidate-side *file label* even when its recorded backend is Core ML
 - The first Windows suites reused the existing TensorRT environment, including its OpenCV 5.1 installation outside the package's declared range. DirectML needed graph fusion disabled after the original configuration hung the device. Shared-host memory pressure interrupted CPU workers. Only completed target-provider videos with the expected length enter the gate.
 - The full CPU reference and published ORT renderer have different capacities. The eight-case gate measures this difference. Expanded fp32, converted fp16 and dynamic QUInt8 additionally received a synthetic-crop comparison and an actual 213-frame face04/Nepali clip. The full-model ONNX export is a separate experiment with locally generated graphs.
 - The first timing series ran under contention. Paired four-process repeats are reported in execution order, including slower results. Runtime probes include host transfers. Neither runtime probes nor hardware architecture listings qualify an untested device.
-- The first GTX 1650 render yielded to another project's training process. No physical Pascal card, AMD GPU, Intel CPU/iGPU or base M1/M2 completed these gates. There was no substitution of another card for Pascal.
+- The first GTX 1650 attempt yielded to another project's training process. Later guarded clips ran during an idle window. No physical Pascal card, AMD GPU, Intel CPU/iGPU or base M1/M2 completed these gates. There was no substitution of another card for Pascal.
 
 To reproduce the full CPU experiment, run `python -m benchmarks.export_full_onnx --out /path/to/new/full-graphs` from the checkout with PyTorch, ONNX and ONNX Runtime installed. The command reads main's public full checkpoints and verifies the combined fp32 graph output against PyTorch. The two output files use the same batch-one interface as `web/warp.onnx` and `web/decoder.onnx`. In a disposable weights directory, provide these two files under `web/`, together with the original small networks in `web/` and original `common/` files. Pass that directory with `--candidate-weights`. Generate alternative formats with `python -m benchmarks.renderer_precision --weights /path/to/disposable-weights --out /path/to/new/formats`. The full decoder needs ONNX Runtime basic constant folding before dynamic convolution quantization. Eighteen convolution filters are computed from checkpoint constants.
+
+The second full-model experiment kept the CPU registration, motion, audio and stitching from stock PyTorch. Only the two renderer graphs ran in ORT. For reproduction, use the full export in a disposable weights directory as above and select `network_backend="torch"` with `renderer="onnx-cpu"`. On Apple silicon, force `renderers.torch_device = lambda *args: "cpu"` before constructing the Avatar to reproduce CPU registration. The benchmark-only full-model selector used in this trial is absent from the public API. The exact input crop and paste-back diagnostics use two frames from Mona Lisa/English. A separate VideoToolbox control re-encoded the same 215 decoded input frames at two input rates.
+
+The torch-free Windows trials used CPython 3.11, ORT DirectML 1.24.4, a Ryzen 5 5600H, and one RTX 3050 Ti laptop GPU (PCI 10DE:25E0) with Windows driver 32.0.16.1062. The explicit, automatic and injected-failure trials used the same published graphs. Frozen main raised a missing PyTorch dependency during face registration in that install, so the independent video control uses frozen main with working TensorRT on the same laptop. All automatic trials constructed `Avatar(photo)` without renderer environment overrides. The injected failure occurred on the first real frame after successful DirectML benchmarking.
