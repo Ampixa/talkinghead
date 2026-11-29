@@ -67,3 +67,12 @@ the snapshot. Partial rows show completed cases only. Kernel counts come from in
 and the separate GPU trace. The first three CUDA gate workers predated automatic per-graph tracing.
 The input videos are separate from the retained metrics. The native comparison uses `onnx` as the
 historical candidate-side *file label* even when its recorded backend is Core ML or TensorRT.
+
+## Deviations
+
+- The CPU-only reference on the M4 Pro disabled Apple detection and forced PyTorch CPU before face registration. The worker asserted main's full renderer and PyTorch small networks. A separate comparison kept normal Core ML selection on the same host. On k2 the reference used stock Core ML and the candidate used four ORT CPU threads. Work ran one clip at a time with pauses on the live host.
+- Windows scored k2 videos after direct transfer and SHA-256 verification. It used a byte-identical copy of `~/github/ditto/tools/syncnet_score.py` (SHA-256 `e00a0f3679606aa3ee9c184ae902b8c7a7519af5c8c80c4df2b8f00a30bd882d`). SyncNet weights have SHA-256 `961e8696f888fce4f3f3a6c3d5b3267cf5b343100b238e79b2659bff2c605442`. The face detector has SHA-256 `5838f7fe053675b1c7a08b633df49e7af5495cee0493c7dcf6697200b85b5b91`.
+- The first Windows suites reused the existing TensorRT environment, including its OpenCV 5.1 installation outside the package's declared range. DirectML needed graph fusion disabled after the original configuration hung the device. Shared-host memory pressure interrupted CPU workers. Only completed target-provider videos with the expected length enter the gate.
+- The full CPU reference and published ORT renderer have different capacities. The eight-case gate measures this difference. Expanded fp32, converted fp16 and dynamic QUInt8 additionally received a synthetic-crop comparison and an actual 213-frame face04/Nepali clip. The full-model ONNX export is a separate experiment with locally generated graphs.
+- The first timing series ran under contention. Paired four-process repeats are reported in execution order, including slower results. Runtime probes include host transfers. Neither runtime probes nor hardware architecture listings qualify an untested device.
+- The first GTX 1650 render yielded to another project's training process. No physical Pascal card, AMD GPU, Intel CPU/iGPU or base M1/M2 completed these gates. There was no substitution of another card for Pascal.
