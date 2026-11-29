@@ -191,7 +191,8 @@ To try ORT only after the native backend fails, set `AMPIXA_TH_ORT_FALLBACK=auto
 (`cpu`, `cuda`, `directml`, `openvino-cpu`, `openvino-gpu`). On a CPU-only machine this opt-in selects the slim
 model ahead of the usual full PyTorch model. Explicit `renderer="full"` selects the full model.
 Before choosing PyTorch CUDA or TensorRT, the package checks the wheel's architecture list and runs a CUDA kernel.
-ORT CUDA has its own kernels. Pascal support depends on the ORT build and driver and is unverified here.
+ORT CUDA has its own kernels. NVIDIA cuobjdump found `sm_61` cubins in the Windows Python 3.11
+`onnxruntime-gpu==1.23.2` provider DLL. Running the renderer on a Pascal card still needs a hardware test.
 
 **Optional provider installs.** The provider wheels expose the same Python module. Use one provider directory per
 environment and put it first on the Python path for the process. The existing environment supplies the common ORT
