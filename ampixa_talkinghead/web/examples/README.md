@@ -1,6 +1,11 @@
-# Bundled web-demo inputs
+# Bundled example inputs
 
-These tracked files let the installed web demo run without relying on repository-level paths.
+The local web app uses all four files. The installed `talkinghead --example` command uses
+`face15.jpg` and `english_female_2.wav`. The copies match the repository examples byte for byte.
+
+Photo credits and source pages are in the [example inventory](https://github.com/Ampixa/talkinghead/blob/main/examples/ATTRIBUTION.md).
+The speech clips are from [Google FLEURS](https://huggingface.co/datasets/google/fleurs) under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The photos are [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 | file | bytes | SHA-256 | role and source | licence |
 |---|---:|---|---|---|
@@ -11,7 +16,7 @@ These tracked files let the installed web demo run without relying on repository
 
 Created by Codex, session `/root`, on 2026-11-26 UTC in
 `ampixa_talkinghead/web/examples` (this folder). Inputs are the named tracked
-repository examples at revision `65aa296`. Purpose and current consumer: packaged inputs for the local web demo.
-Status: `active`; owner: Ampixa; last reviewed: 2026-11-26; next review: when the web demo or its examples change.
-Delete when the web demo no longer ships examples. Reproduce by copying the named source files. These files are
+repository examples at revision `65aa296`. Purpose and current consumer: packaged inputs for the CLI and local web demo.
+Status: `active`; owner: Ampixa; last reviewed: 2026-11-29; next review: when the examples or either consumer changes.
+Delete when both consumers retire these examples. Reproduce by copying the named source files. These files are
 tracked in Git; Git history is the restore mechanism. They are not on Hugging Face as a separate artifact set.
