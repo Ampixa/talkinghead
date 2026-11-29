@@ -139,6 +139,8 @@ def orchestrate(args):
                     f"{name}/{label} ({backend}) failed with exit {completed.returncode}:\n"
                     f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}"
                 )
+            if revisions and checkout_revision(worker_root) != revisions[prefix]:
+                raise RuntimeError(f"{prefix} source revision changed while rendering {name}")
             lines = [line for line in completed.stdout.splitlines() if line.strip()]
             if not lines:
                 raise RuntimeError(f"{name}/{label} ({backend}) produced no worker result")

@@ -130,3 +130,13 @@ def test_opt_in_fallback_preserves_native_priority(monkeypatch):
     assert name == "onnx-cpu"
     assert [(entry["backend"], entry.get("stage")) for entry in chain.attempts] == [
         ("tensorrt", "init"), ("onnx-cpu", None)]
+
+
+def test_aborting_before_first_frame_releases_the_compositor(tmp_path):
+    from ampixa_talkinghead._compositor import Compositor
+
+    compositor = Compositor(tmp_path / "partial.mp4", [])
+    compositor.abort()
+    assert compositor.proc.poll() is not None
+    assert not compositor.thread.is_alive()
+    assert compositor.proc.stdin.closed
