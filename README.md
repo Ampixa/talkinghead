@@ -197,7 +197,7 @@ With an opted-in fallback and TensorRT absent, automatic small-network selection
 TensorRT engine fails during rendering, face registration has already selected its small networks.
 Before choosing PyTorch CUDA or TensorRT, the package checks the wheel's architecture list and runs a CUDA kernel.
 ORT CUDA has its own kernels. NVIDIA cuobjdump found `sm_61` cubins in the Windows Python 3.11
-`onnxruntime-gpu==1.23.2` provider DLL. Running the renderer on a Pascal card still needs a hardware test.
+`onnxruntime-gpu==1.23.2` provider DLL. NVIDIA lists compute capability 6.1 for cuDNN 9.1.0 with CUDA 12.x. A physical Pascal card still needs the video gate. [NVIDIA cuDNN 9.1 support matrix](https://docs.nvidia.com/deeplearning/cudnn/backend/v9.1.0/reference/support-matrix.html)
 
 **Optional provider installs.** The provider wheels expose the same Python module. Use one provider directory per
 environment and put it first on the Python path for the process. The existing environment supplies the common ORT
