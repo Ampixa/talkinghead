@@ -8,6 +8,7 @@ import math
 import os
 import random
 import subprocess
+import sys
 import tempfile
 import time
 import weakref
@@ -200,7 +201,8 @@ def _ffmpeg(*args):
 
 class SentenceStream:
     def __init__(self, avatar, out, emotion, head_motion, gestures, seed, timeout):
-        if importlib.util.find_spec("av") is None:
+        required = ("av", "VideoToolbox") if sys.platform == "darwin" else ("av",)
+        if any(importlib.util.find_spec(module) is None for module in required):
             raise ImportError("install ampixa-talkinghead[stream] to use experimental sentence streaming")
         if timeout is not None and (not math.isfinite(timeout) or timeout <= 0):
             raise ValueError("timeout must be positive and finite")
