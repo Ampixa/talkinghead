@@ -1,0 +1,268 @@
+{
+  "host": "Apple M4 Pro, cdjks-MacBook-Pro-2.local",
+  "baseline_git": "485a905",
+  "initial_git": "5e8a174",
+  "corrected_git": "b60d8b0",
+  "weights_revision": "4b65dd2b5df7c69264302a086d09dd999f26a185",
+  "initial": {
+    "before": {
+      "natural_deadlines": 3,
+      "natural_realtime": 0,
+      "pooled_rtf": 1.649992280506639,
+      "natural_rtf": {
+        "min": 1.2273615679811898,
+        "q1": 1.3902344811059366,
+        "median": 1.5266917702290672,
+        "q3": 1.8770349111045346,
+        "max": 2.5767878473226964
+      },
+      "natural_audio": 346.86,
+      "natural_elapsed": 572.3163224165328,
+      "probe_deadlines": 25,
+      "probe_realtime": 4,
+      "probe_rtf": {
+        "min": 0.9866712240036577,
+        "q1": 1.0409994687652215,
+        "median": 1.143311176885618,
+        "q3": 1.2574724602066756,
+        "max": 2.1656165554886684
+      }
+    },
+    "after": {
+      "natural_deadlines": 36,
+      "natural_realtime": 36,
+      "pooled_rtf": 0.8972785632770542,
+      "natural_rtf": {
+        "min": 0.8677585081856573,
+        "q1": 0.8905642312235951,
+        "median": 0.8954368020303818,
+        "q3": 0.9049576917839709,
+        "max": 0.922693691310416
+      },
+      "natural_audio": 346.86,
+      "natural_elapsed": 311.23004245827906,
+      "probe_deadlines": 32,
+      "probe_realtime": 29,
+      "probe_rtf": {
+        "min": 0.8495965312467888,
+        "q1": 0.8760106692934642,
+        "median": 0.9122036980115809,
+        "q3": 0.9557228802295867,
+        "max": 1.0781657290644944
+      }
+    },
+    "preflight": {
+      "natural": {
+        "load": {
+          "min": 2.35,
+          "q1": 2.8,
+          "median": 3.215,
+          "q3": 3.5649999999999995,
+          "max": 3.97
+        },
+        "statuses": {
+          "quiet": 36
+        }
+      },
+      "probe1": {
+        "load": {
+          "min": 1.94,
+          "q1": 2.09,
+          "median": 2.4450000000000003,
+          "q3": 2.74,
+          "max": 3.31
+        },
+        "statuses": {
+          "quiet": 16
+        }
+      },
+      "probe2": {
+        "load": {
+          "min": 2.17,
+          "q1": 2.5275,
+          "median": 3.0,
+          "q3": 3.5625,
+          "max": 3.88
+        },
+        "statuses": {
+          "quiet": 16
+        }
+      }
+    }
+  },
+  "corrected_timing": {
+    "before": {
+      "natural_deadlines": 3,
+      "natural_realtime": 0,
+      "pooled_rtf": 1.649992280506639,
+      "natural_rtf": {
+        "min": 1.2273615679811898,
+        "q1": 1.3902344811059368,
+        "median": 1.5266917702290672,
+        "q3": 1.8770349111045346,
+        "max": 2.5767878473226964
+      },
+      "natural_audio": 346.86,
+      "natural_elapsed": 572.3163224165328,
+      "probe_deadlines": 25,
+      "probe_realtime": 4,
+      "probe_rtf": {
+        "min": 0.9866712240036577,
+        "q1": 1.0409994687652215,
+        "median": 1.143311176885618,
+        "q3": 1.2574724602066756,
+        "max": 2.1656165554886684
+      }
+    },
+    "after": {
+      "natural_deadlines": 36,
+      "natural_realtime": 36,
+      "pooled_rtf": 0.9017086110673012,
+      "natural_rtf": {
+        "min": 0.8773928533216281,
+        "q1": 0.8939902969705759,
+        "median": 0.9036763472860209,
+        "q3": 0.9113191194868346,
+        "max": 0.9237909861731107
+      },
+      "natural_audio": 346.86,
+      "natural_elapsed": 312.7666488348041,
+      "probe_deadlines": 32,
+      "probe_realtime": 29,
+      "probe_rtf": {
+        "min": 0.8583062135148793,
+        "q1": 0.8924944401223911,
+        "median": 0.9115142430528067,
+        "q3": 0.9548688021313865,
+        "max": 1.0907956670271233
+      }
+    },
+    "preflight": {
+      "natural": {
+        "load": {
+          "min": 2.29,
+          "q1": 2.6550000000000002,
+          "median": 3.145,
+          "q3": 3.3825000000000003,
+          "max": 3.99
+        },
+        "statuses": {
+          "quiet": 36
+        }
+      },
+      "probe1": {
+        "load": {
+          "min": 2.64,
+          "q1": 3.0275,
+          "median": 3.185,
+          "q3": 3.2750000000000004,
+          "max": 3.7
+        },
+        "statuses": {
+          "quiet": 16
+        }
+      },
+      "probe2": {
+        "load": {
+          "min": 2.86,
+          "q1": 2.9899999999999998,
+          "median": 3.2199999999999998,
+          "q3": 3.3675,
+          "max": 3.57
+        },
+        "statuses": {
+          "quiet": 16
+        }
+      }
+    }
+  },
+  "corrected_quality": {
+    "cases": 36,
+    "pieces": 116,
+    "cuts": 80,
+    "max_seam_ratio": {
+      "pose": 0.5130422662225627,
+      "exp": 0.838886559009552,
+      "kp": 0.5797662734985352
+    },
+    "image": [
+      {
+        "case": "monalisa_nepali_male_1",
+        "frames": 213,
+        "global_db": 300.0,
+        "frame_mean_db": 300.0,
+        "frame_min_db": 300.0
+      },
+      {
+        "case": "monalisa_english_female_2",
+        "frames": 215,
+        "global_db": 300.0,
+        "frame_mean_db": 300.0,
+        "frame_min_db": 300.0
+      },
+      {
+        "case": "face04_nepali_male_1",
+        "frames": 213,
+        "global_db": 300.0,
+        "frame_mean_db": 300.0,
+        "frame_min_db": 300.0
+      },
+      {
+        "case": "face04_english_female_2",
+        "frames": 215,
+        "global_db": 300.0,
+        "frame_mean_db": 300.0,
+        "frame_min_db": 300.0
+      },
+      {
+        "case": "face15_nepali_male_1",
+        "frames": 213,
+        "global_db": 300.0,
+        "frame_mean_db": 300.0,
+        "frame_min_db": 300.0
+      },
+      {
+        "case": "face15_english_female_2",
+        "frames": 215,
+        "global_db": 300.0,
+        "frame_mean_db": 300.0,
+        "frame_min_db": 300.0
+      },
+      {
+        "case": "face06_nepali_male_1",
+        "frames": 213,
+        "global_db": 300.0,
+        "frame_mean_db": 300.0,
+        "frame_min_db": 300.0
+      },
+      {
+        "case": "face06_english_female_2",
+        "frames": 215,
+        "global_db": 300.0,
+        "frame_mean_db": 300.0,
+        "frame_min_db": 300.0
+      }
+    ],
+    "image_pass": 8,
+    "natural": {
+      "mean_lse_c_delta": 0.0007264349195692274,
+      "min_lse_c_delta": -0.052115440368652344,
+      "max_abs_offset": 1
+    },
+    "mandatory": {
+      "mean_lse_c_delta": 0.0,
+      "min_lse_c_delta": 0.0,
+      "max_abs_offset": 1
+    }
+  },
+  "buffer_s": {
+    "natural_max": 0.771,
+    "natural_replies_with_stalls": 15,
+    "duration_probes": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    }
+  }
+}

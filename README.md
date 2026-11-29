@@ -191,7 +191,7 @@ required buffer. The measured values below assume the source audio is already qu
 
 - `next_segment` is optional. Pass one queued sentence or concatenate a short prefix of consecutive ready
   PCM segments in their original order. Pass `None` when the queue is empty. The motion model consumes only
-  the part that can affect the current 80-frame window and its audio encoder. Preview samples are never
+  a bounded prefix rounded outward to 80-frame feature-extraction blocks. Preview samples are never
   emitted, added to the timeline, or committed as history. Push the next sentence normally. A WAV file
   object supplied as preview retains its position. Marking the last push with `final=True` keeps new blinks out of the
   closing interval. A blink already in progress continues. Further pushes raise an error.
@@ -222,17 +222,20 @@ required buffer. The measured values below assume the source audio is already qu
   up to 16 bits use ALAC. Wider layouts use uncompressed 16-bit PCM for those inputs. Other types retain their
   native PCM format. Players must support the resulting audio codec and layout.
 
-On the M4 Pro (macOS 26, Core ML), the 36 mixed-length replies measured 1.650 pooled real-time factor
-under concurrent benchmark load. Starting immediately would have stalled in 34 replies. Waiting 10.182 s
-after the first MP4 covered all 36 measured timelines. These are finite, fully queued replies. A fixed
-buffer eventually runs out if rendering stays slower than playback on an open-ended stream.
+On the M4 Pro (macOS 26, Core ML), the original shared-host timing at `5e8a174` gave a
+pooled real-time factor of 1.650. Repeating the 36 replies on a quiet machine gave 0.897.
+With the motion correction at `b60d8b0`, pooled RTF was 0.902 against the 0.800 target.
+The first playable MP4 met its deadline on 36/36 natural replies and 32/32
+duration probes. 36/36 replies and 29/32 probes finished faster than playback.
+Immediate playback would have stalled on 15/36 replies. An extra 0.771 s after first playable
+covered all corrected natural timelines. [Measured gates and host loads](benchmarks/results/sentence-stream-m4.json)
 
-| Equal sentence duration | Extra delay covering all eight trials |
+| Equal sentence duration | Extra delay covering all eight corrected trials |
 |---|---:|
-| 1 s | 0.683 s |
-| 2 s | 1.313 s |
-| 3 s | 3.471 s |
-| 4 s | 1.165 s |
+| 1 s | 0.000 s |
+| 2 s | 0.000 s |
+| 3 s | 0.000 s |
+| 4 s | 0.000 s |
 
 Each trial used two consecutive pushes. The table rounds the longest measured delay **up** to the next
 millisecond. Compute the buffer for your own player from actual arrival times. At each arrival, subtract
@@ -241,7 +244,12 @@ is the minimum extra startup delay for that reply.
 
 The M2 Ultra (macOS 14.6, Core ML GPU) completed short 1 s and 2 s end-to-end probes with exact audio.
 Its pooled real-time factor was 0.868 versus 0.847 on the preceding stream implementation. On M4 Pro,
-two Mona Lisa clips missed the 40 dB minimum-frame gate. On a Windows RTX 3050 Ti (TensorRT 11.5),
+both Mona Lisa clips previously missed the 40 dB minimum-frame gate. At `b60d8b0`, all 1,712 decoded
+frames in the eight required clips matched whole-file main (`485a905`). The corrected stream
+preserves ordinary motion at quiet cuts and aligns audio-feature context to model windows.
+With the same four seconds of queued audio available, the model consumed 2.60–4.00 s of preview,
+extending into a second queued sentence at 40/80 cuts. Before the correction it used 1.38–3.31 s
+and crossed the next sentence boundary at 16/80 cuts. On a Windows RTX 3050 Ti (TensorRT 11.5),
 a one-second warm-up produced all 25 frames and exact PCM. Under CPU and GPU contention the subsequent
 scored reply timed out using the default deadline. Linux NVIDIA streaming throughput is unverified.
 Sentence streaming remains experimental.
