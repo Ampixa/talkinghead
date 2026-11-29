@@ -27,11 +27,17 @@ dependencies = [
     "coremltools>=8; sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Ampixa/talkinghead"
+Issues = "https://github.com/Ampixa/talkinghead/issues"
+Models = "https://huggingface.co/ampixa/talkinghead"
+
 [project.optional-dependencies]
 torch = ["torch>=2.1"]
 tensorrt = ["tensorrt", "torch>=2.1"]
 
 [project.scripts]
+talkinghead = "ampixa_talkinghead.cli:main"
 ampixa-talkinghead-web = "ampixa_talkinghead.web:main"
 
 [tool.setuptools.packages.find]
