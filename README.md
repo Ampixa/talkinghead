@@ -227,6 +227,19 @@ other builds. [ORT install guide](https://onnxruntime.ai/docs/install/) ·
 [CUDA compatibility](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html) ·
 [Intel's instructions for this OpenVINO release](https://github.com/intel/onnxruntime/releases/tag/v5.9)
 
+On Linux x86-64 with CPython 3.11, the same CUDA and OpenVINO versions have Linux wheels. The CUDA
+wheel installed on the GTX 1650 host, but training resumed before a clip finished. These Linux paths are
+experimental. For example, in an activated shell environment with its CUDA and cuDNN libraries available:
+
+```sh
+python -m pip install coloredlogs sympy
+python -m pip install --no-deps --target .ort-cuda onnxruntime-gpu==1.23.2
+PYTHONPATH="$PWD/.ort-cuda" python -c "from ampixa_talkinghead import device_report; print(device_report(renderer='onnx-cuda'))"
+```
+
+For OpenVINO, install `openvino==2025.4.1 onnxruntime-openvino==1.24.1` together into `.ort-openvino`
+and use that directory with `onnx-openvino-cpu` or `onnx-openvino-gpu`. [OpenVINO EP wheels](https://pypi.org/project/onnxruntime-openvino/1.24.1/#files) · [CUDA EP wheels](https://pypi.org/project/onnxruntime-gpu/1.23.2/#files)
+
 <!-- begin-onnx-qualification -->
 ### ONNX renderer qualification
 
@@ -240,15 +253,17 @@ M4 Pro comparisons use main’s full CPU default. The full-export row uses separ
 | M4 Pro | Core ML → ORT CPU | 8 | 8 | 112.8 | 2,363.1 | 34.42 | -0.014 / -0.074 | Fail |
 | M4 Pro · CPU only | PyTorch full → ORT CPU | 8 | 8 | 2,676.8 | 2,363.1 | 25.98 | +0.083 / -0.260 | Fail |
 | M4 Pro | Core ML → Core ML | 8 | 8 | 112.8 | 102.6 | identical | +0.000 / +0.000 | Pass |
-| M4 Pro · CPU only | PyTorch full → ORT CPU (full export) | 2 | 0 | 5,291.3 | 1,495.5 | 43.26 | — / — | Partial |
+| M4 Pro · CPU only | PyTorch full → ORT CPU (full export) | 8 | 8 | 2,676.8 | 1,488.7 | 33.69 | -0.015 / -0.067 | Fail |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CUDA | 8 | 8 | 84.2 | 1,000.5 | 43.90 | -0.002 / -0.060 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML | 8 | 8 | 84.2 | 113.1 | 43.83 | +0.008 / -0.064 | Pass |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT CPU | 2 | 0 | 97.4 | 2,012.0 | 43.84 | — / — | Partial |
 | RTX 3050 Ti / Ryzen 5 5600H | TensorRT → TensorRT | 8 | 8 | 84.2 | 93.6 | identical | +0.000 / +0.000 | Pass |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (clean install) | 8 | 8 | 84.2 | 119.0 | 43.86 | +0.008 / -0.046 | Pass |
+| RTX 3050 Ti / Ryzen 5 5600H | TensorRT → ORT DirectML (clean auto trial) | 8 | 8 | 84.2 | 276.3 | 43.86 | +0.008 / -0.046 | Pass |
 | M2 Ultra | Core ML → ORT CPU | 8 | 8 | 31.8 | 946.8 | 32.23 | -0.008 / -0.024 | Fail |
 
 Quality requires all eight video comparisons, 40 dB on every decoded frame, mean Δ LSE-C ≥ −0.1 and
-every clip Δ ≥ −0.3. Identical denotes zero decoded-frame error. Native speed is a separate requirement.
+every clip Δ ≥ −0.3. Identical denotes zero decoded-frame error. Native speed is a separate requirement. The eight-clip TensorRT run slowed by 11.1%. The first native repeat slowed by 17.2% and the second improved by 1.1%. Native speed parity remains unresolved.
 Both Mona Lisa clips missed 40 dB on the M4 Pro Core ML comparison. In the Nepali clip, raw ORT and
 Core ML decoder crops at frame 108 reached 53.22 dB while the decoded RGB frame reached only 34.42 dB.
 M2 Ultra clips ran at low priority in a disposable environment, with breaks between clips on the live host. M1/M2 base, AMD GPUs, Intel iGPUs
