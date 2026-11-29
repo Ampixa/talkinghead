@@ -119,7 +119,7 @@ class Avatar:
     follow the new audio; setup ~0.56 s per frame on M4 Pro; source frames are mirrored back and forth to cover the audio).
 
     detector: optional callable img_rgb -> (203, 2) crop landmarks (see detector.py). renderer: "auto" (default),
-    "realtime" or "full" (see renderers.py).
+    "realtime", "full" or an experimental "onnx" / "onnx-<provider>" choice (see renderers.py).
     """
 
     def __init__(self, source, detector=None, renderer="auto", network_backend="auto"):

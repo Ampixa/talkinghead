@@ -3,7 +3,7 @@
 Two renderers, several backends:
   realtime  slim warp + 2x channel-pruned decoder, distilled from the full renderer with a lip-sync loss
             Apple silicon -> Core ML; NVIDIA -> TensorRT (engines built from ONNX on first use, cached per GPU);
-            otherwise PyTorch (mps / cuda / cpu).
+            PyTorch (mps / cuda / cpu) fallback. ONNX Runtime providers can be selected explicitly.
   full      distilled warp + the original decoder, PyTorch. Higher quality, slower than real time except on big GPUs.
 
 Every renderer takes a batch of frames: f_s = list of B source volumes (1, 32, 16, 64, 64) float32 (the same object
@@ -504,7 +504,7 @@ def create(renderer="auto"):
 def device_report(seconds=2.0, renderer="realtime"):
     """Time the render networks on this machine with random inputs (model load / engine build not included;
     paste-back and video encoding run in a separate process during speak() and are not included either).
-    Returns {"tier": "realtime" | "offline", "backend", "renderer", "ms_per_frame", "device"}."""
+    Returns tier, backend, renderer, ms_per_frame, device and backend selection attempts."""
     render, backend = create(renderer)
     rng = np.random.default_rng(0)
     f_s = [rng.standard_normal((1, 32, 16, 64, 64)).astype(np.float32)] * render.batch
