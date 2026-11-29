@@ -74,9 +74,9 @@ avatar.speak("speech.wav", "out.mp4")           # render; returns the output pat
 avatar.speak("speech.wav", "out2.mp4", emotion="happy", head_motion=1.2, gestures="auto")
 ```
 
-- **Real time on Apple silicon**: render loop 36.5 ms/frame on M4 Pro and 39.9 ms/frame on M3 Pro (25 fps video).
-  See the measurements below for whole-call times on the bundled 8.5 s Nepali example.
-- **NVIDIA**: TensorRT render loop 40.0–44.4 ms/frame on an RTX 3050 Ti laptop GPU across recorded runs.
+- **Earlier Apple silicon benchmarks**: render loop 36.5 ms/frame on M4 Pro and 39.9 ms/frame on M3 Pro (25 fps video).
+  See the measurements below for whole-call times on the repository’s 8.5 s Nepali example.
+- **Earlier NVIDIA benchmarks**: TensorRT render loop 40.0–44.4 ms/frame on an RTX 3050 Ti laptop GPU across recorded runs.
 - **Small**: the real-time model set is a 172.9 MB download (Core ML) or 168 MB (ONNX for TensorRT); the full-quality set is 248 MB.
 - **Lip sync close to the original Ditto, not equal to it**: see [Measured](#measured) for what was measured on which build.
 
