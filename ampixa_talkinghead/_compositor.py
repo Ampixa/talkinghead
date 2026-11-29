@@ -164,20 +164,21 @@ class Compositor:
 
     def _feed(self, sources):
         try:
-            pickle.dump(sources, self.proc.stdin, protocol=pickle.HIGHEST_PROTOCOL)
-            while True:
-                job = self.jobs.get()
-                pickle.dump(job, self.proc.stdin, protocol=pickle.HIGHEST_PROTOCOL)
-                if job == "finish":
-                    self.proc.stdin.flush()  # parent is waiting for the MP4 acknowledgement
-                if job is None:
-                    break
-            self.proc.stdin.close()
-        except (BrokenPipeError, OSError) as e:  # child died; reported with its exit code by _check()
-            self.error = e
+            with self.proc.stdin as pipe:
+                pickle.dump(sources, pipe, protocol=pickle.HIGHEST_PROTOCOL)
+                while True:
+                    job = self.jobs.get()
+                    pickle.dump(job, pipe, protocol=pickle.HIGHEST_PROTOCOL)
+                    if job == "finish":
+                        pipe.flush()  # parent is waiting for the MP4 acknowledgement
+                    if job is None:
+                        break
+        except Exception as exc:
+            # Closing stdin also wakes a child waiting for a partially serialized job.
+            self.error = exc
 
     def _check(self):
-        if self.error is not None or self.proc.poll() not in (None, 0):
+        if self.error is not None or self.proc.poll() is not None:
             self.proc.wait()
             raise RuntimeError(f"compositor process failed (exit code {self.proc.returncode}, {self.error!r}); "
                                "its traceback is on stderr above")
@@ -204,22 +205,28 @@ class Compositor:
         self._put("finish")
         reply = self.proc.stdout.readline()
         if not reply:
-            raise RuntimeError(f"sentence compositor exited before completing MP4 (exit {self.proc.wait()})")
+            raise RuntimeError(f"sentence compositor exited before completing MP4 (exit {self.proc.wait()})") from self.error
         return float(reply)
 
     def abort(self):
-        self.proc.kill()
-        self.proc.wait()
-        try:
-            self.jobs.put_nowait(None)
-        except queue.Full:
-            # The feeder will hit the closed pipe on its next write.
-            pass
+        # The writer owns FFmpeg. Let it cancel and reap the encoder before
+        # removing its output directory, including on platforms with file locks.
+        while self.thread.is_alive():
+            try:
+                self.jobs.put(None, timeout=0.1)
+                break
+            except queue.Full:
+                continue
         self.thread.join()
+        self.proc.wait()
+        if self.proc.stdout is not None:
+            self.proc.stdout.close()
 
     def close(self):
         self._put(None)
         self.thread.join()
+        if self.proc.stdout is not None:
+            self.proc.stdout.close()
         if self.proc.wait() != 0 or self.error is not None:
             raise RuntimeError(f"compositor process failed (exit code {self.proc.returncode}, {self.error!r})")
 

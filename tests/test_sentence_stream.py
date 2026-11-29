@@ -143,3 +143,31 @@ def test_float_pcm_keeps_every_bit(avatar, cheap_images, tmp_path):
     path = tmp_path / "float.mp4"
     path.write_bytes(piece.mp4)
     assert pcm_bytes(path, "f32le") == pcm.tobytes()
+
+
+def test_encoder_failure_propagates_and_preserves_destination(avatar, cheap_images, tmp_path, monkeypatch):
+    import sys
+
+    out = tmp_path / "existing.mp4"
+    out.write_bytes(b"original")
+    stream = avatar.speak_stream(out)
+    monkeypatch.setattr(stream, "_encoder_command", lambda *args: [sys.executable, "-c", "raise SystemExit(4)"])
+    with pytest.raises(RuntimeError, match="compositor"):
+        stream.push(bytes(1280))
+    assert stream.closed and not stream.dir.exists()
+    assert out.read_bytes() == b"original"
+
+
+def test_abandoned_stream_reaps_writer(avatar, cheap_images):
+    import gc
+    import weakref
+
+    stream = avatar.speak_stream()
+    stream.push(bytes(1280))
+    proc, directory = stream.writer.proc, stream.dir
+    ref = weakref.ref(stream)
+    del stream
+    gc.collect()
+    assert ref() is None
+    assert proc.poll() is not None
+    assert not directory.exists()

@@ -14,6 +14,9 @@ def write_segment(stream, sources, putback, last, command):
         try:
             while True:
                 job = pickle.load(stream)
+                if job is None:
+                    proc.kill()
+                    return None  # Popen context waits for the encoder
                 if job == "finish":
                     break
                 if job != "hold":
@@ -44,6 +47,8 @@ def main():
     putback, last = PutBack(), None
     while (command := pickle.load(stream)) is not None:
         last = write_segment(stream, sources, putback, last, command)
+        if last is None:
+            return
 
 
 if __name__ == "__main__":

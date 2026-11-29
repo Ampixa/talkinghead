@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import weakref
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -141,6 +142,7 @@ class SentenceStream:
         self.samples = self.frames = self.pieces = 0
         self.audio_format = None
         self.writer = None
+        self._abort_writer = None
         with avatar._render_lock:
             self.motion = _SentenceMotion(avatar, emotion, seed)
             avatar._ensure_renderer()
@@ -207,6 +209,7 @@ class SentenceStream:
                     info = self.avatar.info
                     sources = [(info["img_rgb_lst"][0], info["M_c2o_lst"][0])] if info["is_image_flag"] else []
                     self.writer = Compositor(None, sources, sentences=True)
+                    self._abort_writer = weakref.finalize(self, self.writer.abort)
                 self.writer.start_segment(self._encoder_command(args, path))
                 motion, y = self.motion.advance(mono, rate, total)
                 controls = self._controls(y[-math.ceil(len(mono) * SR / rate):], n, rate)
@@ -241,6 +244,7 @@ class SentenceStream:
                 if not self.samples:
                     raise ValueError("cannot end an empty sentence stream")
                 self.writer.close()
+                self._abort_writer.detach()
                 self.writer = None
                 if self.out is not None:
                     self._join()
@@ -270,8 +274,8 @@ class SentenceStream:
             if not self.closed:
                 self.closed = True
                 try:
-                    if self.writer is not None:
-                        self.writer.abort()
+                    if self._abort_writer is not None:
+                        self._abort_writer()
                 finally:
                     self.writer = None
                     self.tmp.cleanup()
