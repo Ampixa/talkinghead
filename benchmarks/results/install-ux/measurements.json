@@ -1,0 +1,2161 @@
+{
+  "baseline": "41fa7b667e98abe4f0e3a900c714d39d276cb240",
+  "candidate": "a659e5f0a1685f8fcacc90f7d8e3fd7441341702",
+  "cli_error_handling": "505452464825ee74e592bbb295c1e678d9141b8e",
+  "install_branch_render_code": "91b729e5cb0a2c5c245ba11034c2cd1035e19d96",
+  "seed": 1,
+  "mouth_threshold": 0.12,
+  "mouth": [
+    {
+      "file": "face01.jpg",
+      "group": "examples",
+      "positive": true,
+      "ratio": 0.2425970435142517,
+      "sha256": "2304b14769e4da8d28684a35d2027dabbd20c4f6d55f12bbaa8afbaffdb91c62"
+    },
+    {
+      "file": "face02.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.0055326782166957855,
+      "sha256": "28ef6dc5bbc22929611b2773c8741b86166f3b92dda15cd038aa366a78ed4703"
+    },
+    {
+      "file": "face03.jpg",
+      "group": "examples",
+      "positive": true,
+      "ratio": 0.13276386260986328,
+      "sha256": "781f2064c1761a5d762a2fc9f29ce254f02f25197e30c7767640af4921646ab0"
+    },
+    {
+      "file": "face04.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.0028696199879050255,
+      "sha256": "5938c4f850e2682de94a0deb19483f5af99926457fbd6feecedd334d41c4129a"
+    },
+    {
+      "file": "face05.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.01642483100295067,
+      "sha256": "7b98777eeb1dc203e4b14f4f8e34b5c57e7377d8fd4c5aa242b674e4edf9fc93"
+    },
+    {
+      "file": "face06.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.003223300911486149,
+      "sha256": "bddf2aa030b8e295d948411a284695a6449f995553ce34f436260ce01dc4aa1f"
+    },
+    {
+      "file": "face07.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.0019012364791706204,
+      "sha256": "c754ab90089cf438383649ec0f14d011b1e512b849753855123d12d76ae424ce"
+    },
+    {
+      "file": "face08.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.00849465187638998,
+      "sha256": "9421132b6d4d3f50c8098aab5927af362969d9f8e6f5c4dfd5a2cabd791ee011"
+    },
+    {
+      "file": "face09.jpg",
+      "group": "examples",
+      "positive": true,
+      "ratio": 0.25339022278785706,
+      "sha256": "c66f206ebd9d75031a7e58c1fb37c7041e2ada2f1e86219dec0234107ff9d30f"
+    },
+    {
+      "file": "face10.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.09535639733076096,
+      "sha256": "26bde9140a1692040f6a7fad8abb9c7b4bacc64f9c038fe642ebd3039d17a4c1"
+    },
+    {
+      "file": "face11.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.10446155071258545,
+      "sha256": "ffb8f31a406557489b0e875aea237b3c222c98a836db093e46aa19679e511235"
+    },
+    {
+      "file": "face13.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.004407266620546579,
+      "sha256": "5a5f3ef002ffe2c78a87130f07e43604d9242ff3096ece16f19592e22d12a8ae"
+    },
+    {
+      "file": "face14.jpg",
+      "group": "examples",
+      "positive": true,
+      "ratio": 0.13202999532222748,
+      "sha256": "28211e76862079a34c03f37c8937bb03491f4e6031cc9e9ac4a3ca9870077e76"
+    },
+    {
+      "file": "face15.jpg",
+      "group": "examples",
+      "positive": false,
+      "ratio": 0.009895764291286469,
+      "sha256": "bcea616902cd7d1a4766247f2509935ca54fee3e1635b56711c7e7bdbd28c9a2"
+    },
+    {
+      "file": "000.jpg",
+      "group": "external",
+      "positive": false,
+      "ratio": 0.011532135307788849,
+      "sha256": "139235fca99dea4bb24c4ded05a7fe14dffb34ed66a261cfaa5f709b9d49d271",
+      "source": "https://commons.wikimedia.org/wiki/File:Alan_Bates_vintage_headshot_from_%22The_Entertainer%22_(1960).jpg",
+      "licence": "Public domain"
+    },
+    {
+      "file": "002.jpg",
+      "group": "external",
+      "positive": false,
+      "ratio": 0.0024284899700433016,
+      "sha256": "0ba1d02ecefb6abed78595f4755dfceb0181b33788db00334e1151d9bf3d045c",
+      "source": "https://commons.wikimedia.org/wiki/File:Ashlan_Chidester_Official_Photo_Headshot.png",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "file": "004.jpg",
+      "group": "external",
+      "positive": true,
+      "ratio": 0.11626522243022919,
+      "sha256": "66d622df40df8bb6fe3caeff890a544532cd4bbd08c089cb8045c281569aad54",
+      "source": "https://commons.wikimedia.org/wiki/File:Branden_Loera_Headshot.jpg",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "file": "008.jpg",
+      "group": "external",
+      "positive": true,
+      "ratio": 0.12972106039524078,
+      "sha256": "bd66efbaea7172f07c396a81b0c562a254aa3fe0f1c522b33ffce5265090e4e4",
+      "source": "https://commons.wikimedia.org/wiki/File:Bryan_V_Post.jpg",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "file": "009.jpg",
+      "group": "external",
+      "positive": false,
+      "ratio": 0.0059358724392950535,
+      "sha256": "22c3080a717d9b34c3ab56df06e330e008b6ce5740ccbe177b5c94104322176d",
+      "source": "https://commons.wikimedia.org/wiki/File:Corporate_Headshot_-_The_Headshot_Pro.jpg",
+      "licence": "CC BY-SA 4.0"
+    },
+    {
+      "file": "013.jpg",
+      "group": "external",
+      "positive": true,
+      "ratio": 0.2689867913722992,
+      "sha256": "8be667f0f8d09c4d6df986e376caa4367f6201ebaf1f627e0a4e85730ad083aa",
+      "source": "https://commons.wikimedia.org/wiki/File:%22_12_-_ITALY_-_Abarth_-_Girls_at_Bologna_Motorshow_2012_01.jpg",
+      "licence": "CC BY-SA 3.0 it"
+    },
+    {
+      "file": "014.jpg",
+      "group": "external",
+      "positive": true,
+      "ratio": 0.28530067205429077,
+      "sha256": "626d5e7a47fbb47df224f715a5b5fe3b86b26e2a20a9aab726595eaa49bb6c84",
+      "source": "https://commons.wikimedia.org/wiki/File:16%C2%AA_Mostra_de_Cinema_de_Tiradentes_(8405251537).jpg",
+      "licence": "CC BY-SA 2.0"
+    },
+    {
+      "file": "015.jpg",
+      "group": "external",
+      "positive": true,
+      "ratio": 0.17830343544483185,
+      "sha256": "4ab47b2af24d270b8166e0472ee894143636073fa1ace9ed7fb0dcf33d63fd05",
+      "source": "https://commons.wikimedia.org/wiki/File:Abiy_Ahmed_close-up_(cropped).jpeg",
+      "licence": "Public domain"
+    },
+    {
+      "file": "016.jpg",
+      "group": "external",
+      "positive": true,
+      "ratio": 0.1728227734565735,
+      "sha256": "1efd333955106255d00d29dbe0030965ed4d59949fd4cb79f2cac6547309c4f2",
+      "source": "https://commons.wikimedia.org/wiki/File:AmericaFerreraDIFFApr10.jpg",
+      "licence": "CC BY 2.0"
+    },
+    {
+      "file": "017.jpg",
+      "group": "external",
+      "positive": true,
+      "ratio": 0.1440347284078598,
+      "sha256": "ed41786cffc4e3013746e72dbd17c25c7650c381e0c9f09c2e547c73a96e3ead",
+      "source": "https://commons.wikimedia.org/wiki/File:Anne_Hathaway_at_Berlinale_2023_(close-up).jpg",
+      "licence": "CC BY-SA 3.0"
+    },
+    {
+      "file": "021.jpg",
+      "group": "external",
+      "positive": false,
+      "ratio": null,
+      "sha256": "8ec9f601e83a00bc0bba2553ad6833a089419d19523579e7dbf95c81255b48bd",
+      "source": "https://commons.wikimedia.org/wiki/File:Elderly_Gambian_woman_face_portrait.jpg",
+      "licence": "CC BY-SA 2.0"
+    },
+    {
+      "file": "030.jpg",
+      "group": "holdout",
+      "positive": false,
+      "ratio": 0.02848188392817974,
+      "sha256": "506d2bb50628a37d53e8b6da41c31c4746e0dc623535e74aef47538663f14350",
+      "source": "https://commons.wikimedia.org/wiki/File:Black_and_white_self-portrait_with_coke_bottle_glasses.jpg",
+      "licence": "CC BY-SA 2.0"
+    },
+    {
+      "file": "032.jpg",
+      "group": "holdout",
+      "positive": false,
+      "ratio": 0.009351815097033978,
+      "sha256": "a4ba92f994d547009978df3d15635246e0392d8db761bdca2d85be0d506e7446",
+      "source": "https://commons.wikimedia.org/wiki/File:Colorful,_portrait,_glasses,_man,_shades_Fortepan_1721.jpg",
+      "licence": "CC BY-SA 3.0"
+    },
+    {
+      "file": "033.jpg",
+      "group": "holdout",
+      "positive": true,
+      "ratio": 0.1754433512687683,
+      "sha256": "62e5dc29944b1ca514eaa5bed411918e0987815cd35c53c6856ae383bb312571",
+      "source": "https://commons.wikimedia.org/wiki/File:Alex_Beard_Portrait.jpg",
+      "licence": "CC BY-SA 3.0"
+    },
+    {
+      "file": "035.jpg",
+      "group": "holdout",
+      "positive": false,
+      "ratio": 0.09230648726224899,
+      "sha256": "8d31248401c86d9a5888e3048d46ca93884cfb3680b73e0ec5f0375cd2dc93ae",
+      "source": "https://commons.wikimedia.org/wiki/File:Charles_A._Beard,_half-length_portrait_LCCN2005690097.jpg",
+      "licence": "Public domain"
+    },
+    {
+      "file": "039.jpg",
+      "group": "holdout",
+      "positive": true,
+      "ratio": 0.1785229742527008,
+      "sha256": "ea0cdab0d533f22219eebd5d5150cdbac5d754a54ec86734d18f70fca8678fd1",
+      "source": "https://commons.wikimedia.org/wiki/File:Binod_Tamu_Ballu_Portrait_2024.jpg",
+      "licence": "CC0"
+    },
+    {
+      "file": "041.jpg",
+      "group": "holdout",
+      "positive": true,
+      "ratio": 0.12303347885608673,
+      "sha256": "604f57d6387120b1230d189ee8d4f9fd2e6ad4abd9c5a26ac4763bd604ac2bba",
+      "source": "https://commons.wikimedia.org/wiki/File:Joe_Biden_presidential_portrait.jpg",
+      "licence": "Public domain"
+    },
+    {
+      "file": "042.jpg",
+      "group": "holdout",
+      "positive": true,
+      "ratio": 0.14344549179077148,
+      "sha256": "52101f6a8fc7f70d1ed75722597332b9caff2f2b815c7ee62ce40ae43a320817",
+      "source": "https://commons.wikimedia.org/wiki/File:Kalpana_Chawla,_NASA_photo_portrait_in_orange_suit.jpg",
+      "licence": "Public domain"
+    },
+    {
+      "file": "055.jpg",
+      "group": "holdout",
+      "positive": true,
+      "ratio": 0.12165556102991104,
+      "sha256": "ff559d04c86c38eb8435307999806cd78bdfc9e7be877787c74c300ffec0739b",
+      "source": "https://commons.wikimedia.org/wiki/File:Donald_Trump_official_portrait.jpg",
+      "licence": "Public domain"
+    },
+    {
+      "file": "059.jpg",
+      "group": "holdout",
+      "positive": false,
+      "ratio": 0.002520828042179346,
+      "sha256": "b145aa83188a9a0360dc3af214d8e40c28870fb4cfcc9078faee8185ca3f41bc",
+      "source": "https://commons.wikimedia.org/wiki/File:((Rotem_Reshef_portrait_in_her_studio_-_side_view)).jpg",
+      "licence": "CC BY-SA 4.0"
+    }
+  ],
+  "devices": {
+    "M4 Pro": {
+      "candidate": {
+        "matrix": {
+          "face04_nepali_male_1": {
+            "baseline": {
+              "setup_s": 3.089,
+              "frames": 213,
+              "audio_motion_s": 32.98,
+              "render_s": 26.73,
+              "ms_per_frame": 124.7,
+              "backend": "coreml",
+              "wall_s": 112.01278087496758
+            },
+            "candidate": {
+              "setup_s": 1.473,
+              "frames": 213,
+              "audio_motion_s": 0.41,
+              "render_s": 23.94,
+              "ms_per_frame": 111.9,
+              "backend": "coreml",
+              "wall_s": 31.782013667048886
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face04_english_female_2": {
+            "baseline": {
+              "setup_s": 0.765,
+              "frames": 215,
+              "audio_motion_s": 2.8,
+              "render_s": 21.96,
+              "ms_per_frame": 101.4,
+              "backend": "coreml",
+              "wall_s": 31.061035540886223
+            },
+            "candidate": {
+              "setup_s": 1.266,
+              "frames": 215,
+              "audio_motion_s": 1.17,
+              "render_s": 29.24,
+              "ms_per_frame": 135.5,
+              "backend": "coreml",
+              "wall_s": 37.452512291958556
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face15_nepali_male_1": {
+            "baseline": {
+              "setup_s": 1.053,
+              "frames": 213,
+              "audio_motion_s": 2.67,
+              "render_s": 36.09,
+              "ms_per_frame": 165.7,
+              "backend": "coreml",
+              "wall_s": 49.392434125067666
+            },
+            "candidate": {
+              "setup_s": 2.142,
+              "frames": 213,
+              "audio_motion_s": 0.3,
+              "render_s": 24.86,
+              "ms_per_frame": 114.1,
+              "backend": "coreml",
+              "wall_s": 43.39381670812145
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face15_english_female_2": {
+            "baseline": {
+              "setup_s": 1.72,
+              "frames": 215,
+              "audio_motion_s": 5.75,
+              "render_s": 20.02,
+              "ms_per_frame": 92.3,
+              "backend": "coreml",
+              "wall_s": 36.21141133294441
+            },
+            "candidate": {
+              "setup_s": 1.734,
+              "frames": 215,
+              "audio_motion_s": 1.34,
+              "render_s": 14.94,
+              "ms_per_frame": 67.2,
+              "backend": "coreml",
+              "wall_s": 29.421801290940493
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face06_nepali_male_1": {
+            "baseline": {
+              "setup_s": 2.329,
+              "frames": 213,
+              "audio_motion_s": 4.07,
+              "render_s": 19.65,
+              "ms_per_frame": 90.8,
+              "backend": "coreml",
+              "wall_s": 35.588614457985386
+            },
+            "candidate": {
+              "setup_s": 2.351,
+              "frames": 213,
+              "audio_motion_s": 0.84,
+              "render_s": 15.07,
+              "ms_per_frame": 69.7,
+              "backend": "coreml",
+              "wall_s": 26.575940125156194
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face06_english_female_2": {
+            "baseline": {
+              "setup_s": 1.231,
+              "frames": 215,
+              "audio_motion_s": 3.55,
+              "render_s": 13.42,
+              "ms_per_frame": 61.3,
+              "backend": "coreml",
+              "wall_s": 23.53937370912172
+            },
+            "candidate": {
+              "setup_s": 2.806,
+              "frames": 215,
+              "audio_motion_s": 1.47,
+              "render_s": 19.22,
+              "ms_per_frame": 86.8,
+              "backend": "coreml",
+              "wall_s": 30.38790962519124
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "monalisa_nepali_male_1": {
+            "baseline": {
+              "setup_s": 1.331,
+              "frames": 213,
+              "audio_motion_s": 3.69,
+              "render_s": 22.4,
+              "ms_per_frame": 104.7,
+              "backend": "coreml",
+              "wall_s": 33.02420904207975
+            },
+            "candidate": {
+              "setup_s": 1.314,
+              "frames": 213,
+              "audio_motion_s": 0.91,
+              "render_s": 15.83,
+              "ms_per_frame": 73.4,
+              "backend": "coreml",
+              "wall_s": 24.144675791962072
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "monalisa_english_female_2": {
+            "baseline": {
+              "setup_s": 1.978,
+              "frames": 215,
+              "audio_motion_s": 3.83,
+              "render_s": 13.99,
+              "ms_per_frame": 62.9,
+              "backend": "coreml",
+              "wall_s": 25.795004250016063
+            },
+            "candidate": {
+              "setup_s": 1.85,
+              "frames": 215,
+              "audio_motion_s": 1.2,
+              "render_s": 14.95,
+              "ms_per_frame": 67.9,
+              "backend": "coreml",
+              "wall_s": 24.659709041938186
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          }
+        },
+        "syncnet": {
+          "face04_english_female_2": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.482577800750732,
+              "lse_d": 7.257058620452881,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.482577800750732,
+              "lse_d": 7.257058620452881,
+              "offset": 1
+            }
+          },
+          "face04_nepali_male_1": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.708049774169922,
+              "lse_d": 8.569501876831055,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.708049774169922,
+              "lse_d": 8.569501876831055,
+              "offset": 1
+            }
+          },
+          "face06_english_female_2": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.609477519989014,
+              "lse_d": 7.656582355499268,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.609477519989014,
+              "lse_d": 7.656582355499268,
+              "offset": 1
+            }
+          },
+          "face06_nepali_male_1": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.734554290771484,
+              "lse_d": 9.304656982421875,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.734554290771484,
+              "lse_d": 9.304656982421875,
+              "offset": 1
+            }
+          },
+          "face15_english_female_2": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.336206912994385,
+              "lse_d": 7.4930338859558105,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.336206912994385,
+              "lse_d": 7.4930338859558105,
+              "offset": 0
+            }
+          },
+          "face15_nepali_male_1": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.2574005126953125,
+              "lse_d": 8.381003379821777,
+              "offset": 0
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.2574005126953125,
+              "lse_d": 8.381003379821777,
+              "offset": 0
+            }
+          },
+          "gate": {
+            "mean_lse_c_delta": 0.0,
+            "minimum_lse_c_delta": 0.0,
+            "passes": true
+          },
+          "monalisa_english_female_2": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 214,
+              "lse_c": 6.13680362701416,
+              "lse_d": 6.736115455627441,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 214,
+              "lse_c": 6.13680362701416,
+              "lse_d": 6.736115455627441,
+              "offset": 1
+            }
+          },
+          "monalisa_nepali_male_1": {
+            "lse_c_delta": 0.0,
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.2619123458862305,
+              "lse_d": 8.001611709594727,
+              "offset": 1
+            },
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.2619123458862305,
+              "lse_d": 8.001611709594727,
+              "offset": 1
+            }
+          }
+        }
+      },
+      "branch": {
+        "matrix": {
+          "face04_nepali_male_1": {
+            "baseline": {
+              "setup_s": 3.089,
+              "frames": 213,
+              "audio_motion_s": 32.98,
+              "render_s": 26.73,
+              "ms_per_frame": 124.7,
+              "backend": "coreml",
+              "wall_s": 112.01278087496758
+            },
+            "branch": {
+              "setup_s": 2.677,
+              "frames": 213,
+              "audio_motion_s": 8.43,
+              "render_s": 15.92,
+              "ms_per_frame": 73.4,
+              "backend": "coreml",
+              "wall_s": 37.356911999871954
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face04_english_female_2": {
+            "baseline": {
+              "setup_s": 0.765,
+              "frames": 215,
+              "audio_motion_s": 2.8,
+              "render_s": 21.96,
+              "ms_per_frame": 101.4,
+              "backend": "coreml",
+              "wall_s": 31.061035540886223
+            },
+            "branch": {
+              "setup_s": 5.871,
+              "frames": 215,
+              "audio_motion_s": 13.63,
+              "render_s": 25.37,
+              "ms_per_frame": 116.6,
+              "backend": "coreml",
+              "wall_s": 61.092251959024
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face15_nepali_male_1": {
+            "baseline": {
+              "setup_s": 1.053,
+              "frames": 213,
+              "audio_motion_s": 2.67,
+              "render_s": 36.09,
+              "ms_per_frame": 165.7,
+              "backend": "coreml",
+              "wall_s": 49.392434125067666
+            },
+            "branch": {
+              "setup_s": 3.831,
+              "frames": 213,
+              "audio_motion_s": 6.51,
+              "render_s": 26.38,
+              "ms_per_frame": 121.6,
+              "backend": "coreml",
+              "wall_s": 47.934846125077456
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face15_english_female_2": {
+            "baseline": {
+              "setup_s": 1.72,
+              "frames": 215,
+              "audio_motion_s": 5.75,
+              "render_s": 20.02,
+              "ms_per_frame": 92.3,
+              "backend": "coreml",
+              "wall_s": 36.21141133294441
+            },
+            "branch": {
+              "setup_s": 4.162,
+              "frames": 215,
+              "audio_motion_s": 8.37,
+              "render_s": 21.88,
+              "ms_per_frame": 101.0,
+              "backend": "coreml",
+              "wall_s": 50.363496916834265
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face06_nepali_male_1": {
+            "baseline": {
+              "setup_s": 2.329,
+              "frames": 213,
+              "audio_motion_s": 4.07,
+              "render_s": 19.65,
+              "ms_per_frame": 90.8,
+              "backend": "coreml",
+              "wall_s": 35.588614457985386
+            },
+            "branch": {
+              "setup_s": 2.621,
+              "frames": 213,
+              "audio_motion_s": 6.4,
+              "render_s": 16.34,
+              "ms_per_frame": 76.2,
+              "backend": "coreml",
+              "wall_s": 32.76714208396152
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face06_english_female_2": {
+            "baseline": {
+              "setup_s": 1.231,
+              "frames": 215,
+              "audio_motion_s": 3.55,
+              "render_s": 13.42,
+              "ms_per_frame": 61.3,
+              "backend": "coreml",
+              "wall_s": 23.53937370912172
+            },
+            "branch": {
+              "setup_s": 1.478,
+              "frames": 215,
+              "audio_motion_s": 4.25,
+              "render_s": 17.59,
+              "ms_per_frame": 81.0,
+              "backend": "coreml",
+              "wall_s": 30.826157208997756
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "monalisa_nepali_male_1": {
+            "baseline": {
+              "setup_s": 1.331,
+              "frames": 213,
+              "audio_motion_s": 3.69,
+              "render_s": 22.4,
+              "ms_per_frame": 104.7,
+              "backend": "coreml",
+              "wall_s": 33.02420904207975
+            },
+            "branch": {
+              "setup_s": 1.879,
+              "frames": 213,
+              "audio_motion_s": 5.17,
+              "render_s": 21.42,
+              "ms_per_frame": 99.0,
+              "backend": "coreml",
+              "wall_s": 35.925130708143115
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "monalisa_english_female_2": {
+            "baseline": {
+              "setup_s": 1.978,
+              "frames": 215,
+              "audio_motion_s": 3.83,
+              "render_s": 13.99,
+              "ms_per_frame": 62.9,
+              "backend": "coreml",
+              "wall_s": 25.795004250016063
+            },
+            "branch": {
+              "setup_s": 2.472,
+              "frames": 215,
+              "audio_motion_s": 5.72,
+              "render_s": 19.7,
+              "ms_per_frame": 90.7,
+              "backend": "coreml",
+              "wall_s": 36.76819137507118
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          }
+        },
+        "syncnet": {
+          "face04_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.708049774169922,
+              "lse_d": 8.569501876831055,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 8.569501876831055,
+              "lse_c": 4.708049774169922,
+              "offset": 1,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "face04_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.482577800750732,
+              "lse_d": 7.257058620452881,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 7.257058620452881,
+              "lse_c": 5.482577800750732,
+              "offset": 1,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "face15_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.2574005126953125,
+              "lse_d": 8.381003379821777,
+              "offset": 0
+            },
+            "onnx": {
+              "lse_d": 8.381003379821777,
+              "lse_c": 5.2574005126953125,
+              "offset": 0,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "face15_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.336206912994385,
+              "lse_d": 7.4930338859558105,
+              "offset": 0
+            },
+            "onnx": {
+              "lse_d": 7.4930338859558105,
+              "lse_c": 5.336206912994385,
+              "offset": 0,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "face06_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.734554290771484,
+              "lse_d": 9.304656982421875,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 9.304656982421875,
+              "lse_c": 4.734554290771484,
+              "offset": 1,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "face06_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.609477519989014,
+              "lse_d": 7.656582355499268,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 7.656582355499268,
+              "lse_c": 5.609477519989014,
+              "offset": 1,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "monalisa_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.2619123458862305,
+              "lse_d": 8.001611709594727,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 8.001611709594727,
+              "lse_c": 5.2619123458862305,
+              "offset": 1,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "monalisa_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 6.13680362701416,
+              "lse_d": 6.736115455627441,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 6.736115455627441,
+              "lse_c": 6.13680362701416,
+              "offset": 1,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "gate": {
+            "mean_lse_c_delta": 0.0,
+            "minimum_lse_c_delta": 0.0,
+            "passes": true
+          }
+        }
+      }
+    },
+    "RTX 3050 Ti": {
+      "candidate": {
+        "matrix": {
+          "face04_nepali_male_1": {
+            "baseline": {
+              "setup_s": 14.273,
+              "frames": 213,
+              "audio_motion_s": 9.05,
+              "render_s": 20.06,
+              "ms_per_frame": 92.1,
+              "backend": "tensorrt",
+              "wall_s": 56.562000000005355
+            },
+            "candidate": {
+              "setup_s": 16.724,
+              "frames": 213,
+              "audio_motion_s": 3.5,
+              "render_s": 17.89,
+              "ms_per_frame": 82.0,
+              "backend": "tensorrt",
+              "wall_s": 45.265999999995984
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face04_english_female_2": {
+            "baseline": {
+              "setup_s": 14.46,
+              "frames": 215,
+              "audio_motion_s": 6.37,
+              "render_s": 21.82,
+              "ms_per_frame": 99.3,
+              "backend": "tensorrt",
+              "wall_s": 50.34399999999732
+            },
+            "candidate": {
+              "setup_s": 15.393,
+              "frames": 215,
+              "audio_motion_s": 3.12,
+              "render_s": 22.49,
+              "ms_per_frame": 101.0,
+              "backend": "tensorrt",
+              "wall_s": 49.23399999999674
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face15_nepali_male_1": {
+            "baseline": {
+              "setup_s": 22.476,
+              "frames": 213,
+              "audio_motion_s": 6.96,
+              "render_s": 21.38,
+              "ms_per_frame": 96.3,
+              "backend": "tensorrt",
+              "wall_s": 56.921000000002095
+            },
+            "candidate": {
+              "setup_s": 19.008,
+              "frames": 213,
+              "audio_motion_s": 3.18,
+              "render_s": 21.36,
+              "ms_per_frame": 94.7,
+              "backend": "tensorrt",
+              "wall_s": 50.703999999997905
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face15_english_female_2": {
+            "baseline": {
+              "setup_s": 15.082,
+              "frames": 215,
+              "audio_motion_s": 6.98,
+              "render_s": 8.86,
+              "ms_per_frame": 38.2,
+              "backend": "tensorrt",
+              "wall_s": 37.312000000005355
+            },
+            "candidate": {
+              "setup_s": 20.891,
+              "frames": 215,
+              "audio_motion_s": 6.06,
+              "render_s": 10.97,
+              "ms_per_frame": 45.1,
+              "backend": "tensorrt",
+              "wall_s": 45.65699999999197
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face06_nepali_male_1": {
+            "baseline": {
+              "setup_s": 18.838,
+              "frames": 213,
+              "audio_motion_s": 11.12,
+              "render_s": 30.43,
+              "ms_per_frame": 139.1,
+              "backend": "tensorrt",
+              "wall_s": 76.9210000000021
+            },
+            "candidate": {
+              "setup_s": 23.021,
+              "frames": 213,
+              "audio_motion_s": 3.23,
+              "render_s": 18.19,
+              "ms_per_frame": 82.8,
+              "backend": "tensorrt",
+              "wall_s": 50.96899999999732
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face06_english_female_2": {
+            "baseline": {
+              "setup_s": 16.651,
+              "frames": 215,
+              "audio_motion_s": 6.15,
+              "render_s": 38.33,
+              "ms_per_frame": 174.5,
+              "backend": "tensorrt",
+              "wall_s": 71.90599999998813
+            },
+            "candidate": {
+              "setup_s": 16.55,
+              "frames": 215,
+              "audio_motion_s": 3.11,
+              "render_s": 38.81,
+              "ms_per_frame": 177.2,
+              "backend": "tensorrt",
+              "wall_s": 70.25
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "monalisa_nepali_male_1": {
+            "baseline": {
+              "setup_s": 15.241,
+              "frames": 213,
+              "audio_motion_s": 7.58,
+              "render_s": 18.78,
+              "ms_per_frame": 84.6,
+              "backend": "tensorrt",
+              "wall_s": 47.73399999999674
+            },
+            "candidate": {
+              "setup_s": 15.064,
+              "frames": 213,
+              "audio_motion_s": 3.27,
+              "render_s": 44.25,
+              "ms_per_frame": 202.4,
+              "backend": "tensorrt",
+              "wall_s": 71.78100000000268
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "monalisa_english_female_2": {
+            "baseline": {
+              "setup_s": 14.229,
+              "frames": 215,
+              "audio_motion_s": 7.3,
+              "render_s": 24.67,
+              "ms_per_frame": 111.3,
+              "backend": "tensorrt",
+              "wall_s": 53.25
+            },
+            "candidate": {
+              "setup_s": 15.908,
+              "frames": 215,
+              "audio_motion_s": 3.29,
+              "render_s": 57.69,
+              "ms_per_frame": 262.7,
+              "backend": "tensorrt",
+              "wall_s": 87.5
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          }
+        },
+        "syncnet": {
+          "face04_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.604672431945801,
+              "lse_d": 8.566083908081055,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.604672431945801,
+              "lse_d": 8.566083908081055,
+              "offset": 1
+            },
+            "lse_c_delta": 0.0
+          },
+          "face04_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.434872627258301,
+              "lse_d": 7.263171195983887,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.434872627258301,
+              "lse_d": 7.263171195983887,
+              "offset": 1
+            },
+            "lse_c_delta": 0.0
+          },
+          "face15_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.27224063873291,
+              "lse_d": 8.414530754089355,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.27224063873291,
+              "lse_d": 8.414530754089355,
+              "offset": 0
+            },
+            "lse_c_delta": 0.0
+          },
+          "face15_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.253546237945557,
+              "lse_d": 7.55410623550415,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.253546237945557,
+              "lse_d": 7.55410623550415,
+              "offset": 0
+            },
+            "lse_c_delta": 0.0
+          },
+          "face06_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.7704267501831055,
+              "lse_d": 9.337471961975098,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.7704267501831055,
+              "lse_d": 9.337471961975098,
+              "offset": 0
+            },
+            "lse_c_delta": 0.0
+          },
+          "face06_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.554747104644775,
+              "lse_d": 7.726644992828369,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.554747104644775,
+              "lse_d": 7.726644992828369,
+              "offset": 1
+            },
+            "lse_c_delta": 0.0
+          },
+          "monalisa_nepali_male_1": {
+            "torch": {
+              "lse_d": 8.02614974975586,
+              "lse_c": 5.275365829467773,
+              "offset": 1,
+              "frames": 213
+            },
+            "onnx": {
+              "lse_d": 8.02614974975586,
+              "lse_c": 5.275365829467773,
+              "offset": 1,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "monalisa_english_female_2": {
+            "torch": {
+              "lse_d": 6.707265853881836,
+              "lse_c": 6.152473449707031,
+              "offset": 0,
+              "frames": 214
+            },
+            "onnx": {
+              "lse_d": 6.707265853881836,
+              "lse_c": 6.152473449707031,
+              "offset": 0,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "gate": {
+            "mean_lse_c_delta": 0.0,
+            "minimum_lse_c_delta": 0.0,
+            "passes": true
+          }
+        }
+      },
+      "branch": {
+        "matrix": {
+          "face04_nepali_male_1": {
+            "baseline": {
+              "setup_s": 14.273,
+              "frames": 213,
+              "audio_motion_s": 9.05,
+              "render_s": 20.06,
+              "ms_per_frame": 92.1,
+              "backend": "tensorrt",
+              "wall_s": 56.562000000005355
+            },
+            "branch": {
+              "setup_s": 14.933,
+              "frames": 213,
+              "audio_motion_s": 36.54,
+              "render_s": 18.86,
+              "ms_per_frame": 86.2,
+              "backend": "tensorrt",
+              "wall_s": 77.15600000000268
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face04_english_female_2": {
+            "baseline": {
+              "setup_s": 14.46,
+              "frames": 215,
+              "audio_motion_s": 6.37,
+              "render_s": 21.82,
+              "ms_per_frame": 99.3,
+              "backend": "tensorrt",
+              "wall_s": 50.34399999999732
+            },
+            "branch": {
+              "setup_s": 15.879,
+              "frames": 215,
+              "audio_motion_s": 6.73,
+              "render_s": 20.36,
+              "ms_per_frame": 92.6,
+              "backend": "tensorrt",
+              "wall_s": 48.79700000000594
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face15_nepali_male_1": {
+            "baseline": {
+              "setup_s": 22.476,
+              "frames": 213,
+              "audio_motion_s": 6.96,
+              "render_s": 21.38,
+              "ms_per_frame": 96.3,
+              "backend": "tensorrt",
+              "wall_s": 56.921000000002095
+            },
+            "branch": {
+              "setup_s": 15.154,
+              "frames": 213,
+              "audio_motion_s": 6.73,
+              "render_s": 18.98,
+              "ms_per_frame": 86.2,
+              "backend": "tensorrt",
+              "wall_s": 46.21800000000803
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face15_english_female_2": {
+            "baseline": {
+              "setup_s": 15.082,
+              "frames": 215,
+              "audio_motion_s": 6.98,
+              "render_s": 8.86,
+              "ms_per_frame": 38.2,
+              "backend": "tensorrt",
+              "wall_s": 37.312000000005355
+            },
+            "branch": {
+              "setup_s": 15.592,
+              "frames": 215,
+              "audio_motion_s": 6.7,
+              "render_s": 18.63,
+              "ms_per_frame": 83.8,
+              "backend": "tensorrt",
+              "wall_s": 46.07799999999406
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face06_nepali_male_1": {
+            "baseline": {
+              "setup_s": 18.838,
+              "frames": 213,
+              "audio_motion_s": 11.12,
+              "render_s": 30.43,
+              "ms_per_frame": 139.1,
+              "backend": "tensorrt",
+              "wall_s": 76.9210000000021
+            },
+            "branch": {
+              "setup_s": 15.845,
+              "frames": 213,
+              "audio_motion_s": 6.73,
+              "render_s": 18.67,
+              "ms_per_frame": 84.7,
+              "backend": "tensorrt",
+              "wall_s": 47.25
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "face06_english_female_2": {
+            "baseline": {
+              "setup_s": 16.651,
+              "frames": 215,
+              "audio_motion_s": 6.15,
+              "render_s": 38.33,
+              "ms_per_frame": 174.5,
+              "backend": "tensorrt",
+              "wall_s": 71.90599999998813
+            },
+            "branch": {
+              "setup_s": 13.533,
+              "frames": 215,
+              "audio_motion_s": 6.44,
+              "render_s": 24.94,
+              "ms_per_frame": 113.4,
+              "backend": "tensorrt",
+              "wall_s": 53.171999999991385
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "monalisa_nepali_male_1": {
+            "baseline": {
+              "setup_s": 15.241,
+              "frames": 213,
+              "audio_motion_s": 7.58,
+              "render_s": 18.78,
+              "ms_per_frame": 84.6,
+              "backend": "tensorrt",
+              "wall_s": 47.73399999999674
+            },
+            "branch": {
+              "setup_s": 13.336,
+              "frames": 213,
+              "audio_motion_s": 6.47,
+              "render_s": 18.64,
+              "ms_per_frame": 83.4,
+              "backend": "tensorrt",
+              "wall_s": 44.40700000000652
+            },
+            "psnr": {
+              "frames": 213,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          },
+          "monalisa_english_female_2": {
+            "baseline": {
+              "setup_s": 14.229,
+              "frames": 215,
+              "audio_motion_s": 7.3,
+              "render_s": 24.67,
+              "ms_per_frame": 111.3,
+              "backend": "tensorrt",
+              "wall_s": 53.25
+            },
+            "branch": {
+              "setup_s": 15.998,
+              "frames": 215,
+              "audio_motion_s": 7.6,
+              "render_s": 20.53,
+              "ms_per_frame": 91.3,
+              "backend": "tensorrt",
+              "wall_s": 50.39100000000326
+            },
+            "psnr": {
+              "frames": 215,
+              "global_db": 300.0,
+              "frame_mean_db": 300.0,
+              "frame_min_db": 300.0
+            }
+          }
+        },
+        "syncnet": {
+          "face04_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.604672431945801,
+              "lse_d": 8.566083908081055,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 8.566083908081055,
+              "lse_c": 4.604672431945801,
+              "offset": 1,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "face04_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.434872627258301,
+              "lse_d": 7.263171195983887,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 7.263171195983887,
+              "lse_c": 5.434872627258301,
+              "offset": 1,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "face15_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.27224063873291,
+              "lse_d": 8.414530754089355,
+              "offset": 0
+            },
+            "onnx": {
+              "lse_d": 8.414530754089355,
+              "lse_c": 5.27224063873291,
+              "offset": 0,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "face15_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.253546237945557,
+              "lse_d": 7.55410623550415,
+              "offset": 0
+            },
+            "onnx": {
+              "lse_d": 7.55410623550415,
+              "lse_c": 5.253546237945557,
+              "offset": 0,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "face06_nepali_male_1": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.7704267501831055,
+              "lse_d": 9.337471961975098,
+              "offset": 0
+            },
+            "onnx": {
+              "lse_d": 9.337471961975098,
+              "lse_c": 4.7704267501831055,
+              "offset": 0,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "face06_english_female_2": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.554747104644775,
+              "lse_d": 7.726644992828369,
+              "offset": 1
+            },
+            "onnx": {
+              "lse_d": 7.726644992828369,
+              "lse_c": 5.554747104644775,
+              "offset": 1,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "monalisa_nepali_male_1": {
+            "torch": {
+              "lse_d": 8.02614974975586,
+              "lse_c": 5.275365829467773,
+              "offset": 1,
+              "frames": 213
+            },
+            "onnx": {
+              "lse_d": 8.02614974975586,
+              "lse_c": 5.275365829467773,
+              "offset": 1,
+              "frames": 213
+            },
+            "lse_c_delta": 0.0
+          },
+          "monalisa_english_female_2": {
+            "torch": {
+              "lse_d": 6.707265853881836,
+              "lse_c": 6.152473449707031,
+              "offset": 0,
+              "frames": 214
+            },
+            "onnx": {
+              "lse_d": 6.707265853881836,
+              "lse_c": 6.152473449707031,
+              "offset": 0,
+              "frames": 214
+            },
+            "lse_c_delta": 0.0
+          },
+          "gate": {
+            "mean_lse_c_delta": 0.0,
+            "minimum_lse_c_delta": 0.0,
+            "passes": true
+          }
+        }
+      }
+    }
+  },
+  "weights": {
+    "mac": {
+      "common/defaults.json": {
+        "clean": "29b34cb72dbfef8278863f91a2b400dcf80a9c77bebcfbe0f04e98933245c530",
+        "gate": "29b34cb72dbfef8278863f91a2b400dcf80a9c77bebcfbe0f04e98933245c530",
+        "match": true
+      },
+      "common/defaults.npz": {
+        "clean": "a3782863b8a9137b609bda20c522c836c1e8a3cdc6d5207a420849cd4e22439f",
+        "gate": "a3782863b8a9137b609bda20c522c836c1e8a3cdc6d5207a420849cd4e22439f",
+        "match": true
+      },
+      "common/face_landmarker.task": {
+        "clean": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+        "gate": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+        "match": true
+      },
+      "coreml/decoder.mlpackage/Data/com.apple.CoreML/model.mlmodel": {
+        "clean": "23b0769067b9585e1bcb0b4a20f711fce9a99517fcf5721c02984364659d2432",
+        "gate": "23b0769067b9585e1bcb0b4a20f711fce9a99517fcf5721c02984364659d2432",
+        "match": true
+      },
+      "coreml/decoder.mlpackage/Data/com.apple.CoreML/weights/weight.bin": {
+        "clean": "c27f8bc0d1dad3dd7e68c6fdbbc26f5f856fcce28b05fa81a38591a09544fb49",
+        "gate": "c27f8bc0d1dad3dd7e68c6fdbbc26f5f856fcce28b05fa81a38591a09544fb49",
+        "match": true
+      },
+      "coreml/decoder.mlpackage/Manifest.json": {
+        "clean": "a8ce6397dc957cca07d36c5796d4bbd8b43d5d8d7f28e5e689cc2ee08837d3c7",
+        "gate": "a8ce6397dc957cca07d36c5796d4bbd8b43d5d8d7f28e5e689cc2ee08837d3c7",
+        "match": true
+      },
+      "coreml/decoder_ref.npz": {
+        "clean": "61008f528c09373ba9da7edfab567422d1166dcd64316c2ae58e9c633848a2f0",
+        "gate": "61008f528c09373ba9da7edfab567422d1166dcd64316c2ae58e9c633848a2f0",
+        "match": true
+      },
+      "coreml/warp.mlpackage/Data/com.apple.CoreML/model.mlmodel": {
+        "clean": "fd54e938b429358850494517dcb3fd7ff4c3197f5b28a145e3a875d6246ff9fc",
+        "gate": "fd54e938b429358850494517dcb3fd7ff4c3197f5b28a145e3a875d6246ff9fc",
+        "match": true
+      },
+      "coreml/warp.mlpackage/Data/com.apple.CoreML/weights/weight.bin": {
+        "clean": "b0b40301a6d5d1c12d8223f81f7dd77b1c7d7d43bb6337084a2c4620bcb7c18c",
+        "gate": "b0b40301a6d5d1c12d8223f81f7dd77b1c7d7d43bb6337084a2c4620bcb7c18c",
+        "match": true
+      },
+      "coreml/warp.mlpackage/Manifest.json": {
+        "clean": "f37b7655bc57b04c5686ec1c8ea2f0a14f0acfaf27a9c28dace9cc84b1c20b92",
+        "gate": "f37b7655bc57b04c5686ec1c8ea2f0a14f0acfaf27a9c28dace9cc84b1c20b92",
+        "match": true
+      },
+      "web/appearance.onnx": {
+        "clean": "c8e773cfde912cf852f7737c3ccf727a9af4c57da5eee8e8a75add11935f2401",
+        "gate": "c8e773cfde912cf852f7737c3ccf727a9af4c57da5eee8e8a75add11935f2401",
+        "match": true
+      },
+      "web/hubert_body.onnx": {
+        "clean": "d80ed0c8f61f47567ceddd7a1cb974b55abf5a9d35a789fe1a5aca3043d550d0",
+        "gate": "d80ed0c8f61f47567ceddd7a1cb974b55abf5a9d35a789fe1a5aca3043d550d0",
+        "match": true
+      },
+      "web/hubert_out.onnx": {
+        "clean": "1879b5c379f0de22596f8efd5f5edc89895baf634f2c369f328f621865b2f2a9",
+        "gate": "1879b5c379f0de22596f8efd5f5edc89895baf634f2c369f328f621865b2f2a9",
+        "match": true
+      },
+      "web/lmdm.onnx": {
+        "clean": "faa3d8d777f87c2c378862e26230581951289c8329c01ea8d8b3fcdf95b5ab5c",
+        "gate": "faa3d8d777f87c2c378862e26230581951289c8329c01ea8d8b3fcdf95b5ab5c",
+        "match": true
+      },
+      "web/motion_extractor.onnx": {
+        "clean": "346ad6bf7b8cd83b246db9813674934595c71bb6b895fbb7ee63f72bda5f0d7c",
+        "gate": "346ad6bf7b8cd83b246db9813674934595c71bb6b895fbb7ee63f72bda5f0d7c",
+        "match": true
+      },
+      "web/stitch.onnx": {
+        "clean": "6a1bca1fb68dce95ab665b071540b20feb46045d84ebd1a7c4c0c6786cc975d3",
+        "gate": "6a1bca1fb68dce95ab665b071540b20feb46045d84ebd1a7c4c0c6786cc975d3",
+        "match": true
+      }
+    },
+    "win": {
+      "common/appearance_extractor.pth": {
+        "clean": "b21fb83a6c26dc6236046332f42493c3010d4ba9fa13075b71e81430faf26f77",
+        "gate": "b21fb83a6c26dc6236046332f42493c3010d4ba9fa13075b71e81430faf26f77",
+        "match": true
+      },
+      "common/defaults.json": {
+        "clean": "29b34cb72dbfef8278863f91a2b400dcf80a9c77bebcfbe0f04e98933245c530",
+        "gate": "29b34cb72dbfef8278863f91a2b400dcf80a9c77bebcfbe0f04e98933245c530",
+        "match": true
+      },
+      "common/defaults.npz": {
+        "clean": "a3782863b8a9137b609bda20c522c836c1e8a3cdc6d5207a420849cd4e22439f",
+        "gate": "a3782863b8a9137b609bda20c522c836c1e8a3cdc6d5207a420849cd4e22439f",
+        "match": true
+      },
+      "common/face_landmarker.task": {
+        "clean": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+        "gate": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+        "match": true
+      },
+      "common/hubert_student.pt": {
+        "clean": "36c37fe70fb05ff0d9e67f593369424b3d1d91abb55764950d4be9b7640cf8c3",
+        "gate": "36c37fe70fb05ff0d9e67f593369424b3d1d91abb55764950d4be9b7640cf8c3",
+        "match": true
+      },
+      "common/lmdm_student.pt": {
+        "clean": "a9b5515bc5e71fa44f4c979ba0ce770ee5306f95e3a3fa1a34395073cccf08c5",
+        "gate": "a9b5515bc5e71fa44f4c979ba0ce770ee5306f95e3a3fa1a34395073cccf08c5",
+        "match": true
+      },
+      "common/motion_extractor.pth": {
+        "clean": "7fa353a482119139f17c23a2a671ae0a27e5e80760f2ea497e00d13f82755914",
+        "gate": "7fa353a482119139f17c23a2a671ae0a27e5e80760f2ea497e00d13f82755914",
+        "match": true
+      },
+      "common/stitch_network.pth": {
+        "clean": "f15e41dbd13226d1cff13317fb8f80350d246d04019e8784fe309c2cf7d0306c",
+        "gate": "f15e41dbd13226d1cff13317fb8f80350d246d04019e8784fe309c2cf7d0306c",
+        "match": true
+      },
+      "full/decoder.pth": {
+        "clean": "2d5dd8a9a86f8564f2a3d8fb050c1364b2ce852501598944dee85a0d1d633332",
+        "gate": "2d5dd8a9a86f8564f2a3d8fb050c1364b2ce852501598944dee85a0d1d633332",
+        "match": true
+      },
+      "full/warp_student.pt": {
+        "clean": "2a65f22ff51a55e91d7b22b0358e8fa712fefe741fcd6d3966f434ba4a1bf98d",
+        "gate": "2a65f22ff51a55e91d7b22b0358e8fa712fefe741fcd6d3966f434ba4a1bf98d",
+        "match": true
+      },
+      "onnx/decoder_b4.onnx": {
+        "clean": "16cc373400a0c3f5e114dee8ab9d08acd14d7ce95bb31ce9b57eefba4d8a9df4",
+        "gate": "16cc373400a0c3f5e114dee8ab9d08acd14d7ce95bb31ce9b57eefba4d8a9df4",
+        "match": true
+      },
+      "onnx/warp_b1.onnx": {
+        "clean": "edaec6024525e993ff0f02d20dee9350c272f1754437490b3b3d35f20a02b995",
+        "gate": "edaec6024525e993ff0f02d20dee9350c272f1754437490b3b3d35f20a02b995",
+        "match": true
+      }
+    }
+  },
+  "framehash": {
+    "M4 Pro": {
+      "face04_nepali_male_1": {
+        "baseline": {
+          "frames": 213,
+          "sha256_of_framehash_records": "43597ab6c9cb225199859ca91d3deb73da732d599e4053aabe48f68a363eb652"
+        },
+        "candidate": {
+          "frames": 213,
+          "sha256_of_framehash_records": "43597ab6c9cb225199859ca91d3deb73da732d599e4053aabe48f68a363eb652"
+        },
+        "branch": {
+          "frames": 213,
+          "sha256_of_framehash_records": "43597ab6c9cb225199859ca91d3deb73da732d599e4053aabe48f68a363eb652"
+        }
+      },
+      "face04_english_female_2": {
+        "baseline": {
+          "frames": 215,
+          "sha256_of_framehash_records": "c35a7f52aa96cb4f5595f2531d65ca89bb2416717950d6c353bdf4bb237b5a34"
+        },
+        "candidate": {
+          "frames": 215,
+          "sha256_of_framehash_records": "c35a7f52aa96cb4f5595f2531d65ca89bb2416717950d6c353bdf4bb237b5a34"
+        },
+        "branch": {
+          "frames": 215,
+          "sha256_of_framehash_records": "c35a7f52aa96cb4f5595f2531d65ca89bb2416717950d6c353bdf4bb237b5a34"
+        }
+      },
+      "face15_nepali_male_1": {
+        "baseline": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7aec84681c2a817445b6b3b2a6f7aa44644571856896bb57d52f519d54e81105"
+        },
+        "candidate": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7aec84681c2a817445b6b3b2a6f7aa44644571856896bb57d52f519d54e81105"
+        },
+        "branch": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7aec84681c2a817445b6b3b2a6f7aa44644571856896bb57d52f519d54e81105"
+        }
+      },
+      "face15_english_female_2": {
+        "baseline": {
+          "frames": 215,
+          "sha256_of_framehash_records": "a7d7e9330bf096f25bd6888d4026c0108c34d6759a862a114ce777d70d8e85b7"
+        },
+        "candidate": {
+          "frames": 215,
+          "sha256_of_framehash_records": "a7d7e9330bf096f25bd6888d4026c0108c34d6759a862a114ce777d70d8e85b7"
+        },
+        "branch": {
+          "frames": 215,
+          "sha256_of_framehash_records": "a7d7e9330bf096f25bd6888d4026c0108c34d6759a862a114ce777d70d8e85b7"
+        }
+      },
+      "face06_nepali_male_1": {
+        "baseline": {
+          "frames": 213,
+          "sha256_of_framehash_records": "6a4a21869a329064ad90735712fd1946afb19acec3652e56b46fa02b98f17067"
+        },
+        "candidate": {
+          "frames": 213,
+          "sha256_of_framehash_records": "6a4a21869a329064ad90735712fd1946afb19acec3652e56b46fa02b98f17067"
+        },
+        "branch": {
+          "frames": 213,
+          "sha256_of_framehash_records": "6a4a21869a329064ad90735712fd1946afb19acec3652e56b46fa02b98f17067"
+        }
+      },
+      "face06_english_female_2": {
+        "baseline": {
+          "frames": 215,
+          "sha256_of_framehash_records": "481fff2aeffef7be822eae72a42aed57dc7672ca0ccea698ee8a723b9bf30f78"
+        },
+        "candidate": {
+          "frames": 215,
+          "sha256_of_framehash_records": "481fff2aeffef7be822eae72a42aed57dc7672ca0ccea698ee8a723b9bf30f78"
+        },
+        "branch": {
+          "frames": 215,
+          "sha256_of_framehash_records": "481fff2aeffef7be822eae72a42aed57dc7672ca0ccea698ee8a723b9bf30f78"
+        }
+      },
+      "monalisa_nepali_male_1": {
+        "baseline": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7e0f59ddcf3781b8ad70b650e07541db17dfb0bbe5f6684f728c1b50f420f5b4"
+        },
+        "candidate": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7e0f59ddcf3781b8ad70b650e07541db17dfb0bbe5f6684f728c1b50f420f5b4"
+        },
+        "branch": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7e0f59ddcf3781b8ad70b650e07541db17dfb0bbe5f6684f728c1b50f420f5b4"
+        }
+      },
+      "monalisa_english_female_2": {
+        "baseline": {
+          "frames": 215,
+          "sha256_of_framehash_records": "207287c3ca0e20bb0b74ffaaca9ee7878938d6b61bea1b54b5ce3f3707a2b69d"
+        },
+        "candidate": {
+          "frames": 215,
+          "sha256_of_framehash_records": "207287c3ca0e20bb0b74ffaaca9ee7878938d6b61bea1b54b5ce3f3707a2b69d"
+        },
+        "branch": {
+          "frames": 215,
+          "sha256_of_framehash_records": "207287c3ca0e20bb0b74ffaaca9ee7878938d6b61bea1b54b5ce3f3707a2b69d"
+        }
+      }
+    },
+    "RTX 3050 Ti": {
+      "face04_nepali_male_1": {
+        "baseline": {
+          "frames": 213,
+          "sha256_of_framehash_records": "2814aa27c9d3bcca5146d366b7a3605c8d525cf7f610dd2f332eaab09f874767"
+        },
+        "candidate": {
+          "frames": 213,
+          "sha256_of_framehash_records": "2814aa27c9d3bcca5146d366b7a3605c8d525cf7f610dd2f332eaab09f874767"
+        },
+        "branch": {
+          "frames": 213,
+          "sha256_of_framehash_records": "2814aa27c9d3bcca5146d366b7a3605c8d525cf7f610dd2f332eaab09f874767"
+        }
+      },
+      "face04_english_female_2": {
+        "baseline": {
+          "frames": 215,
+          "sha256_of_framehash_records": "11a2ef39975d98fe693989ac33b455a6af470a1678a560dcf90e215af3000341"
+        },
+        "candidate": {
+          "frames": 215,
+          "sha256_of_framehash_records": "11a2ef39975d98fe693989ac33b455a6af470a1678a560dcf90e215af3000341"
+        },
+        "branch": {
+          "frames": 215,
+          "sha256_of_framehash_records": "11a2ef39975d98fe693989ac33b455a6af470a1678a560dcf90e215af3000341"
+        }
+      },
+      "face15_nepali_male_1": {
+        "baseline": {
+          "frames": 213,
+          "sha256_of_framehash_records": "27c062efaf7a4cc7b804defb8d29a39eb151e448b33b9a4dc89af6f3129dbfb5"
+        },
+        "candidate": {
+          "frames": 213,
+          "sha256_of_framehash_records": "27c062efaf7a4cc7b804defb8d29a39eb151e448b33b9a4dc89af6f3129dbfb5"
+        },
+        "branch": {
+          "frames": 213,
+          "sha256_of_framehash_records": "27c062efaf7a4cc7b804defb8d29a39eb151e448b33b9a4dc89af6f3129dbfb5"
+        }
+      },
+      "face15_english_female_2": {
+        "baseline": {
+          "frames": 215,
+          "sha256_of_framehash_records": "e5f0ebc2f069f54c8f589ef44aaa85233da7a1117f6de48085ee92593f47b7cf"
+        },
+        "candidate": {
+          "frames": 215,
+          "sha256_of_framehash_records": "e5f0ebc2f069f54c8f589ef44aaa85233da7a1117f6de48085ee92593f47b7cf"
+        },
+        "branch": {
+          "frames": 215,
+          "sha256_of_framehash_records": "e5f0ebc2f069f54c8f589ef44aaa85233da7a1117f6de48085ee92593f47b7cf"
+        }
+      },
+      "face06_nepali_male_1": {
+        "baseline": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7e65b6f1df4b71987789ab434ef46fce12ff67d926564bc2a5c17e6df07c7f65"
+        },
+        "candidate": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7e65b6f1df4b71987789ab434ef46fce12ff67d926564bc2a5c17e6df07c7f65"
+        },
+        "branch": {
+          "frames": 213,
+          "sha256_of_framehash_records": "7e65b6f1df4b71987789ab434ef46fce12ff67d926564bc2a5c17e6df07c7f65"
+        }
+      },
+      "face06_english_female_2": {
+        "baseline": {
+          "frames": 215,
+          "sha256_of_framehash_records": "37ed8bd04075b8ee3b93e74454e5d68c2366c9044258f3db7432eea4dce0f2aa"
+        },
+        "candidate": {
+          "frames": 215,
+          "sha256_of_framehash_records": "37ed8bd04075b8ee3b93e74454e5d68c2366c9044258f3db7432eea4dce0f2aa"
+        },
+        "branch": {
+          "frames": 215,
+          "sha256_of_framehash_records": "37ed8bd04075b8ee3b93e74454e5d68c2366c9044258f3db7432eea4dce0f2aa"
+        }
+      },
+      "monalisa_nepali_male_1": {
+        "baseline": {
+          "frames": 213,
+          "sha256_of_framehash_records": "a6aac0d97d0751a7d1323064a944fdf49cc96f85e49840f726c4a4ce1b74c31b"
+        },
+        "candidate": {
+          "frames": 213,
+          "sha256_of_framehash_records": "a6aac0d97d0751a7d1323064a944fdf49cc96f85e49840f726c4a4ce1b74c31b"
+        },
+        "branch": {
+          "frames": 213,
+          "sha256_of_framehash_records": "a6aac0d97d0751a7d1323064a944fdf49cc96f85e49840f726c4a4ce1b74c31b"
+        }
+      },
+      "monalisa_english_female_2": {
+        "baseline": {
+          "frames": 215,
+          "sha256_of_framehash_records": "35582ddf3971d4febfa0fb17929a6073e37a40390e16b9e19a164b65de1e54af"
+        },
+        "candidate": {
+          "frames": 215,
+          "sha256_of_framehash_records": "35582ddf3971d4febfa0fb17929a6073e37a40390e16b9e19a164b65de1e54af"
+        },
+        "branch": {
+          "frames": 215,
+          "sha256_of_framehash_records": "35582ddf3971d4febfa0fb17929a6073e37a40390e16b9e19a164b65de1e54af"
+        }
+      }
+    }
+  },
+  "installs": [
+    {
+      "device": "M4 Pro \u00b7 macOS 26.5.2",
+      "method": "uv tool",
+      "backend": "coreml",
+      "frames": 215,
+      "ms_per_frame": 92.0
+    },
+    {
+      "device": "M4 Pro \u00b7 macOS 26.5.2",
+      "method": "uv tool, README pin",
+      "backend": "coreml",
+      "frames": 215,
+      "ms_per_frame": 66.5
+    },
+    {
+      "device": "M4 Pro \u00b7 macOS 26.5.2",
+      "method": "fresh venv",
+      "backend": "coreml",
+      "frames": 215,
+      "ms_per_frame": 107.1
+    },
+    {
+      "device": "M4 Pro \u00b7 macOS 26.5.2",
+      "method": "pipx",
+      "backend": "coreml",
+      "frames": 215,
+      "ms_per_frame": 93.3
+    },
+    {
+      "device": "M4 Pro \u00b7 macOS 26.5.2",
+      "method": "built wheel, fresh venv",
+      "backend": "coreml",
+      "frames": 215,
+      "ms_per_frame": 62.3
+    },
+    {
+      "device": "M2 Ultra \u00b7 macOS 14.6",
+      "method": "fresh venv",
+      "backend": "coreml",
+      "frames": 215,
+      "ms_per_frame": 43.5
+    },
+    {
+      "device": "M2 Ultra \u00b7 macOS 14.6",
+      "method": "uv tool, README pin",
+      "backend": "coreml",
+      "frames": 215,
+      "ms_per_frame": 44.0
+    },
+    {
+      "device": "Ryzen 5 5600H \u00b7 Windows",
+      "method": "fresh venv, [torch]",
+      "backend": "torch-cpu",
+      "frames": 215,
+      "ms_per_frame": 6371.0
+    },
+    {
+      "device": "RTX 3050 Ti \u00b7 Windows",
+      "method": "fresh venv, [tensorrt]",
+      "backend": "tensorrt",
+      "frames": 215,
+      "ms_per_frame": 146.0
+    },
+    {
+      "device": "Ryzen 5 5600H \u00b7 Windows",
+      "method": "uv tool, [torch]",
+      "backend": "torch-cpu",
+      "frames": 215,
+      "ms_per_frame": 8432.1
+    },
+    {
+      "device": "RTX 3050 Ti \u00b7 Windows",
+      "method": "uv tool, [tensorrt]",
+      "backend": "tensorrt",
+      "frames": 215,
+      "ms_per_frame": 36.6
+    },
+    {
+      "device": "GTX 1650 host \u00b7 Ubuntu",
+      "method": "skipped: active compute workload"
+    }
+  ],
+  "packaging_and_docs": "d4bbb21",
+  "readme_source_pin": "887c7fc0581cd58ec68ab5f3951722befa861109",
+  "clean_trt_examples": {
+    "warm_venv": {
+      "psnr": {
+        "frames": 215,
+        "global_db": 46.562275763325395,
+        "frame_mean_db": 46.584765638981274,
+        "frame_min_db": 45.38395880641512
+      },
+      "sync": {
+        "baseline": {
+          "frames": 214,
+          "lse_c": 5.253546237945557,
+          "lse_d": 7.55410623550415,
+          "offset": 0
+        },
+        "installed": {
+          "lse_d": 7.533080577850342,
+          "lse_c": 5.2644171714782715,
+          "offset": 0,
+          "frames": 214
+        },
+        "delta": 0.010870933532714844
+      }
+    },
+    "cold_tool": {
+      "psnr": {
+        "frames": 215,
+        "global_db": 46.50084825288157,
+        "frame_mean_db": 46.52321571340993,
+        "frame_min_db": 45.36771838318654
+      },
+      "sync": {
+        "baseline": {
+          "frames": 214,
+          "lse_c": 5.253546237945557,
+          "lse_d": 7.55410623550415,
+          "offset": 0
+        },
+        "installed": {
+          "lse_d": 7.5418171882629395,
+          "lse_c": 5.274911403656006,
+          "offset": 0,
+          "frames": 214
+        },
+        "delta": 0.02136516571044922
+      }
+    }
+  },
+  "deviations": "The acceleration candidate is a sibling of main; its test export included main\u2019s issue #2 compatibility fix. Windows ran the same Ditto scorer and weights with a native interpreter and four CPU threads. The first Windows scorer run exited with 0xC0000005 on the seventh pair; completed pairs were retained and every remaining video was scored separately. The initial Windows CPU tool run ended after 15 frames with WinError 32, and the initial private TensorRT engine build failed with LLVM out of memory. Both isolated tool retries subsequently completed. The venv TensorRT smoke test used existing engines; the tool retry built new ones. The Apple numerical matrix used the measured local primary weights and the Windows matrix its native cache; directly downloaded assets matched, with per-file hashes in the data. Windows Git installation needed a retry after a transport failure. The Ubuntu GPU was initially busy, and later its 12 logical CPUs had zero idle capacity. M1 was unavailable. The gate ran under shared load. M4 median whole-process time increased from 34.31 to 37.06 seconds while the preregistered render-loop metric passed. Raw per-case times are provided.",
+  "decision": "The install branch passed the eight-case pixel, lip-sync and render-loop speed gates on the M4 Pro and RTX 3050 Ti. The isolated CLI rendered the packaged demo on both Apple machines, Windows CPU and Windows TensorRT. Linux CPU remains experimental pending an idle host. The owner\u2019s acceleration commit was excluded because its cache accepted incorrect weights and its RTX median exceeded main by 0.05 ms/frame."
+}

@@ -1,0 +1,1734 @@
+[mac-tool]
+Resolved 66 packages in 1.93s
+   Updating https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+    Updated https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+   Building ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96
+      Built ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96
+Prepared 66 packages in 9.46s
+Installed 66 packages in 290ms
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + audioread==3.1.0
+ + cattrs==26.2.1
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.3.3
+ + coremltools==9.0
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pyaml==26.7.0
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Installed 2 executables: ampixa-talkinghead-web, talkinghead
+warning: `$SCRATCH/bin` is not on your PATH. To use installed tools, run `export PATH="$SCRATCH/bin:$PATH"` or `uv tool update-shell`.
+Rendering face15.jpg with english_female_2.wav...
+W0000 00:00:1795947975.577454 78904217 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795947975.653812 78904221 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795947975.682189 78904221 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[h264_videotoolbox @ 0x15a7051f0] Color range not set for yuv420p. Using MPEG range.
+hello.mp4 (215 frames, coreml, 92.0 ms/frame)
+{
+    "programs": [
+    ],
+    "stream_groups": [
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "8.600000",
+            "nb_read_frames": "215"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "8.580000",
+            "nb_read_frames": "135"
+        }
+    ]
+}
+
+[mac-pinned]
+Resolved 66 packages in 449ms
+   Updating https://github.com/Ampixa/talkinghead.git (887c7fc0581cd58ec68ab5f3951722befa861109)
+    Updated https://github.com/Ampixa/talkinghead.git (887c7fc0581cd58ec68ab5f3951722befa861109)
+   Building ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109
+      Built ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109
+Prepared 1 package in 3.17s
+Installed 66 packages in 517ms
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109)
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + audioread==3.1.0
+ + cattrs==26.2.1
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.3.3
+ + coremltools==9.0
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pyaml==26.7.0
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Installed 2 executables: ampixa-talkinghead-web, talkinghead
+warning: `$SCRATCH/final-mac-bin` is not on your PATH. To use installed tools, run `export PATH="$SCRATCH/final-mac-bin:$PATH"` or `uv tool update-shell`.
+Rendering face15.jpg with english_female_2.wav...
+W0000 00:00:1795952577.145857 79788039 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795952577.182355 79788047 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795952577.260391 79788051 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[h264_videotoolbox @ 0x1227051f0] Color range not set for yuv420p. Using MPEG range.
+pinned.mp4 (215 frames, coreml, 66.5 ms/frame)
+ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers
+  built with Apple clang version 13.1.6 (clang-1316.0.21.2.5)
+  configuration: --prefix=/Volumes/tempdisk/sw --extra-cflags=-fno-stack-check --arch=arm64 --cc=/usr/bin/clang --enable-gpl --enable-libvmaf --enable-libopenjpeg --enable-libopus --enable-libmp3lame --enable-libx264 --enable-libx265 --enable-libvvenc --enable-libvpx --enable-libwebp --enable-libass --enable-libfreetype --enable-fontconfig --enable-libtheora --enable-libvorbis --enable-libsnappy --enable-libaom --enable-libvidstab --enable-libzimg --enable-libsvtav1 --enable-libharfbuzz --enable-libkvazaar --pkg-config-flags=--static --enable-ffplay --enable-neon --enable-runtime-cpudetect --disable-indev=qtkit --disable-indev=x11grab_xcb
+  libavutil      61.  1.100 / 61.  1.100
+  libavcodec     63.  1.100 / 63.  1.100
+  libavformat    63.  1.100 / 63.  1.100
+  libavdevice    63.  1.100 / 63.  1.100
+  libavfilter    12.  1.100 / 12.  1.100
+  libswscale     10.  1.100 / 10.  1.100
+  libswresample   7.  1.100 /  7.  1.100
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'pinned.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.100
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+  Duration: 00:00:08.60, start: 0.000000, bitrate: 7631 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 852x1280, 7561 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.100 h264_videotoolbox
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 16000 Hz, mono, fltp, 65 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+  Stream #0:1 -> #0:1 (aac (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+    encoder         : Lavf63.1.100
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 852x1280, q=2-31, 200 kb/s, 25 fps, 25 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.100 wrapped_avframe
+      handler_name    : VideoHandler
+  Stream #0:1(und): Audio: pcm_s16le, 16000 Hz, mono, s16, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.100 pcm_s16le
+      handler_name    : SoundHandler
+[out#0/null @ 0x60000315c180] video:89KiB audio:268KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  215 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.60 bitrate=N/A speed=72.8x elapsed=0:00:00.11
+decoded video frames: 215 changing transitions: 214 mean adjacent RGB absolute difference: 1.23178
+
+[mac-venv]
+Using CPython 3.11.15
+Creating virtual environment at: $SCRATCH/fresh
+Activate with: source $SCRATCH/fresh/bin/activate
+Using Python 3.11.15 environment at: $SCRATCH/fresh
+Resolved 66 packages in 99ms
+Installed 66 packages in 378ms
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + audioread==3.1.0
+ + cattrs==26.2.1
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.3.3
+ + coremltools==9.0
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pyaml==26.7.0
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Rendering face15.jpg with english_female_2.wav...
+W0000 00:00:1795948173.713206 78924844 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795948173.725347 78924848 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795948173.733273 78924849 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[h264_videotoolbox @ 0x137805040] Color range not set for yuv420p. Using MPEG range.
+hello.mp4 (215 frames, coreml, 107.1 ms/frame)
+{
+    "programs": [
+    ],
+    "stream_groups": [
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "8.600000",
+            "nb_read_frames": "215"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "8.580000",
+            "nb_read_frames": "135"
+        }
+    ]
+}
+
+[pipx]
+Installed 7 packages in 61ms
+determining package name from 'git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96'...
+installing ampixa-talkinghead from spec 'git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96'...
+⚠️  Note:
+    '$SCRATCH/pipx-bin'
+    is not on your PATH environment variable. These apps will not be globally
+    accessible until your PATH is updated. Run `pipx ensurepath` to
+    automatically add it, or manually modify your PATH in your shell's config
+    file (e.g. ~/.bashrc).
+done! ✨ 🌟 ✨
+  installed package ampixa-talkinghead 0.1.0, installed using Python 3.11.15
+  These apps are now available
+    - ampixa-talkinghead-web
+    - talkinghead
+Rendering face15.jpg with english_female_2.wav...
+W0000 00:00:1795948108.011809 78918065 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795948108.031178 78918071 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795948108.041811 78918077 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[h264_videotoolbox @ 0x126104690] Color range not set for yuv420p. Using MPEG range.
+pipx.mp4 (215 frames, coreml, 93.3 ms/frame)
+{
+    "programs": [
+    ],
+    "stream_groups": [
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "8.600000",
+            "nb_read_frames": "215"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "8.580000",
+            "nb_read_frames": "135"
+        }
+    ]
+}
+
+[real-input]
+Rendering face01.jpg with nepali_male_1.wav...
+W0000 00:00:1795948202.942244 78927201 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795948202.964057 78927205 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795948202.972901 78927206 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+WARNING: The mouth may not fully close; use a closed-mouth photo.
+[h264_videotoolbox @ 0x144604080] Color range not set for yuv420p. Using MPEG range.
+warning-test.mp4 (213 frames, coreml, 91.3 ms/frame)
+{
+    "programs": [
+    ],
+    "stream_groups": [
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "duration": "8.520000",
+            "nb_read_frames": "213"
+        },
+        {
+            "codec_name": "aac",
+            "duration": "8.520000",
+            "nb_read_frames": "134"
+        }
+    ]
+}
+
+[k2-install]
+Using CPython 3.11.14
+Creating virtual environment at: /Users/k2/instux-20261129/fresh
+Activate with: source /Users/k2/instux-20261129/fresh/bin/activate
+Using Python 3.11.14 environment at: /Users/k2/instux-20261129/fresh
+Resolved 66 packages in 2.08s
+   Updating https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+    Updated https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+   Building ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96
+      Built ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96
+Prepared 66 packages in 30.98s
+Installed 66 packages in 278ms
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + audioread==3.1.0
+ + cattrs==26.2.1
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.3.3
+ + coremltools==9.0
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pyaml==26.7.0
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Rendering face15.jpg with english_female_2.wav...
+WARNING: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W0000 00:00:1795947930.501000 3993723 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795947930.505124 3993727 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795947930.512216 3993727 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+WARNING: Core ML decoder rejected CPU_AND_NE: 8.9 dB vs reference (minimum 40 dB)
+WARNING: Core ML decoder rejected ALL: 8.9 dB vs reference (minimum 40 dB)
+[h264_videotoolbox @ 0x15bf05600] Color range not set for yuv420p. Using MPEG range.
+hello.mp4 (215 frames, coreml, 43.5 ms/frame)
+{
+    "programs": [
+    ],
+    "stream_groups": [
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "8.600000",
+            "nb_read_frames": "215"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "8.580000",
+            "nb_read_frames": "135"
+        }
+    ]
+}
+
+[k2-pin]
+Resolved 66 packages in 913ms
+   Updating https://github.com/Ampixa/talkinghead.git (887c7fc0581cd58ec68ab5f3951722befa861109)
+    Updated https://github.com/Ampixa/talkinghead.git (887c7fc0581cd58ec68ab5f3951722befa861109)
+   Building ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109
+      Built ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109
+Prepared 66 packages in 31.83s
+Installed 66 packages in 297ms
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109)
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + audioread==3.1.0
+ + cattrs==26.2.1
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.3.3
+ + coremltools==9.0
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pyaml==26.7.0
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Installed 2 executables: ampixa-talkinghead-web, talkinghead
+warning: `/Users/k2/instux-tool-final-20261129/bin` is not on your PATH. To use installed tools, run `export PATH="/Users/k2/instux-tool-final-20261129/bin:$PATH"` or `uv tool update-shell`.
+Rendering face15.jpg with english_female_2.wav...
+WARNING: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+W0000 00:00:1795952732.664716 4042368 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795952732.668752 4042372 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795952732.675277 4042372 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+WARNING: Core ML decoder rejected CPU_AND_NE: 8.9 dB vs reference (minimum 40 dB)
+WARNING: Core ML decoder rejected ALL: 8.9 dB vs reference (minimum 40 dB)
+[h264_videotoolbox @ 0x11c705600] Color range not set for yuv420p. Using MPEG range.
+hello.mp4 (215 frames, coreml, 44.0 ms/frame)
+{
+    "programs": [
+    ],
+    "stream_groups": [
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "duration": "8.600000",
+            "nb_read_frames": "215"
+        },
+        {
+            "codec_name": "aac",
+            "codec_type": "audio",
+            "duration": "8.580000",
+            "nb_read_frames": "135"
+        }
+    ]
+}
+
+[k2-clean-pin]
+completed output 0bc4bb98c5191c97456a66e611eab196a7acb4a0da9e34cf5b22643758eb61da 7309732
+precleanup du 2001224	/Users/k2/instux-tool-final-20261129
+Removed /Users/k2/instux-tool-final-20261129 dedicated throwaway install/cache/render; compact log retained on branch; free bytes before/after 165095612416 166343806976
+
+[win-cpu-install]
+Using CPython 3.11.15
+Creating virtual environment at: cpu
+Activate with: cpu\Scripts\activate
+Using Python 3.11.15 environment at: cpu
+Resolved 68 packages in 1.81s
+   Updating https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+  × Failed to download and build `ampixa-talkinghead @
+  │ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96`
+  ├─▶ Git operation failed
+  ├─▶ failed to clone into: uv-cache\git-v0\db\3c98159cc6f4735e
+  ├─▶ failed to fetch commit `91b729e5cb0a2c5c245ba11034c2cd1035e19d96`
+  ╰─▶ process didn't exit successfully: `C:\Program Files\Git\cmd\git.exe
+      fetch --force --update-head-ok https://github.com/Ampixa/talkinghead.git
+      +91b729e5cb0a2c5c245ba11034c2cd1035e19d96:refs/commit/91b729e5cb0a2c5c245ba11034c2cd1035e19d96`
+      (exit code: 128)
+      --- stderr
+      fatal: unable to access 'https://github.com/Ampixa/talkinghead.git/':
+      Empty reply from server
+
+[win-cpu-retry]
+= : The term '=' is not recognized as the name of a cmdlet, function, script file, or operable
+program. Check the spelling of the name, or if a path was included, verify that the path is
+correct and try again.
+At line:1 char:31
++ Set-Location instux-20261129; =(Join-Path (Get-Location) uv-cache); u ...
++                               ~
+    + CategoryInfo          : ObjectNotFound: (=:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+Using Python 3.11.15 environment at: cpu
+Resolved 68 packages in 2.23s
+   Updating https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+    Updated https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+   Building ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96
+      Built ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96
+Prepared 8 packages in 2m 18s
+Installed 68 packages in 11.73s
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+ + anyio==4.16.0
+ + audioread==3.1.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + colorama==0.4.6
+ + contourpy==1.3.3
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + networkx==3.6.1
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + setuptools==84.2.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + torch==2.15.0+cpu
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+
+[win-trt-install]
+Using CPython 3.11.15
+Creating virtual environment at: tensorrt
+Activate with: tensorrt\Scripts\activate
+Using Python 3.11.15 environment at: tensorrt
+Resolved 71 packages in 26.21s
+   Updating https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+   Building tensorrt-cu13==11.5.0.63
+   Building tensorrt==11.5.0.63
+   Building tensorrt-cu13-libs==11.5.0.63
+      Built tensorrt==11.5.0.63
+      Built tensorrt-cu13==11.5.0.63
+    Updated https://github.com/Ampixa/talkinghead.git (91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+   Building ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96
+      Built ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96
+      Built tensorrt-cu13-libs==11.5.0.63
+Prepared 70 packages in 2m 58s
+Installed 71 packages in 6.91s
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+ + anyio==4.16.0
+ + audioread==3.1.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + colorama==0.4.6
+ + contourpy==1.3.3
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + networkx==3.6.1
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.13.1
+ + tensorrt==11.5.0.63
+ + tensorrt-cu13==11.5.0.63
+ + tensorrt-cu13-bindings==11.5.0.63
+ + tensorrt-cu13-libs==11.5.0.63
+ + threadpoolctl==3.8.0
+ + torch==2.5.1+cu121
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Using Python 3.11.15 environment at: tensorrt
+Checked 71 packages in 12ms
+All installed packages are compatible
+
+[win-cpu-render]
+Rendering face15.jpg with english_female_2.wav...
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795949005.089963   14288 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795949005.101816    3928 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795949005.118632   17452 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+C:\Users\User\instux-20261129\cpu\Lib\site-packages\ampixa_talkinghead\nets\hubert_student.py:40: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(enc, layers)
+cpu.mp4 (215 frames, torch-cpu, 6371.0 ms/frame)
+-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-openal --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+  libavutil      61.  1.102 / 61.  1.102
+  libavcodec     63.  1.102 / 63.  1.102
+  libavformat    63.  1.102 / 63.  1.102
+  libavdevice    63.  1.102 / 63.  1.102
+  libavfilter    12.  1.102 / 12.  1.102
+  libswscale     10.  1.102 / 10.  1.102
+  libswresample   7.  1.102 /  7.  1.102
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'cpu.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+  Duration: 00:00:08.60, start: 0.000000, bitrate: 3013 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 852x1280, 2941 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 16000 Hz, mono, fltp, 65 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+  Stream #0:1 -> #0:1 (aac (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 852x1280, q=2-31, 200 kb/s, 25 fps, 25 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 wrapped_avframe
+      handler_name    : VideoHandler
+  Stream #0:1(und): Audio: pcm_s16le, 16000 Hz, mono, s16, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 pcm_s16le
+      handler_name    : SoundHandler
+[out#0/null @ 0000022a9cc37900] video:89KiB audio:268KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  215 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.60 bitrate=N/A speed=41.5x elapsed=0:00:00.20
+decoded video frames: 215 changing transitions: 214 mean adjacent RGB absolute difference: 1.40598
+
+[win-tensorrt-render]
+Rendering face15.jpg with english_female_2.wav...
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795950448.100178    8132 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795950448.141516    7232 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795950448.169700   10720 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+C:\Users\User\instux-20261129\tensorrt\Lib\site-packages\torch\nn\modules\transformer.py:379: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+tensorrt.mp4 (215 frames, tensorrt, 146.0 ms/frame)
+ml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-openal --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+  libavutil      61.  1.102 / 61.  1.102
+  libavcodec     63.  1.102 / 63.  1.102
+  libavformat    63.  1.102 / 63.  1.102
+  libavdevice    63.  1.102 / 63.  1.102
+  libavfilter    12.  1.102 / 12.  1.102
+  libswscale     10.  1.102 / 10.  1.102
+  libswresample   7.  1.102 /  7.  1.102
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'tensorrt.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+  Duration: 00:00:08.60, start: 0.000000, bitrate: 1972 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 852x1280, 1900 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 16000 Hz, mono, fltp, 65 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+  Stream #0:1 -> #0:1 (aac (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 852x1280, q=2-31, 200 kb/s, 25 fps, 25 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 wrapped_avframe
+      handler_name    : VideoHandler
+  Stream #0:1(und): Audio: pcm_s16le, 16000 Hz, mono, s16, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 pcm_s16le
+      handler_name    : SoundHandler
+[out#0/null @ 000002286f574040] video:89KiB audio:268KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  215 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.60 bitrate=N/A speed=21.1x elapsed=0:00:00.40
+decoded video frames: 215 changing transitions: 214 mean adjacent RGB absolute difference: 1.20566
+
+[win-cpu-tool]
+Rendering face15.jpg with english_female_2.wav...
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795950528.008188    9136 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795950528.036573   17624 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795950528.058383   17624 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+C:\Users\User\instux-20261129\uv-tools-cpu\ampixa-talkinghead\Lib\site-packages\ampixa_talkinghead\nets\hubert_student.py:40: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(enc, layers)
+talkinghead: [WinError 32] The process cannot access the file because it is being used by another process: '.\\tmph3nod6_d\\render.video.mp4'
+
+[win-tensorrt-tool]
+TensorRT cache before first use:
+False
+Rendering face15.jpg with english_female_2.wav...
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795950694.238692    9500 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795950694.277348    3712 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795950694.307255   17904 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+C:\Users\User\instux-20261129\uv-tools-tensorrt\ampixa-talkinghead\Lib\site-packages\torch\nn\modules\transformer.py:379: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+[11/29/2026-16:57:34] [TRT] [W] WARNING The logger passed into createInferBuilder differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead.
+LLVM ERROR: out of memory
+
+[win-cpu-tool-install]
+warning: The `--torch-backend` option is experimental and may change without warning.
+Resolved 68 packages in 784ms
+Prepared 2 packages in 10.23s
+Installed 68 packages in 3.83s
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+ + anyio==4.16.0
+ + audioread==3.1.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + colorama==0.4.6
+ + contourpy==1.3.3
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + networkx==3.6.1
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + setuptools==84.2.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + torch==2.15.0+cpu
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Installed 2 executables: ampixa-talkinghead-web, talkinghead
+warning: `C:\Users\User/instux-20261129/bin-cpu` is not on your PATH. To use installed tools, run `$env:PATH = "C:\Users\User/instux-20261129/bin-cpu;$env:PATH"` or `uv tool update-shell`.
+
+[win-tensorrt-tool-install]
+warning: The `--torch-backend` option is experimental and may change without warning.
+Resolved 71 packages in 2.10s
+Prepared 1 package in 4ms
+Installed 71 packages in 3.53s
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@91b729e5cb0a2c5c245ba11034c2cd1035e19d96)
+ + anyio==4.16.0
+ + audioread==3.1.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + colorama==0.4.6
+ + contourpy==1.3.3
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + networkx==3.6.1
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.13.1
+ + tensorrt==11.5.0.63
+ + tensorrt-cu13==11.5.0.63
+ + tensorrt-cu13-bindings==11.5.0.63
+ + tensorrt-cu13-libs==11.5.0.63
+ + threadpoolctl==3.8.0
+ + torch==2.5.1+cu121
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Installed 2 executables: ampixa-talkinghead-web, talkinghead
+warning: `C:\Users\User/instux-20261129/bin-tensorrt` is not on your PATH. To use installed tools, run `$env:PATH = "C:\Users\User/instux-20261129/bin-tensorrt;$env:PATH"` or `uv tool update-shell`.
+
+[cli-errors]
+usage: talkinghead [-h] [--example] [-o OUTPUT] [--version] [photo] [audio]
+talkinghead: error: --example supplies both inputs; omit the photo and audio paths
+argument error exit 2
+usage: talkinghead [-h] [--example] [-o OUTPUT] [--version] [photo] [audio]
+talkinghead: error: input file does not exist: missing.wav
+missing input exit 2
+existing
+
+[mac-installed-psnr]
+work-venv {"frames": 215, "global_db": 300.0, "frame_mean_db": 300.0, "frame_min_db": 300.0}
+work-tool {"frames": 215, "global_db": 300.0, "frame_mean_db": 300.0, "frame_min_db": 300.0}
+
+[win-installed-psnr]
+TRT fresh venv vs gated main {"frames": 215, "global_db": 46.562275763325395, "frame_mean_db": 46.584765638981274, "frame_min_db": 45.38395880641512}
+TRT cold tool vs gated main {"frames": 215, "global_db": 46.50084825288157, "frame_mean_db": 46.52321571340993, "frame_min_db": 45.36771838318654}
+CPU tool vs CPU venv {"frames": 215, "global_db": 300.0, "frame_mean_db": 300.0, "frame_min_db": 300.0}
+
+[win-installed-sync]
+tensorrt {"baseline": {"frames": 214, "lse_c": 5.253546237945557, "lse_d": 7.55410623550415, "offset": 0}, "installed": {"lse_d": 7.533080577850342, "lse_c": 5.2644171714782715, "offset": 0, "frames": 214}, "delta": 0.010870933532714844}
+tensorrt-tool {"baseline": {"frames": 214, "lse_c": 5.253546237945557, "lse_d": 7.55410623550415, "offset": 0}, "installed": {"lse_d": 7.5418171882629395, "lse_c": 5.274911403656006, "offset": 0, "frames": 214}, "delta": 0.02136516571044922}
+
+[win-cold-engines]
+Hash : B18FDED36C3191AFF766C7583B5D73F19B2F7281C15EE7AC6760B0334BBE1341
+Path : C:\Users\User\instux-20261129\engine-home-retry\.cache\ampixa_talkinghead\tensorrt\NVIDIA_Ge
+       Force_RTX_3050_Ti_Laptop_GPU_trt11.5.0.63\decoder_b4_16cc373400a0.engine
+Hash : 2F9FA4DF71FC5E24696E151B0DD61FB4B1FCF6A24E2C20BE6B02B8676B712BAB
+Path : C:\Users\User\instux-20261129\engine-home-retry\.cache\ampixa_talkinghead\tensorrt\NVIDIA_Ge
+       Force_RTX_3050_Ti_Laptop_GPU_trt11.5.0.63\warp_b1_edaec6024525.engine
+
+[win-jobs]
+CPU exit 0
+TRT exit 0
+CPU tool exit 1
+TRT tool exit 1
+score exit 1
+
+[win-memory]
+TimeCreated : 11/29/2026 4:57:33 PM
+Message     : Windows successfully diagnosed a low virtual memory condition. The following
+              programs consumed the most virtual memory: vmmem (7692) consumed 11829637120 bytes,
+              python.exe (3704) consumed 3694678016 bytes, and python.exe (17460) consumed
+              3607764992 bytes.
+TimeCreated : 11/29/2026 4:56:13 PM
+Message     : Windows successfully diagnosed a low virtual memory condition. The following
+              programs consumed the most virtual memory: vmmem (7692) consumed 11825504256 bytes,
+              python.exe (2688) consumed 3571372032 bytes, and python.exe (3704) consumed
+              2807734272 bytes.
+TimeCreated : 11/29/2026 4:54:40 PM
+Message     : Windows successfully diagnosed a low virtual memory condition. The following
+              programs consumed the most virtual memory: vmmem (7692) consumed 11825438720 bytes,
+              python.exe (3704) consumed 3607650304 bytes, and python.exe (6196) consumed
+              3605975040 bytes.
+TimeCreated : 11/29/2026 4:37:49 PM
+Message     : Windows successfully diagnosed a low virtual memory condition. The following
+              programs consumed the most virtual memory: vmmem (7692) consumed 11855273984 bytes,
+              python.exe (13428) consumed 4123246592 bytes, and cmd.exe (12416) consumed
+              2542592000 bytes.
+TimeCreated : 11/29/2026 4:16:26 PM
+Message     : Windows successfully diagnosed a low virtual memory condition. The following
+              programs consumed the most virtual memory: vmmem (7692) consumed 11796824064 bytes,
+              python.exe (10464) consumed 4128747520 bytes, and python.exe (10312) consumed
+              2866053120 bytes.
+
+[win-first-failure]
+First CPU tool temporary directory inventory: [('render.video.mp4', 284492)]
+Intermediate SHA-256: 2e211d882041f62c79de4cfb5f09635469340cdfcc42770773ed24acc2eab383
+Intermediate decode exit 0
+Decoded first-failure intermediate frames and duration: (15, 0.6)
+
+[win-before-retries]
+memory.free [MiB], utilization.gpu [%]
+227 MiB, 65 %
+FreePhysicalMemory FreeVirtualMemory
+------------------ -----------------
+           8389620          11668148
+memory.free [MiB], utilization.gpu [%]
+179 MiB, 40 %
+FreePhysicalMemory FreeVirtualMemory
+------------------ -----------------
+           6436612          10236212
+
+[win-score-recovery]
+RuntimeError: SyncNet failed for monalisa_nepali_male_1/onnx with exit 3221225477:
+Six complete pairs retained from the gate before the native scorer exited. Remaining scorer invocations run serially with per-video checkpoints.
+
+[win-score-resumed]
+monalisa_nepali_male_1 baseline {'lse_d': 8.02614974975586, 'lse_c': 5.275365829467773, 'offset': 1, 'frames': 213}
+monalisa_english_female_2 baseline {'lse_d': 6.707265853881836, 'lse_c': 6.152473449707031, 'offset': 0, 'frames': 214}
+monalisa_nepali_male_1 candidate {'lse_d': 8.02614974975586, 'lse_c': 5.275365829467773, 'offset': 1, 'frames': 213}
+monalisa_english_female_2 candidate {'lse_d': 6.707265853881836, 'lse_c': 6.152473449707031, 'offset': 0, 'frames': 214}
+face04_nepali_male_1 branch {'lse_d': 8.566083908081055, 'lse_c': 4.604672431945801, 'offset': 1, 'frames': 213}
+face04_english_female_2 branch {'lse_d': 7.263171195983887, 'lse_c': 5.434872627258301, 'offset': 1, 'frames': 214}
+face15_nepali_male_1 branch {'lse_d': 8.414530754089355, 'lse_c': 5.27224063873291, 'offset': 0, 'frames': 213}
+face15_english_female_2 branch {'lse_d': 7.55410623550415, 'lse_c': 5.253546237945557, 'offset': 0, 'frames': 214}
+face06_nepali_male_1 branch {'lse_d': 9.337471961975098, 'lse_c': 4.7704267501831055, 'offset': 0, 'frames': 213}
+face06_english_female_2 branch {'lse_d': 7.726644992828369, 'lse_c': 5.554747104644775, 'offset': 1, 'frames': 214}
+monalisa_nepali_male_1 branch {'lse_d': 8.02614974975586, 'lse_c': 5.275365829467773, 'offset': 1, 'frames': 213}
+monalisa_english_female_2 branch {'lse_d': 6.707265853881836, 'lse_c': 6.152473449707031, 'offset': 0, 'frames': 214}
+candidate {'mean_lse_c_delta': 0.0, 'minimum_lse_c_delta': 0.0, 'passes': True}
+branch {'mean_lse_c_delta': 0.0, 'minimum_lse_c_delta': 0.0, 'passes': True}
+
+[win-retries]
+CPU tool retry exit 0
+Cold TRT tool retry exit 0
+
+[win-reinstall]
+warning: The `--torch-backend` option is experimental and may change without warning.
+Resolved 68 packages in 1.47s
+   Updating https://github.com/Ampixa/talkinghead.git (505452464825ee74e592bbb295c1e678d9141b8e)
+    Updated https://github.com/Ampixa/talkinghead.git (505452464825ee74e592bbb295c1e678d9141b8e)
+   Building ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@505452464825ee74e592bbb295c1e678d9141b8e
+      Built ampixa-talkinghead @ git+https://github.com/Ampixa/talkinghead.git@505452464825ee74e592bbb295c1e678d9141b8e
+Prepared 2 packages in 5.75s
+Installed 68 packages in 3.74s
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@505452464825ee74e592bbb295c1e678d9141b8e)
+ + anyio==4.16.0
+ + audioread==3.1.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + colorama==0.4.6
+ + contourpy==1.3.3
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + networkx==3.6.1
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + setuptools==84.2.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + torch==2.15.0+cpu
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Installed 2 executables: ampixa-talkinghead-web, talkinghead
+warning: `C:\Users\User/instux-20261129/bin-cpu` is not on your PATH. To use installed tools, run `$env:PATH = "C:\Users\User/instux-20261129/bin-cpu;$env:PATH"` or `uv tool update-shell`.
+warning: The `--torch-backend` option is experimental and may change without warning.
+Resolved 71 packages in 1.16s
+Prepared 1 package in 2ms
+Installed 71 packages in 3.41s
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from git+https://github.com/Ampixa/talkinghead.git@505452464825ee74e592bbb295c1e678d9141b8e)
+ + anyio==4.16.0
+ + audioread==3.1.0
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + colorama==0.4.6
+ + contourpy==1.3.3
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + networkx==3.6.1
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.1.0
+ + sympy==1.13.1
+ + tensorrt==11.5.0.63
+ + tensorrt-cu13==11.5.0.63
+ + tensorrt-cu13-bindings==11.5.0.63
+ + tensorrt-cu13-libs==11.5.0.63
+ + threadpoolctl==3.8.0
+ + torch==2.5.1+cu121
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Installed 2 executables: ampixa-talkinghead-web, talkinghead
+warning: `C:\Users\User/instux-20261129/bin-tensorrt` is not on your PATH. To use installed tools, run `$env:PATH = "C:\Users\User/instux-20261129/bin-tensorrt;$env:PATH"` or `uv tool update-shell`.
+Real Windows file released; render failure preserved; scratch removed.
+
+[win-cpu-tool-retry]
+Rendering face15.jpg with english_female_2.wav...
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795951689.448493    1856 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795951689.477618   13504 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795951689.498303   12252 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+C:\Users\User\instux-20261129\uv-tools-cpu\ampixa-talkinghead\Lib\site-packages\ampixa_talkinghead\nets\hubert_student.py:40: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.tf = nn.TransformerEncoder(enc, layers)
+cpu-tool.mp4 (215 frames, torch-cpu, 8432.1 ms/frame)
+ml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-openal --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+  libavutil      61.  1.102 / 61.  1.102
+  libavcodec     63.  1.102 / 63.  1.102
+  libavformat    63.  1.102 / 63.  1.102
+  libavdevice    63.  1.102 / 63.  1.102
+  libavfilter    12.  1.102 / 12.  1.102
+  libswscale     10.  1.102 / 10.  1.102
+  libswresample   7.  1.102 /  7.  1.102
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'cpu-tool.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+  Duration: 00:00:08.60, start: 0.000000, bitrate: 3013 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 852x1280, 2941 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 16000 Hz, mono, fltp, 65 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+  Stream #0:1 -> #0:1 (aac (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 852x1280, q=2-31, 200 kb/s, 25 fps, 25 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 wrapped_avframe
+      handler_name    : VideoHandler
+  Stream #0:1(und): Audio: pcm_s16le, 16000 Hz, mono, s16, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 pcm_s16le
+      handler_name    : SoundHandler
+[out#0/null @ 000001af97d158c0] video:89KiB audio:268KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  215 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.60 bitrate=N/A speed=45.2x elapsed=0:00:00.19
+decoded video frames: 215 changing transitions: 214 mean adjacent RGB absolute difference: 1.40598
+
+[win-tensorrt-tool-retry]
+TensorRT cache before first use:
+False
+Rendering face15.jpg with english_female_2.wav...
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795953579.996050    9052 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795953580.032587    4892 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795953580.060792   18144 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+C:\Users\User\instux-20261129\uv-tools-tensorrt\ampixa-talkinghead\Lib\site-packages\torch\nn\modules\transformer.py:379: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(
+[11/29/2026-17:45:09] [TRT] [W] WARNING The logger passed into createInferBuilder differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead.
+[11/29/2026-17:46:28] [TRT] [W] WARNING The logger passed into createInferBuilder differs from one already registered for an existing builder, runtime, or refitter. So the current new logger is ignored, and TensorRT will use the existing one which is returned by nvinfer1::getLogger() instead.
+tensorrt-tool.mp4 (215 frames, tensorrt, 36.6 ms/frame)
+-enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-openal --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+  libavutil      61.  1.102 / 61.  1.102
+  libavcodec     63.  1.102 / 63.  1.102
+  libavformat    63.  1.102 / 63.  1.102
+  libavdevice    63.  1.102 / 63.  1.102
+  libavfilter    12.  1.102 / 12.  1.102
+  libswscale     10.  1.102 / 10.  1.102
+  libswresample   7.  1.102 /  7.  1.102
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'tensorrt-tool.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.102
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+  Duration: 00:00:08.60, start: 0.000000, bitrate: 1967 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 852x1280, 1895 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.102 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 16000 Hz, mono, fltp, 65 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+  Stream #0:1 -> #0:1 (aac (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+    encoder         : Lavf63.1.102
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 852x1280, q=2-31, 200 kb/s, 25 fps, 25 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.102 wrapped_avframe
+      handler_name    : VideoHandler
+  Stream #0:1(und): Audio: pcm_s16le, 16000 Hz, mono, s16, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.102 pcm_s16le
+      handler_name    : SoundHandler
+[out#0/null @ 000001781ec47300] video:89KiB audio:268KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  215 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.60 bitrate=N/A speed=51.3x elapsed=0:00:00.16
+decoded video frames: 215 changing transitions: 214 mean adjacent RGB absolute difference: 1.20628
+
+[wheel-render-current]
+Using CPython 3.11.15
+Creating virtual environment at: $SCRATCH/final-wheel-venv
+Activate with: source $SCRATCH/final-wheel-venv/bin/activate
+Using Python 3.11.15 environment at: $SCRATCH/final-wheel-venv
+Resolved 66 packages in 535ms
+Prepared 2 packages in 125ms
+Installed 66 packages in 360ms
+ + absl-py==2.5.1
+ + ampixa-talkinghead==0.1.0 (from file:///Users/cdjk/github/talkinghead-wt/install-ux/dist/release-0.1.0/ampixa_talkinghead-0.1.0-py3-none-any.whl)
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + audioread==3.1.0
+ + cattrs==26.2.1
+ + certifi==2026.11.20
+ + cffi==2.1.1
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.3.3
+ + coremltools==9.0
+ + cycler==0.12.1
+ + decorator==5.3.2
+ + einops==0.8.2
+ + filelock==4.3.2
+ + flatbuffers==25.12.19
+ + fonttools==4.69.1
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.5.0
+ + idna==3.20
+ + imageio==2.38.2
+ + imageio-ffmpeg==0.8.2
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + lazy-loader==0.6
+ + librosa==0.11.0
+ + llvmlite==0.50.0
+ + matplotlib==3.11.2
+ + mediapipe==1.2.3
+ + mpmath==1.3.0
+ + msgpack==1.2.4
+ + narwhals==2.29.0
+ + numba==0.68.1
+ + numpy==2.4.6
+ + onnxruntime==1.32.0
+ + opencv-contrib-python==4.14.0.94
+ + opencv-python==4.14.0.94
+ + packaging==26.4
+ + pillow==13.0.0
+ + platformdirs==4.14.9
+ + pooch==1.9.0
+ + protobuf==7.36.2
+ + pyaml==26.7.0
+ + pycparser==3.12
+ + pyparsing==3.3.3
+ + python-dateutil==4.0.0
+ + pyyaml==6.0.4
+ + requests==2.34.2
+ + scikit-learn==1.9.1
+ + scipy==1.17.1
+ + sounddevice==0.5.6
+ + soundfile==0.14.0
+ + soxr==1.2.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tqdm==4.70.1
+ + truststore==0.10.5
+ + typing-extensions==4.16.0
+ + tzdata==2026.6
+ + urllib3==2.8.0
+Using Python 3.11.15 environment at: $SCRATCH/final-wheel-venv
+Checked 66 packages in 2ms
+All installed packages are compatible
+Rendering face15.jpg with english_female_2.wav...
+W0000 00:00:1795953856.710922 79856283 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795953856.724993 79856292 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795953856.741864 79856292 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[h264_videotoolbox @ 0x12ef051f0] Color range not set for yuv420p. Using MPEG range.
+final-release.mp4 (215 frames, coreml, 62.3 ms/frame)
+ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers
+  built with Apple clang version 13.1.6 (clang-1316.0.21.2.5)
+  configuration: --prefix=/Volumes/tempdisk/sw --extra-cflags=-fno-stack-check --arch=arm64 --cc=/usr/bin/clang --enable-gpl --enable-libvmaf --enable-libopenjpeg --enable-libopus --enable-libmp3lame --enable-libx264 --enable-libx265 --enable-libvvenc --enable-libvpx --enable-libwebp --enable-libass --enable-libfreetype --enable-fontconfig --enable-libtheora --enable-libvorbis --enable-libsnappy --enable-libaom --enable-libvidstab --enable-libzimg --enable-libsvtav1 --enable-libharfbuzz --enable-libkvazaar --pkg-config-flags=--static --enable-ffplay --enable-neon --enable-runtime-cpudetect --disable-indev=qtkit --disable-indev=x11grab_xcb
+  libavutil      61.  1.100 / 61.  1.100
+  libavcodec     63.  1.100 / 63.  1.100
+  libavformat    63.  1.100 / 63.  1.100
+  libavdevice    63.  1.100 / 63.  1.100
+  libavfilter    12.  1.100 / 12.  1.100
+  libswscale     10.  1.100 / 10.  1.100
+  libswresample   7.  1.100 /  7.  1.100
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'final-release.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf63.1.100
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+  Duration: 00:00:08.60, start: 0.000000, bitrate: 7631 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 852x1280, 7561 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+    Metadata:
+      handler_name    : VideoHandler
+      encoder         : Lavc63.1.100 h264_videotoolbox
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 16000 Hz, mono, fltp, 65 kb/s (default)
+    Metadata:
+      handler_name    : SoundHandler
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> wrapped_avframe (native))
+  Stream #0:1 -> #0:1 (aac (native) -> pcm_s16le (native))
+Press [q] to stop, [?] for help
+Output #0, null, to 'pipe:':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    comment         : AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)
+    encoder         : Lavf63.1.100
+  Stream #0:0(und): Video: wrapped_avframe, yuv420p(progressive), 852x1280, q=2-31, 200 kb/s, 25 fps, 25 tbn (default)
+    Metadata:
+      encoder         : Lavc63.1.100 wrapped_avframe
+      handler_name    : VideoHandler
+  Stream #0:1(und): Audio: pcm_s16le, 16000 Hz, mono, s16, 256 kb/s (default)
+    Metadata:
+      encoder         : Lavc63.1.100 pcm_s16le
+      handler_name    : SoundHandler
+[out#0/null @ 0x6000022d8900] video:89KiB audio:268KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame=  215 fps=0.0 q=-0.0 Lsize=N/A time=00:00:08.60 bitrate=N/A speed=  90x elapsed=0:00:00.09
+decoded video frames: 215 changing transitions: 214 mean adjacent RGB absolute difference: 1.23178
+
+[import-paths]
+$SCRATCH/env/bin/python $SCRATCH/baseline/ampixa_talkinghead/__init__.py
+$SCRATCH/env/bin/python $SCRATCH/candidate/ampixa_talkinghead/__init__.py
+$SCRATCH/env/bin/python $SCRATCH/branch/ampixa_talkinghead/__init__.py
+
+[ubuntu-idle]
+Sun Nov 29 10:53:06 UTC 2026
+cdjk
+name, memory.used [MiB], utilization.gpu [%]
+NVIDIA GeForce GTX 1650, 157 MiB, 15 %
+pid, process_name, used_gpu_memory [MiB]
+9078, [unrelated training venv]/bin/python, 140 MiB
+ 16:38:06 up  1:05,  5 users,  load average: 30.81, 31.77, 31.17
+Sun Nov 29 11:54:16 UTC 2026
+pid, process_name, used_gpu_memory [MiB]
+ 17:39:16 up  2:06,  6 users,  load average: 28.71, 29.40, 30.17
+Sun Nov 29 11:54:26 UTC 2026
+12
+utilization.gpu [%], memory.used [MiB]
+0 %, 15 MiB
+pid, process_name
+ 142 python
+ 142 python
+ 142 python
+ 142 python
+47.8 python
+25.1 python
+25.0 python
+25.0 python
+25.0 python
+24.9 python
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+36  0 2320872 2944808 479328 21072628   52  482  6179  5781 12187    3 86  1 13  0  0  0
+32  0 2320872 2930528 479360 21082300   12    0  5356  1796 12355 4935 99  1  0  0  0  0
+29  0 2320872 2925788 479392 21088936    0    0  4792  1044 12341 5232 99  1  0  0  0  0
+
+[pypi-readonly]
+2026-11-29T11:42:26+00:00 GET https://pypi.org/pypi/ampixa-talkinghead/json HTTP 404. PyPI exposes no public project metadata at this name. Name availability must still be checked at release time.
+
+[candidate-tests]
+........                                                                 [100%]
+8 passed in 70.15s (0:01:10)
+
+[cache-review]
+expected: 15a596e3c98c407e043751ff3b21ff0358a1bdfdf3fe948b1523893a8e5de2e8 returned: f1234d75178d892a133a410355a5a990cf75d2f33eba25d575943d4df632f3a4 verification record: {
+  "files": {
+    "test.onnx": {
+      "bytes": 7,
+      "sha256": "15a596e3c98c407e043751ff3b21ff0358a1bdfdf3fe948b1523893a8e5de2e8"
+    }
+  },
+  "revision": "4b65dd2b5df7c69264302a086d09dd999f26a185"
+}
+Traceback (most recent call last):
+  File "$SCRATCH/review-cache.py", line 17, in <module>
+    assert actual==sha, 'same-size incorrect download was returned and recorded as verified'
+           ^^^^^^^^^^^
+AssertionError: same-size incorrect download was returned and recorded as verified
+
+[branch-tests]
+...........                                                              [100%]
+11 passed in 15.25s
+
+[pkg-final]
+Building source distribution...
+Writing ampixa_talkinghead-0.1.0/setup.cfg
+Creating tar archive
+Building wheel from source distribution...
+installing to build/bdist.macosx-11.0-arm64/wheel
+Copying ampixa_talkinghead.egg-info to build/bdist.macosx-11.0-arm64/wheel/./ampixa_talkinghead-0.1.0-py3.13.egg-info
+Successfully built $SCRATCH/tmp1cotnv8o/built/ampixa_talkinghead-0.1.0.tar.gz
+Successfully built $SCRATCH/tmp1cotnv8o/built/ampixa_talkinghead-0.1.0-py3-none-any.whl
+Checking
+$SCRATCH/tmp1cotnv8o/built
+/ampixa_talkinghead-0.1.0-py3-none-any.whl: PASSED
+Checking
+$SCRATCH/tmp1cotnv8o/built
+/ampixa_talkinghead-0.1.0.tar.gz: PASSED
+Name ['ampixa-talkinghead']
+License-Expression ['Apache-2.0 AND MIT AND CC0-1.0 AND CC-BY-4.0']
+Version ['0.1.0']
+Provides-Extra ['torch', 'tensorrt']
+Requires-Python ['>=3.10']
+Project-URL ['Homepage, https://github.com/Ampixa/talkinghead', 'Issues, https://github.com/Ampixa/talkinghead/issues', 'Models, https://huggingface.co/ampixa/talkinghead']
+Requires-Dist ['numpy', 'scipy', 'opencv-python<5', 'opencv-contrib-python<5', 'librosa', 'onnxruntime>=1.20', 'mediapipe>=0.10', 'einops', 'imageio', 'imageio-ffmpeg', 'huggingface_hub', 'coremltools>=8; sys_platform == "darwin" and platform_machine == "arm64"', 'torch>=2.1; extra == "torch"', 'tensorrt; extra == "tensorrt"', 'torch>=2.1; extra == "tensorrt"']
+[console_scripts]
+ampixa-talkinghead-web = ampixa_talkinghead.web:main
+talkinghead = ampixa_talkinghead.cli:main
+README.md 2018 bb739c6acbde7e36664adc88814b24f6fa9fdbd1b28552c6da868b86b66d9103
+english_female_2.wav 274638 e5a3bcfed0fc33d60499fac94c0f47a7cdda8f094b2dc1a02f5288748b1d3bb1
+english_male_2.wav 291918 5f138a46ad710a639c563a4085c403e2b7a6935fab4ec2ab199f8cf27c6bff73
+face08.jpg 185422 9421132b6d4d3f50c8098aab5927af362969d9f8e6f5c4dfd5a2cabd791ee011
+face15.jpg 164534 bcea616902cd7d1a4766247f2509935ca54fee3e1635b56711c7e7bdbd28c9a2
+ampixa_talkinghead-0.1.0.tar.gz 862451 34ab0c52016f9c8119f84e56e9a794001fb6930e94737916d91652472f9c1573
+ampixa_talkinghead-0.1.0-py3-none-any.whl 862942 5a8d73eb75fd4cf4471dcc54f3565b7f0d33927f0435f13bb315829037bcdbaf
+replacing previous task build /Users/cdjk/github/talkinghead-wt/install-ux/dist/release-0.1.0/ampixa_talkinghead-0.1.0-py3-none-any.whl 862776 06b56020f0a66cd6d406789bf4d15a5e48b6ee6463c745d727582ce17cf474a3
+replacing previous task build /Users/cdjk/github/talkinghead-wt/install-ux/dist/release-0.1.0/ampixa_talkinghead-0.1.0.tar.gz 862216 6485fda2e5b5e857fe177a7132668b032ab50f0721650fd1d1c796bdcdd7681c
+
+[k2-clean]
+completed output 0bc4bb98c5191c97456a66e611eab196a7acb4a0da9e34cf5b22643758eb61da 7309732
+precleanup du 1997648	/Users/k2/instux-20261129
+Removed /Users/k2/instux-20261129 dedicated throwaway install/cache/render; compact log retained on branch; free bytes before/after 165877776384 167124140032
