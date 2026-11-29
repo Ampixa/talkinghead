@@ -161,6 +161,47 @@ HuBERT, LMDM and stitching with ONNX Runtime while the renderer uses Core ML, so
 
 `avatar.last_stats` holds the timings of the last `speak()` call.
 
+## Rendering one sentence at a time
+
+On the `speak-stream` branch, `Avatar.speak_stream(out=None, emotion=None, head_motion=None, gestures=None,
+seed=1)` opens a sentence stream. Each blocking `push` returns one self-contained MP4 with full-size H.264
+video and the segment's lossless audio. Queue it to a player that runs independently so rendering the next
+sentence can overlap playback. In an async service, run the blocking calls on a worker thread.
+
+```python
+from ampixa_talkinghead import Avatar
+
+avatar = Avatar("face.jpg")  # keep this instance warm across replies
+with avatar.speak_stream("reply.mp4", seed=1) as stream:
+    for wav in sentence_wav_paths:
+        piece = stream.push(wav)
+        player.enqueue(piece.mp4, duration=piece.duration_s)  # your nonblocking player
+```
+
+- Input can be a WAV path, a NumPy PCM array, little-endian signed 16-bit PCM bytes, or
+  `(pcm, sample_rate)`. Bare PCM uses 16 kHz. Arrays use samples first, with an optional channel axis.
+  Supply the same sample rate, channel count and decoded sample type throughout one stream.
+  Supported types are uint8, int16, int32 and normalized float32/float64. WAV PCM24 is read into int32.
+  The motion model receives mono 16 kHz audio. Playback retains the input samples and channels.
+- `piece.mp4` is owned by the caller and survives stream closure. `first_frame` and `frame_count` describe
+  the global 25 fps timeline. `first_frame_s` measures elapsed wall time inside `push` until the first
+  composited frame exists internally. The MP4 becomes available when `push` returns. Use the
+  sample-derived `duration_s` for playback scheduling. On a cut between video frames, the local video and
+  audio duration can differ by less than one frame. A segment shorter than the remainder of the current
+  frame can carry a held picture and add zero frames to the final video.
+- Each sentence provides its full future audio context up to its end. Complete 80-frame motion windows
+  are checkpointed and a partial window can be recomputed when the next sentence arrives. The stream
+  keeps enough audio history for the four-layer encoder, carries the pose reference and blink clock, and
+  tapers the motion correction over the model's ten-frame overlap. Scripted gestures use seconds from
+  the start of the reply. Automatic gestures use sentence-local prosody with a persistent random
+  generator, event spacing and active gestures.
+- `end()` finalizes and returns the optional output path. A successful context-manager exit calls it
+  automatically. `close()` or an exceptional exit discards unfinished output. With `out` given, encoded
+  pieces and PCM are spooled to the system temporary directory until finalization. Joining copies the
+  video track and encodes the original joined PCM losslessly. With `out=None`, completed media files
+  are released after each push. Integer PCM16 uses ALAC. Float and 32-bit PCM use uncompressed MP4
+  audio and require support for that format in FFmpeg and the player.
+
 ## Which tier does this machine get?
 
 ```python

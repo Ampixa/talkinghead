@@ -1,0 +1,117 @@
+"""M4 Pro sentence-stream gate. Outputs per-frame traces, media and per-push observations.
+
+Supply the native-rate Kokoro WAV and Mona Lisa photo. Score each joined and
+whole-file MP4 separately with the Ditto syncnet_score.py CLI on its source WAV.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import time
+from unittest.mock import patch
+
+import imageio_ffmpeg
+import numpy as np
+from scipy.io import wavfile
+
+from ampixa_talkinghead import Avatar
+from ampixa_talkinghead.ops import motion_stitch
+
+
+def pause_cuts(pcm, rate):
+    """Choose a local 80-ms RMS minimum near each roughly 3-second boundary."""
+    power = np.square(pcm.astype(np.float64)).reshape(len(pcm), -1).mean(1)
+    prefix = np.concatenate(([0.], np.cumsum(power)))
+    count = min(5, max(2, round(len(pcm) / rate / 3)))
+    centers = np.arange(1, count) * len(pcm) / count
+    cuts = []
+    for center in centers:
+        radius = min(rate * .8, len(pcm) / count / 3)
+        candidates = np.arange(int(center - radius), int(center + radius), max(1, rate // 100))
+        half = round(rate * .04)
+        energies = prefix[candidates + half] - prefix[candidates - half]
+        cuts.append(int(candidates[energies.argmin()]))
+    return cuts
+
+
+def inspect_pcm(path, pcm):
+    decoded = subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", str(path),
+                                       "-map", "0:a", "-f", "s16le", "-"])
+    expected = pcm.astype("<i2", copy=False).tobytes()
+    if decoded != expected:
+        raise AssertionError(f"PCM mismatch in {path}: {len(decoded)} vs {len(expected)} bytes")
+    return hashlib.sha256(decoded).hexdigest()
+
+
+def evaluate(avatar, audio, case, args):
+    rate, pcm = wavfile.read(audio)
+    if pcm.dtype != np.int16:
+        raise ValueError("this benchmark's audio oracle expects signed PCM16")
+    cuts = pause_cuts(pcm, rate)
+    pose, exp, kp = [], [], []
+    original = motion_stitch.transform_keypoint
+
+    def capture(info):
+        pose.append([motion_stitch.bin66_to_degree(info[k]).item() for k in ("pitch", "yaw", "roll")])
+        exp.append(info["exp"].ravel().copy())
+        return original(info)
+
+    path = args.media / f"{case}_stream.mp4"
+    pieces = []
+    with avatar.speak_stream(out=path, seed=1) as stream:
+        stitch = stream.stitch.stitch_net
+
+        def capture_kp(x, y):
+            result = stitch(x, y)
+            kp.append(result.ravel().copy())
+            return result
+
+        stream.stitch.stitch_net = capture_kp
+        with patch.object(motion_stitch, "transform_keypoint", capture):
+            for segment in np.split(pcm, cuts):
+                t0 = time.perf_counter()
+                piece = stream.push((segment, rate))
+                t1 = time.perf_counter()
+                temp = args.media / f"{case}_piece.mp4"
+                temp.write_bytes(piece.mp4)
+                digest = inspect_pcm(temp, segment)
+                temp.unlink()
+                pieces.append(dict(start=piece.first_frame, frames=piece.frame_count, duration=piece.duration_s,
+                                   first_frame=piece.first_frame_s, playable=t1-t0, pcm_sha256=digest))
+        if stream.stitch.idx != stream.frames:
+            raise AssertionError("stitch clock diverged")
+    digest = inspect_pcm(path, pcm)
+    traces = dict(pose=np.asarray(pose), exp=np.asarray(exp), kp=np.asarray(kp))
+    if {len(v) for v in traces.values()} != {sum(p["frames"] for p in pieces)}:
+        raise AssertionError("incomplete motion trace")
+    np.savez_compressed(args.traces / f"{case}.npz", **traces)
+    seams = np.asarray([p["start"]-1 for p in pieces[1:]])
+    metrics = {}
+    for name, trace in traces.items():
+        changes = np.linalg.norm(np.diff(trace, axis=0), axis=1)
+        metrics[name] = dict(p95=float(np.percentile(np.delete(changes, seams), 95)),
+                             seams=changes[seams].tolist())
+    return dict(case=case, rate=rate, cuts=cuts, pcm_sha256=digest, metrics=metrics, pieces=pieces)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    for name in ("kokoro", "monalisa", "media", "traces", "report"):
+        p.add_argument("--"+name, type=Path, required=True)
+    args = p.parse_args()
+    args.traces.mkdir(parents=True, exist_ok=True)
+    args.media.mkdir(parents=True, exist_ok=True)
+    root = Path(__file__).resolve().parents[1] / "examples"
+    faces = [*(root/"faces"/f"{k}.jpg" for k in ("face04", "face15", "face06")), args.monalisa]
+    with args.report.open("w", buffering=1) as out:
+        for face in faces:
+            avatar = Avatar(face)
+            for audio in [*sorted((root/"audio").glob("*.wav")), args.kokoro]:
+                row = evaluate(avatar, audio, f"{face.stem}_{audio.stem}", args)
+                print(json.dumps(row), file=out)
+                print(row["case"], row["metrics"], flush=True)
+
+
+if __name__ == "__main__":
+    main()

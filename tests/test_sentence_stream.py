@@ -1,0 +1,145 @@
+"""Exercise the public stream lifecycle and real muxer without model weights."""
+import itertools
+import random
+import subprocess
+import threading
+from types import SimpleNamespace
+
+import imageio_ffmpeg
+import numpy as np
+import pytest
+from scipy.io import wavfile
+
+from ampixa_talkinghead import Avatar
+from ampixa_talkinghead.gestures import gesture_offsets
+from ampixa_talkinghead.ops.motion_stitch import _stream_blinks
+from ampixa_talkinghead import sentence_stream
+
+
+class SyntheticMotion:
+    seq_frames = 80
+
+    def __init__(self, avatar):
+        self.avatar = avatar
+
+    def setup(self, sampling_timesteps):
+        assert sampling_timesteps == 1
+
+    def __call__(self, kp, cond, steps):
+        return self.avatar._noise() * .001 + cond[:, :, :1] + kp[:, None, :] * .01
+
+
+@pytest.fixture
+def avatar():
+    av = Avatar.__new__(Avatar)
+    av._render_lock = threading.RLock()
+    av._noise = None
+    av._motion = SyntheticMotion(av)
+    src = {k: np.zeros((1, d), np.float32) for k, d in
+           (("scale", 1), ("pitch", 66), ("yaw", 66), ("roll", 66), ("t", 3), ("exp", 63), ("kp", 63))}
+    img = np.full((32, 32, 3), 150, np.uint8)
+    av.info = dict(is_image_flag=True, img_rgb_lst=[img], M_c2o_lst=[np.eye(2, 3, dtype=np.float32)],
+                   f_s_lst=[np.zeros(1)], x_s_info_lst=[src])
+    ch = dict(x_s_info_lst=[src], eye_open_lst=[np.zeros((1, 2))], eye_ball_lst=[np.zeros((1, 6))],
+              sc=src["kp"].ravel())
+    av.kw = dict(emo=0, eye_f0_mode=False, ch_info=ch, overlap_v2=10, fix_kp_cond=0,
+                 fix_kp_cond_dim=None, v_min_max_for_clip=None, smo_k_d=3)
+    av._audio_features = lambda wav, n: np.resize(wav[::640], (n, 1)).astype(np.float32)
+    av._ensure_renderer = lambda: None
+    av._motion_stitch = lambda *args: SimpleNamespace()
+    return av
+
+
+@pytest.fixture
+def cheap_images(monkeypatch):
+    def images(self, motion, controls):
+        for _ in motion:
+            self.writer.composite(0, np.zeros((3, 512, 512), dtype=np.float16))
+    monkeypatch.setattr(sentence_stream.SentenceStream, "_render_crops", images)
+
+
+def pcm_bytes(path, fmt):
+    return subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", str(path),
+                                    "-map", "0:a", "-f", fmt, "-"])
+
+
+def test_public_api_keeps_native_pcm_and_global_frame_clock(avatar, cheap_images, tmp_path):
+    rate = 24000
+    pcm = np.random.default_rng(7).integers(-32768, 32768, size=(9801, 2), dtype=np.int16)
+    slices = np.split(pcm, (2103, 2104, 8000))
+    out = tmp_path / "joined.mp4"
+    with avatar.speak_stream(out) as stream:
+        total = frames = 0
+        for j, segment in enumerate(slices):
+            wav = tmp_path / "input.wav"
+            wavfile.write(wav, rate, segment)
+            piece = stream.push(wav if j % 2 == 0 else (segment, rate))
+            path = tmp_path / "piece.mp4"
+            path.write_bytes(piece.mp4)
+            assert pcm_bytes(path, "s16le") == segment.tobytes()
+            assert piece.first_frame == frames
+            frames += piece.frame_count
+            total += len(segment)
+            assert frames == (total * 25 + rate - 1) // rate
+    assert not stream.dir.exists()
+    assert pcm_bytes(out, "s16le") == pcm.tobytes()
+    with pytest.raises(RuntimeError, match="closed"):
+        stream.push(slices[0])
+
+
+def test_invalid_input_retry_and_abort(avatar, cheap_images, tmp_path):
+    out = tmp_path / "existing.mp4"
+    out.write_bytes(b"original")
+    with pytest.raises(RuntimeError, match="caller aborted"):
+        with avatar.speak_stream(out) as stream:
+            for invalid in (b"x", [], np.asarray([np.nan]), (np.ones(3), 0)):
+                with pytest.raises((ValueError, TypeError)):
+                    stream.push(invalid)
+            stream.push(bytes(1280))
+            with pytest.raises(ValueError, match="format changed"):
+                stream.push(np.zeros(640, np.float32))
+            raise RuntimeError("caller aborted")
+    assert out.read_bytes() == b"original"
+    assert not stream.dir.exists()
+
+
+def test_motion_uses_global_windows_and_bounded_history(avatar):
+    pcm = np.random.default_rng(9).uniform(-1, 1, size=640 * 380).astype(np.float32)
+    motion = sentence_stream._SentenceMotion(avatar, None, 1)
+    # First push, including the partial last window, matches the file model exactly.
+    n = 105
+    actual, _ = motion.advance(pcm[:640*n], 16000, n)
+    rng = np.random.default_rng(1)
+    avatar._noise = lambda: rng.standard_normal((1, 80, 265), dtype=np.float32)
+    expected = avatar._motion_seq(avatar._audio_features(pcm[:640*n], n), 0)
+    for a, b in zip(actual, expected):
+        for k in b:
+            np.testing.assert_array_equal(a[k], b[k])
+    for end in (167, 235, 310, 380):
+        result, _ = motion.advance(pcm[640*n:640*end], 16000, end)
+        assert len(result) == end - n
+        n = end
+    assert motion.driver.clip_idx == motion.next_window // 70
+    assert motion.overlap.shape[1] == 13
+    assert len(motion.history) < len(pcm) // 2
+
+
+def test_blink_and_scripted_gesture_span_sentence_boundary():
+    blinks = _stream_blinks(9, 0, random.Random(1))
+    reference = list(itertools.islice(_stream_blinks(9, 0, random.Random(1)), 3120))
+    seam = reference.index(3)
+    chunks = [list(itertools.islice(blinks, n)) for n in (seam, 1, 3000, 119-seam)]
+    assert sum(chunks, []) == reference
+    assert chunks[1] == [3]
+    spec = [{"t": 0.8, "type": "nod", "dur": 1.2}]
+    assert (gesture_offsets(spec, 25) + gesture_offsets(spec, 25, first_frame=25)
+            == gesture_offsets(spec, 50))
+
+
+def test_float_pcm_keeps_every_bit(avatar, cheap_images, tmp_path):
+    pcm = np.random.default_rng(1).uniform(-1, 1, size=1000).astype(np.float32)
+    with avatar.speak_stream() as stream:
+        piece = stream.push(pcm)
+    path = tmp_path / "float.mp4"
+    path.write_bytes(piece.mp4)
+    assert pcm_bytes(path, "f32le") == pcm.tobytes()
