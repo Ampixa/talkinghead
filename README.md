@@ -199,8 +199,9 @@ with avatar.speak_stream("reply.mp4", seed=1) as stream:
   automatically. `close()` or an exceptional exit discards unfinished output. With `out` given, encoded
   pieces and PCM are spooled to the system temporary directory until finalization. Joining copies the
   video track and encodes the original joined PCM losslessly. With `out=None`, completed media files
-  are released after each push. Integer PCM16 uses ALAC. Float and 32-bit PCM use uncompressed MP4
-  audio and require support for that format in FFmpeg and the player.
+  are released after each push. Mono and stereo 8- or 16-bit integer inputs use ALAC. Wider channel
+  layouts use uncompressed 16-bit PCM for those inputs. Float and 32-bit inputs use their native
+  uncompressed PCM format. FFmpeg and the player must support the MP4 audio codec and channel layout.
 
 **M4 Pro measurements.** All 36 natural-pause cases and all 32 warm timing probes returned the first MP4
 within the first sentence's duration plus 0.5 s. A 1 s sentence was playable in 0.87–1.11 s, and a 4 s

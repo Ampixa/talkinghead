@@ -96,6 +96,22 @@ def test_public_api_keeps_native_pcm_and_global_frame_clock(avatar, cheap_images
         stream.push(slices[0])
 
 
+@pytest.mark.parametrize("channels", [3, 7, 8])
+@pytest.mark.parametrize(("dtype", "fmt"), [(np.int16, "s16le"), (np.uint8, "u8")])
+def test_multichannel_piece_and_join_preserve_sample_order(avatar, cheap_images, tmp_path, channels, dtype, fmt):
+    rng = np.random.default_rng(7)
+    limits = np.iinfo(dtype)
+    pcm = rng.integers(limits.min, limits.max, size=(2501, channels), endpoint=True, dtype=dtype)
+    out = tmp_path / "joined.mp4"
+    with avatar.speak_stream(out) as stream:
+        for samples in np.split(pcm, [937]):
+            piece = stream.push((samples, 24000))
+            path = tmp_path / "piece.mp4"
+            path.write_bytes(piece.mp4)
+            assert pcm_bytes(path, fmt) == samples.tobytes()
+    assert pcm_bytes(out, fmt) == pcm.tobytes()
+
+
 def test_invalid_input_retry_and_abort(avatar, cheap_images, tmp_path):
     out = tmp_path / "existing.mp4"
     out.write_bytes(b"original")

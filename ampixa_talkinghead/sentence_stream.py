@@ -213,7 +213,12 @@ class SentenceStream:
                 raise ValueError(f"PCM format changed from {self.audio_format} to {fmt}")
             try:
                 self.audio_format = fmt
-                self.audio_codec = "alac" if pcm.dtype.name in ("int16", "uint8") else "pcm_" + fmt[0]
+                if pcm.dtype.name in ("int16", "uint8"):
+                    # FFmpeg's ALAC encoder silently remixes some multichannel layouts.
+                    # Signed 16-bit PCM also represents every unsigned 8-bit sample exactly.
+                    self.audio_codec = "alac" if pcm.shape[1] <= 2 else "pcm_s16le"
+                else:
+                    self.audio_codec = "pcm_" + fmt[0]
                 total_samples = self.samples + len(pcm)
                 total = (total_samples * FPS + rate - 1) // rate
                 n = total - self.frames
