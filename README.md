@@ -4,10 +4,67 @@ Turn one photo and a speech clip into a lip-synced talking-head video. English a
 
 **[ampixa.com/talkinghead](https://ampixa.com/talkinghead)** · [try it in your browser](https://ampixa.com/talkinghead/demo) · [weights on Hugging Face](https://huggingface.co/ampixa/talkinghead) · Apache-2.0
 
-<p align="center"><a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/01_monalisa.mp4"><img src="docs/demo/01_monalisa.gif" width="15%" title="Mona Lisa · sanoTTS heart"></a> <a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/02_napoleon.mp4"><img src="docs/demo/02_napoleon.gif" width="15%" title="Napoleon · sanoTTS hfc"></a> <a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/03_pearl.mp4"><img src="docs/demo/03_pearl.gif" width="15%" title="Girl with a Pearl Earring · heart-nano"></a> <a href="https://ampixa.com/talkinghead/media/alisha_ne.mp4"><img src="docs/demo/04_alisha_rai_nepali.gif" width="15%" title="Alisha Rai · Nepali (FLEURS)"></a> <a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/05_face15_english_male_2.mp4"><img src="docs/demo/05_face15_english_male_2.gif" width="15%" title="English (FLEURS)"></a> <a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/06_face04_nepali_male_1.mp4"><img src="docs/demo/06_face04_nepali_male_1.gif" width="15%" title="Nepali (FLEURS)"></a></p>
+<p align="center"><a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/01_monalisa.mp4"><img src="https://raw.githubusercontent.com/Ampixa/talkinghead/main/docs/demo/01_monalisa.gif" width="15%" title="Mona Lisa · sanoTTS heart"></a> <a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/02_napoleon.mp4"><img src="https://raw.githubusercontent.com/Ampixa/talkinghead/main/docs/demo/02_napoleon.gif" width="15%" title="Napoleon · sanoTTS hfc"></a> <a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/03_pearl.mp4"><img src="https://raw.githubusercontent.com/Ampixa/talkinghead/main/docs/demo/03_pearl.gif" width="15%" title="Girl with a Pearl Earring · heart-nano"></a> <a href="https://ampixa.com/talkinghead/media/alisha_ne.mp4"><img src="https://raw.githubusercontent.com/Ampixa/talkinghead/main/docs/demo/04_alisha_rai_nepali.gif" width="15%" title="Alisha Rai · Nepali (FLEURS)"></a> <a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/05_face15_english_male_2.mp4"><img src="https://raw.githubusercontent.com/Ampixa/talkinghead/main/docs/demo/05_face15_english_male_2.gif" width="15%" title="English (FLEURS)"></a> <a href="https://huggingface.co/ampixa/talkinghead/resolve/main/demo/clips/06_face04_nepali_male_1.mp4"><img src="https://raw.githubusercontent.com/Ampixa/talkinghead/main/docs/demo/06_face04_nepali_male_1.gif" width="15%" title="Nepali (FLEURS)"></a></p>
 <p align="center"><sub>Click a clip for the video with sound · full montage on <a href="https://huggingface.co/ampixa/talkinghead">Hugging Face</a> ·
-paintings are public domain; photos: Wikimedia Commons and Alisha Rai (credits in <a href="examples/ATTRIBUTION.md">examples/ATTRIBUTION.md</a>; videos from CC BY-SA photos are CC BY-SA)</sub></p>
+paintings are public domain; photos: Wikimedia Commons and Alisha Rai (credits in <a href="https://github.com/Ampixa/talkinghead/blob/main/examples/ATTRIBUTION.md">examples/ATTRIBUTION.md</a>; videos from CC BY-SA photos are CC BY-SA)</sub></p>
 
+
+## Install and render a demo
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git, then run the command for your machine.
+uv installs the CLI in its own Python 3.11 environment. Run these commands from any folder.
+
+**Apple silicon, macOS 14 or newer**
+
+```sh
+uv tool install --python 3.11 "git+https://github.com/Ampixa/talkinghead.git@install-ux"
+```
+
+**Windows CPU, PowerShell** (offline rendering)
+
+```powershell
+uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@install-ux"
+```
+
+**Windows NVIDIA, PowerShell** (RTX 3050 Ti laptop, driver 610.62)
+
+```powershell
+uv tool install --python 3.11 --torch-backend cu121 "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git@install-ux"
+```
+
+**Render the bundled example**, then try your own files. First use downloads the model files for your backend
+from [Hugging Face](https://huggingface.co/ampixa/talkinghead). Choose a front-facing, closed-mouth photo.
+
+```sh
+talkinghead --example -o hello.mp4
+talkinghead photo.jpg speech.wav -o out.mp4
+```
+
+If your shell cannot find `talkinghead`, run `uv tool update-shell` and reopen the terminal.
+On Apple silicon with pipx and Python 3.11 installed, use
+`pipx install --python python3.11 "git+https://github.com/Ampixa/talkinghead.git@install-ux"`.
+
+**Linux CPU (experimental).** Opt in with
+`uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@install-ux"`.
+The Ubuntu machine was busy during install validation.
+
+The bundled example rendered on an M4 Pro (macOS 26.5.2), an M2 Ultra (macOS 14.6), and a Windows Ryzen 5 5600H
+using CPU-only PyTorch. The same Windows laptop also rendered it on its 4 GB RTX 3050 Ti with TensorRT 11.5 and
+PyTorch 2.5.1+cu121. The shared Ryzen CPU took about 23 minutes of render-loop time for 8.6 seconds of video.
+M1 hardware was unavailable for this install test.
+
+## Troubleshooting
+
+- **Dependency conflicts with a TTS app.** The isolated install above keeps talkinghead's NumPy, protobuf and other
+  dependencies private. For Python development, create a fresh virtual environment and install the same Git
+  requirement (including your platform's extra) inside it. Restore an affected TTS environment using that app's pins.
+- **Missing example photo or WAV.** Run `talkinghead --example -o hello.mp4`. The wheel and source distribution
+  include both inputs.
+- **`onnxruntime` has no attribute `set_global_thread_pool_sizes`.** Install the current branch with the command above.
+  The package requires ONNX Runtime 1.20+ and uses per-session threads when the global API is absent. [M1 report](https://github.com/Ampixa/talkinghead/issues/2)
+- **Offline models.** Set `AMPIXA_TH_WEIGHTS` to a complete local copy of the pinned weights before rendering.
+
+## Python API
 
 ```python
 from ampixa_talkinghead import Avatar
@@ -23,31 +80,6 @@ avatar.speak("speech.wav", "out2.mp4", emotion="happy", head_motion=1.2, gesture
 - **Small**: the real-time model set is a 172.9 MB download (Core ML) or 168 MB (ONNX for TensorRT); the full-quality set is 248 MB.
 - **Lip sync close to the original Ditto, not equal to it**: see [Measured](#measured) for what was measured on which build.
 
-## Install
-
-Use a fresh virtual environment. Installing into an environment shared with other audio/TTS tools can upgrade or
-downgrade their pinned packages (numpy, protobuf, torch).
-
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install "git+https://github.com/Ampixa/talkinghead.git"                                  # Apple silicon (no PyTorch)
-pip install "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git"       # CPU / PyTorch fallback
-pip install "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git"    # NVIDIA (includes PyTorch)
-```
-
-Weights download from [huggingface.co/ampixa/talkinghead](https://huggingface.co/ampixa/talkinghead) on first use, only
-the files your backend needs (no account or token). Offline: download that repo and set `AMPIXA_TH_WEIGHTS=/path/to/it`.
-Python 3.10+, ffmpeg on PATH. The Core ML path requires Apple silicon with macOS 14 or later.
-
-## Quick start
-
-The example photo and audio live in the repository, so clone it to run this as is (or use your own photo and wav):
-
-```bash
-git clone https://github.com/Ampixa/talkinghead.git && cd talkinghead
-python -c "from ampixa_talkinghead import Avatar; Avatar('examples/faces/face04.jpg').speak('examples/audio/nepali_male_1.wav', 'hello.mp4')"
-```
-
 ## Local web app
 
 ```bash
@@ -61,9 +93,9 @@ Pick a face and a voice (or upload your own), render on this machine at native s
 [ampixa.com/talkinghead/demo](https://ampixa.com/talkinghead/demo) runs the same networks in a browser tab with
 onnxruntime-web on WebGPU, and the package's own Python code (`ops/`) through Pyodide; nothing is uploaded. It is not
 real time there (about 245 ms per frame on an M4 Pro, because a browser cannot use the Neural Engine). The source is
-in [`browser/`](browser/): the engine, the Pyodide driver, and the scripts that export and verify the ONNX models.
+in [`browser/`](https://github.com/Ampixa/talkinghead/tree/main/browser): the engine, the Pyodide driver, and the scripts that export and verify the ONNX models.
 
-Tip: use a frontal photo with the **mouth closed** — visible teeth in the photo stop the mouth from closing while speaking.
+Use a frontal photo with the **mouth closed**. Avatar warns when the inner lips are visibly separated. A subtle toothy smile can escape the warning and keep the rendered mouth from closing fully.
 
 Video mode (dubbing, **experimental, not ready for use yet**) takes a video instead of a photo. It keeps the video's own head motion, and only the mouth
 and expression follow the new audio:
@@ -161,15 +193,15 @@ How the backend is chosen:
 The M4 Pro memory measurements used the same example on macOS 26.5.2 with ONNX Runtime and Core ML. The sampler
 reads RSS in decimal MB with psutil, then waits 3 ms before sampling again. Shared pages can appear in multiple
 processes' RSS. Each range covers four fresh processes. Whole-call timings come from separate runs
-without the RSS sampler. [Memory benchmark](benchmarks/rss_gate.py)
+without the RSS sampler. [Memory benchmark](https://github.com/Ampixa/talkinghead/blob/main/benchmarks/rss_gate.py)
 
 The render loop times stitching, warp, decoding and submission to the compositor. Paste-back and encoding run
 concurrently. The loop timer stops before the compositor drains and the audio is muxed. Whole-call times include
 audio, motion, any lazy model loading, compositor drain and muxing. Face setup happens in `Avatar()` before the call.
 
 On the small-face Nepali case, this release scored 4.91 SyncNet LSE-C against 5.12 for original Ditto. An earlier
-build scored 4.93 on the same input. The bundled face04 × Nepali example scores 4.77. Higher LSE-C indicates more
-confident sync. The eight-case [backend comparison](benchmarks/e2e_onnx_gate.py) tests ONNX against PyTorch. A
+build scored 4.93 on the same input. The repository’s face04 × Nepali example scores 4.77. Higher LSE-C indicates more
+confident sync. The eight-case [backend comparison](https://github.com/Ampixa/talkinghead/blob/main/benchmarks/e2e_onnx_gate.py) tests ONNX against PyTorch. A
 full comparison of this release against original Ditto is still pending.
 
 ### Earlier builds
@@ -207,7 +239,7 @@ this release uses MediaPipe, which scored 0.11 LSE-C lower on average in a 6-cas
 The audio encoder, motion generator and warp are smaller students trained to copy Ditto. Both tiers keep its
 appearance, motion-extraction and stitching weights. The full renderer keeps the original decoder, while the real-time
 renderer uses a pruned decoder. The training record gives the data, settings, gate results and the reasons the
-emotion-capable motion model and real-time renderer shipped after missing their numerical gate. [Training record](TRAIN.md)
+emotion-capable motion model and real-time renderer shipped after missing their numerical gate. [Training record](https://github.com/Ampixa/talkinghead/blob/main/TRAIN.md)
 
 ## Responsible use
 
