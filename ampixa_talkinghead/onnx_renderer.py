@@ -1,0 +1,95 @@
+"""Batch-one realtime warp and decoder exported with fp32 inputs and outputs."""
+import logging
+import platform
+import time
+
+import numpy as np
+
+from . import weights
+
+log = logging.getLogger(__name__)
+
+PROVIDERS = {
+    "cuda": ("CUDAExecutionProvider", {}),
+    "directml": ("DmlExecutionProvider", {}),
+    "openvino-gpu": ("OpenVINOExecutionProvider", {"device_type": "GPU"}),
+    "openvino-cpu": ("OpenVINOExecutionProvider", {"device_type": "CPU"}),
+    "cpu": ("CPUExecutionProvider", {}),
+}
+
+
+class OnnxRenderer:
+    batch = 1
+
+    def __init__(self, name):
+        import onnxruntime as ort
+
+        from .onnx_runtime import _ensure_global_pool, _performance_cores, _session_options
+
+        ep, settings = PROVIDERS[name]
+        if ep not in ort.get_available_providers():
+            raise RuntimeError(f"{ep} is unavailable in ONNX Runtime {ort.__version__}")
+        if name == "cuda" and platform.system() == "Windows" and hasattr(ort, "preload_dlls"):
+            ort.preload_dlls()
+        _ensure_global_pool()
+        options = _session_options()
+        if getattr(options, "use_per_session_threads", True):
+            options.intra_op_num_threads = _performance_cores()
+            options.inter_op_num_threads = 1
+        # Avoid contention with audio, stitching, and the compositor between calls.
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        if name == "directml":
+            options.enable_mem_pattern = False
+            options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+
+        def session(model):
+            path = weights.path(f"web/{model}.onnx")
+            result = ort.InferenceSession(str(path), sess_options=options, providers=[(ep, settings)])
+            if result.get_providers()[0] != ep:
+                raise RuntimeError(f"{model} requested {ep}, ORT loaded {result.get_providers()}")
+            result.disable_fallback()
+            return result
+
+        self.warp = session("warp")
+        self.decoder = session("decoder")
+
+    def __call__(self, f_s, kp_s, kp_d):
+        # Fixed batch-one graphs, including when retrying a failed native batch.
+        frames = []
+        for i, volume in enumerate(f_s):
+            feat, = self.warp.run(["feat"], {"f_s": volume, "kp_s": kp_s[i:i + 1], "kp_d": kp_d[i:i + 1]})
+            img, = self.decoder.run(["img"], {"feat": feat})
+            if img.shape != (1, 3, 512, 512) or not np.isfinite(img).all():
+                raise RuntimeError("invalid output from ONNX renderer")
+            frames.append(img)
+        return frames[0] if len(frames) == 1 else np.concatenate(frames)
+
+
+def ranked(names, attempts):
+    """Measure both networks with host transfers. Release probe sessions between EPs for 4 GB GPUs."""
+    rng = np.random.default_rng(1)
+    fs = [rng.standard_normal((1, 32, 16, 64, 64), dtype=np.float32)]
+    kp = rng.uniform(-0.6, 0.6, (1, 21, 3)).astype(np.float32)
+    driven = kp + rng.normal(0, 0.03, kp.shape).astype(np.float32)
+    timings = []
+    for name in names:
+        label = f"onnx-{name}"
+        try:
+            render = OnnxRenderer(name)
+            try:
+                render(fs, kp, driven)
+                times = []
+                for _ in range(3):
+                    start = time.perf_counter()
+                    render(fs, kp, driven)
+                    times.append((time.perf_counter() - start) * 1000)
+            finally:
+                del render
+        except Exception as exc:
+            attempts.append({"backend": label, "probe_error": str(exc)})
+            log.warning("%s probe failed: %s", label, exc)
+        else:
+            ms = float(np.median(times))
+            attempts.append({"backend": label, "probe_ms": round(ms, 2)})
+            timings.append((ms, name))
+    return [name for _, name in sorted(timings)]

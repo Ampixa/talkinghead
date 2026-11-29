@@ -67,7 +67,8 @@ def _ensure_global_pool():
 
 def _session_options():
     options = ort.SessionOptions()
-    options.use_per_session_threads = not _GLOBAL_POOL_SHARED
+    if _GLOBAL_POOL_SHARED or hasattr(options, "use_per_session_threads"):
+        options.use_per_session_threads = not _GLOBAL_POOL_SHARED
     return options
 
 
