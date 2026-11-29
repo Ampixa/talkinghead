@@ -1,6 +1,6 @@
 {
   "baseline": "41fa7b667e98abe4f0e3a900c714d39d276cb240",
-  "time_utc": "2026-11-29T17:09:28.339500+00:00",
+  "time_utc": "2026-11-29T17:55:09.827268+00:00",
   "comparisons": {
     "mac-cpu": {
       "device": "M4 Pro",
@@ -6534,6 +6534,643 @@
         "quality": "Pass"
       }
     },
+    "windows-retry-dml": {
+      "device": "RTX 3050 Ti / Ryzen 5 5600H",
+      "reference": "TensorRT",
+      "backend": "ORT DirectML (hardware query retry)",
+      "cases": {
+        "face04_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 44.687284617539056,
+            "frame_mean_db": 44.6958684805231,
+            "frame_min_db": 43.90701955110291
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "hardware_lookups": [
+              "timeout",
+              "real"
+            ],
+            "registration_s": 3.089,
+            "cold_wall_s": 47.99,
+            "ranking_s": 15.149,
+            "frames": 213,
+            "audio_motion_s": 4.48,
+            "render_s": 23.98,
+            "ms_per_frame": 110.5,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1741.67
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 103.23
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 14.896,
+            "frames": 213,
+            "audio_motion_s": 6.14,
+            "render_s": 21.34,
+            "ms_per_frame": 98.0,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.604672431945801,
+              "lse_d": 8.566083908081055,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.680034637451172,
+              "lse_d": 8.496244430541992,
+              "offset": 1
+            },
+            "lse_c_delta": 0.0753622055053711,
+            "candidate_sha256": "91b1f0fc69c5659b3ca70370062a174efcf5580812aa862f9411431c6b8e6970",
+            "source": "byte-identical to scored gate-qualified-dml video"
+          }
+        },
+        "face04_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 44.81153456698063,
+            "frame_mean_db": 44.82068493611465,
+            "frame_min_db": 43.85852135288674
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "hardware_lookups": [
+              "timeout",
+              "real"
+            ],
+            "registration_s": 4.451,
+            "cold_wall_s": 46.807,
+            "ranking_s": 11.63,
+            "frames": 215,
+            "audio_motion_s": 5.39,
+            "render_s": 24.13,
+            "ms_per_frame": 110.1,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1683.71
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 104.29
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 15.574,
+            "frames": 215,
+            "audio_motion_s": 6.51,
+            "render_s": 21.57,
+            "ms_per_frame": 96.8,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.434872627258301,
+              "lse_d": 7.263171195983887,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.445316314697266,
+              "lse_d": 7.250749588012695,
+              "offset": 1
+            },
+            "lse_c_delta": 0.010443687438964844,
+            "candidate_sha256": "f685715310fcc55fc5a4c3c7105390918aaf7ba19b713f5d645ac5047432d1f0",
+            "source": "byte-identical to scored gate-qualified-dml video"
+          }
+        },
+        "face15_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 46.637546415624,
+            "frame_mean_db": 46.66426289842312,
+            "frame_min_db": 45.694327059692014
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "hardware_lookups": [
+              "timeout",
+              "real"
+            ],
+            "registration_s": 4.615,
+            "cold_wall_s": 46.584,
+            "ranking_s": 11.419,
+            "frames": 213,
+            "audio_motion_s": 4.61,
+            "render_s": 24.81,
+            "ms_per_frame": 113.8,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1669.87
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 104.03
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 19.871,
+            "frames": 213,
+            "audio_motion_s": 10.98,
+            "render_s": 21.4,
+            "ms_per_frame": 95.5,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.27224063873291,
+              "lse_d": 8.414530754089355,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.226319313049316,
+              "lse_d": 8.435068130493164,
+              "offset": 0
+            },
+            "lse_c_delta": -0.04592132568359375,
+            "candidate_sha256": "b125fd105a33522e037ef3a59c4c4cc013d4754752b2be30427a11ebb2e94339",
+            "source": "byte-identical to scored gate-qualified-dml video"
+          }
+        },
+        "face15_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 46.26741768150808,
+            "frame_mean_db": 46.29353806160911,
+            "frame_min_db": 45.20552904063727
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "hardware_lookups": [
+              "timeout",
+              "real"
+            ],
+            "registration_s": 4.685,
+            "cold_wall_s": 47.164,
+            "ranking_s": 11.569,
+            "frames": 215,
+            "audio_motion_s": 4.61,
+            "render_s": 25.11,
+            "ms_per_frame": 114.3,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1694.15
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 102.8
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 19.516,
+            "frames": 215,
+            "audio_motion_s": 7.28,
+            "render_s": 21.03,
+            "ms_per_frame": 94.8,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.253546237945557,
+              "lse_d": 7.55410623550415,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.252707004547119,
+              "lse_d": 7.544613361358643,
+              "offset": 0
+            },
+            "lse_c_delta": -0.0008392333984375,
+            "candidate_sha256": "8e0cc3c131c7b44ea3cf1f75a6c9d443a562dff8bccf80ea53dbe8db043c6d9d",
+            "source": "byte-identical to scored gate-qualified-dml video"
+          }
+        },
+        "face06_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.692640029189334,
+            "frame_mean_db": 45.69694455486309,
+            "frame_min_db": 45.07369476502064
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "hardware_lookups": [
+              "timeout",
+              "real"
+            ],
+            "registration_s": 3.101,
+            "cold_wall_s": 361.001,
+            "ranking_s": 19.63,
+            "frames": 213,
+            "audio_motion_s": 4.87,
+            "render_s": 330.14,
+            "ms_per_frame": 1547.4,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1856.48
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 1764.82
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 19.589,
+            "frames": 213,
+            "audio_motion_s": 17.76,
+            "render_s": 8.79,
+            "ms_per_frame": 38.6,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 4.7704267501831055,
+              "lse_d": 9.337471961975098,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 4.75238037109375,
+              "lse_d": 9.347233772277832,
+              "offset": 0
+            },
+            "lse_c_delta": -0.01804637908935547,
+            "candidate_sha256": "6f6dafdafdbfca8dc0049dfcc6c90773591791c5a76a4d8d7eddbc3d7eddb4ed",
+            "source": "byte-identical to scored gate-qualified-dml video"
+          }
+        },
+        "face06_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 45.37294858894231,
+            "frame_mean_db": 45.3812651703248,
+            "frame_min_db": 44.64752737944323
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "hardware_lookups": [
+              "timeout",
+              "real"
+            ],
+            "registration_s": 2.894,
+            "cold_wall_s": 379.023,
+            "ranking_s": 18.167,
+            "frames": 215,
+            "audio_motion_s": 5.0,
+            "render_s": 349.57,
+            "ms_per_frame": 1623.5,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1756.1
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 1094.08
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 14.417,
+            "frames": 215,
+            "audio_motion_s": 10.47,
+            "render_s": 9.37,
+            "ms_per_frame": 40.6,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 5.554747104644775,
+              "lse_d": 7.726644992828369,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 5.6046600341796875,
+              "lse_d": 7.696137428283691,
+              "offset": 1
+            },
+            "lse_c_delta": 0.04991292953491211,
+            "candidate_sha256": "22bc78db5e7a7e8327c4890bbee7da067ec600b27f809583d9f40685b911a04b",
+            "source": "byte-identical to scored gate-qualified-dml video"
+          }
+        },
+        "monalisa_nepali_male_1": {
+          "psnr": {
+            "frames": 213,
+            "global_db": 45.014383141675154,
+            "frame_mean_db": 45.01542533873215,
+            "frame_min_db": 44.67581833153761
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "hardware_lookups": [
+              "timeout",
+              "real"
+            ],
+            "registration_s": 3.255,
+            "cold_wall_s": 336.359,
+            "ranking_s": 19.688,
+            "frames": 213,
+            "audio_motion_s": 4.93,
+            "render_s": 305.16,
+            "ms_per_frame": 1429.4,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1789.43
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 1747.49
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 21.123,
+            "frames": 213,
+            "audio_motion_s": 13.38,
+            "render_s": 16.23,
+            "ms_per_frame": 70.4,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 213,
+              "lse_c": 5.275365829467773,
+              "lse_d": 8.02614974975586,
+              "offset": 1
+            },
+            "onnx": {
+              "frames": 213,
+              "lse_c": 5.288544178009033,
+              "lse_d": 7.9947285652160645,
+              "offset": 1
+            },
+            "lse_c_delta": 0.013178348541259766,
+            "candidate_sha256": "3ec74b19bf80686408ecee9b32e7c01f7338932767355ecfd01114b8ec15454e",
+            "source": "byte-identical to scored gate-qualified-dml video"
+          }
+        },
+        "monalisa_english_female_2": {
+          "psnr": {
+            "frames": 215,
+            "global_db": 45.034704839451074,
+            "frame_mean_db": 45.036705580257696,
+            "frame_min_db": 44.58550811272111
+          },
+          "onnx": {
+            "network_backend": "onnx",
+            "installed_wheel": true,
+            "hardware_lookups": [
+              "timeout",
+              "real"
+            ],
+            "registration_s": 3.288,
+            "cold_wall_s": 331.208,
+            "ranking_s": 18.239,
+            "frames": 215,
+            "audio_motion_s": 4.9,
+            "render_s": 301.57,
+            "ms_per_frame": 1399.4,
+            "backend": "onnx-directml",
+            "renderer_attempts": [
+              {
+                "backend": "tensorrt",
+                "status": "skipped",
+                "reason": "PyTorch is not installed"
+              },
+              {
+                "backend": "onnx-cpu",
+                "probe_ms": 1808.44
+              },
+              {
+                "backend": "onnx-directml",
+                "probe_ms": 1664.09
+              },
+              {
+                "backend": "onnx-directml",
+                "status": "loaded",
+                "kernels": {
+                  "warp": {
+                    "DmlExecutionProvider": 209
+                  },
+                  "decoder": {
+                    "DmlExecutionProvider": 172
+                  }
+                }
+              }
+            ]
+          },
+          "baseline": {
+            "setup_s": 15.336,
+            "frames": 215,
+            "audio_motion_s": 10.38,
+            "render_s": 30.65,
+            "ms_per_frame": 138.6,
+            "backend": "tensorrt"
+          },
+          "sync": {
+            "torch": {
+              "frames": 214,
+              "lse_c": 6.152473449707031,
+              "lse_d": 6.707265853881836,
+              "offset": 0
+            },
+            "onnx": {
+              "frames": 214,
+              "lse_c": 6.131523132324219,
+              "lse_d": 6.748185157775879,
+              "offset": 0
+            },
+            "lse_c_delta": -0.0209503173828125,
+            "candidate_sha256": "7e1c39b617fd23dad64200b9a947c0ba03cefcc64e1ac44993d5afcab7cd5f73",
+            "source": "byte-identical to scored gate-qualified-dml video"
+          }
+        }
+      },
+      "summary": {
+        "clips": 8,
+        "frames": 1712,
+        "psnr_passing_clips": 8,
+        "min_psnr": 43.85852135288674,
+        "baseline_ms": 84.20239485981308,
+        "baseline_median": 95.15,
+        "baseline_range": [
+          38.6,
+          138.6
+        ],
+        "onnx_ms": 806.0769859813084,
+        "onnx_median": 756.85,
+        "onnx_range": [
+          110.1,
+          1623.5
+        ],
+        "scored": 8,
+        "sync_min": -0.04592132568359375,
+        "sync_mean": 0.007892489433288574,
+        "quality": "Pass"
+      }
+    },
     "k2-cpu": {
       "device": "M2 Ultra",
       "reference": "Core ML",
@@ -8847,6 +9484,151 @@
       "int8/decoder.onnx": "9f6cdeae7f2361f45326798080bbfba6ec3de34305a33b2412a8b2564eb71ded"
     }
   },
+  "automatic_cpu_under_load": {
+    "case": "face06_nepali_male_1",
+    "main": {
+      "setup_s": 19.589,
+      "frames": 213,
+      "audio_motion_s": 17.76,
+      "render_s": 8.79,
+      "ms_per_frame": 38.6,
+      "backend": "tensorrt"
+    },
+    "runtime": {
+      "frames": 213,
+      "audio_motion_s": 4.85,
+      "render_s": 384.73,
+      "ms_per_frame": 1803.8,
+      "backend": "onnx-cpu",
+      "renderer_attempts": [
+        {
+          "backend": "tensorrt",
+          "status": "skipped",
+          "reason": "PyTorch is not installed"
+        },
+        {
+          "backend": "onnx-cpu",
+          "probe_ms": 1748.91
+        },
+        {
+          "backend": "onnx-directml",
+          "probe_ms": 1924.13
+        },
+        {
+          "backend": "onnx-cpu",
+          "status": "loaded"
+        }
+      ]
+    },
+    "sha256": "14dc65798121cc793aea6dae62b04443c693bbe3da4bd6f90b411f565bb5fe68",
+    "psnr": {
+      "frames": 213,
+      "global_db": 45.68814473113376,
+      "frame_mean_db": 45.69252425468356,
+      "frame_min_db": 45.09411699760925
+    },
+    "sync": {
+      "torch": {
+        "frames": 213,
+        "lse_c": 4.7704267501831055,
+        "lse_d": 9.337471961975098,
+        "offset": 0
+      },
+      "onnx": {
+        "lse_d": 9.315122604370117,
+        "lse_c": 4.7711029052734375,
+        "offset": 0,
+        "frames": 213
+      },
+      "lse_c_delta": 0.0006761550903320312,
+      "candidate_sha256": "14dc65798121cc793aea6dae62b04443c693bbe3da4bd6f90b411f565bb5fe68",
+      "source": "canonical SyncNet CLI"
+    },
+    "score_source": "candidate is byte-identical to scored default-cpu-replay; main is the same hardlink",
+    "note": "Completed real automatic CPU selection when its probe beat DirectML. The DML-specific gate rejected this as a wrong-provider sample and its original log is retained separately."
+  },
+  "strict_provider_deferrals": [
+    {
+      "case": "face06_nepali_male_1",
+      "route": "retry-dml",
+      "utc": "2026-11-29T17:23:23Z",
+      "ranking": [
+        {
+          "backend": "tensorrt",
+          "status": "skipped",
+          "reason": "PyTorch is not installed"
+        },
+        {
+          "backend": "onnx-cpu",
+          "probe_ms": 1789.97
+        },
+        {
+          "backend": "onnx-directml",
+          "probe_ms": 1802.61
+        }
+      ]
+    },
+    {
+      "case": "face06_nepali_male_1",
+      "route": "retry-dml",
+      "utc": "2026-11-29T17:24:54Z",
+      "ranking": [
+        {
+          "backend": "tensorrt",
+          "status": "skipped",
+          "reason": "PyTorch is not installed"
+        },
+        {
+          "backend": "onnx-cpu",
+          "probe_ms": 1785.99
+        },
+        {
+          "backend": "onnx-directml",
+          "probe_ms": 1875.57
+        }
+      ]
+    },
+    {
+      "case": "face06_nepali_male_1",
+      "route": "retry-dml",
+      "utc": "2026-11-29T17:26:24Z",
+      "ranking": [
+        {
+          "backend": "tensorrt",
+          "status": "skipped",
+          "reason": "PyTorch is not installed"
+        },
+        {
+          "backend": "onnx-cpu",
+          "probe_ms": 1779.51
+        },
+        {
+          "backend": "onnx-directml",
+          "probe_ms": 1784.99
+        }
+      ]
+    },
+    {
+      "case": "face06_english_female_2",
+      "route": "retry-dml",
+      "utc": "2026-11-29T17:34:12Z",
+      "ranking": [
+        {
+          "backend": "tensorrt",
+          "status": "skipped",
+          "reason": "PyTorch is not installed"
+        },
+        {
+          "backend": "onnx-cpu",
+          "probe_ms": 1795.26
+        },
+        {
+          "backend": "onnx-directml",
+          "probe_ms": 1859.37
+        }
+      ]
+    }
+  ],
   "retry_windows_wheel": {
     "revision": "c0e5d56a788b6c778d52a93002148ccfe5b06cab",
     "installed_source": {
