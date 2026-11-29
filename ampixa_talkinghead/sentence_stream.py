@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import io
 import math
 import os
 import random
@@ -41,7 +42,11 @@ _RAW = {"int16": "s16le", "int32": "s32le", "float32": "f32le", "float64": "f64l
 
 
 def _read_audio(segment):
-    if isinstance(segment, (str, os.PathLike)):
+    if isinstance(segment, (bytes, bytearray, memoryview)):
+        header = bytes(memoryview(segment).cast("B")[:12])
+        if header[:4] in (b"RIFF", b"RIFX", b"RF64") and header[8:] == b"WAVE":
+            segment = io.BytesIO(segment)
+    if isinstance(segment, (str, os.PathLike)) or callable(getattr(segment, "read", None)):
         rate, pcm = wavfile.read(segment)
     elif isinstance(segment, tuple):
         pcm, rate = segment
@@ -197,7 +202,7 @@ class SentenceStream:
                           "-c:a", self.audio_codec, "-metadata", f"comment={VIDEO_COMMENT}", "-movflags", "+faststart", path)
 
     def push(self, segment):
-        """Render one WAV path, PCM array/bytes, or (PCM, sample_rate) pair."""
+        """Render one WAV path/buffer, PCM array/bytes, or (PCM, sample_rate) pair."""
         started = time.perf_counter()
         with self.avatar._render_lock:
             if self.closed:

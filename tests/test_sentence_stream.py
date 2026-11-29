@@ -1,4 +1,5 @@
 """Exercise the public stream lifecycle and real muxer without model weights."""
+import io
 import itertools
 import random
 import subprocess
@@ -238,3 +239,15 @@ def test_public_push_carries_blinks_gestures_and_relative_pose(avatar, monkeypat
         assert stream.stitch.idx == 13
     assert blink[4:9] == [0, 1, 2, 3, 4]  # seam falls between the second and third blink samples
     assert offsets == gesture_offsets(events, 13)
+
+
+def test_in_memory_wav_and_explicit_raw_bytes():
+    pcm = np.array([[0, 1], [32767, -32768]], dtype=np.int16)
+    buffer = io.BytesIO()
+    wavfile.write(buffer, 24000, pcm)
+    for wav in (buffer.getvalue(), memoryview(buffer.getvalue()), io.BytesIO(buffer.getvalue())):
+        samples, rate, _ = sentence_stream._read_audio(wav)
+        assert rate == 24000
+        np.testing.assert_array_equal(samples, pcm)
+    raw, rate, _ = sentence_stream._read_audio((buffer.getvalue(), 16000))
+    assert rate == 16000 and len(raw) == len(buffer.getvalue()) // 2
