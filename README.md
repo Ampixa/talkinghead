@@ -180,7 +180,8 @@ with avatar.speak_stream("reply.mp4", seed=1) as stream:
 
 - Input can be a WAV path, WAV bytes, a binary WAV file object, a NumPy PCM array, raw little-endian signed 16-bit PCM bytes, or
   `(pcm, sample_rate)`. Bare PCM uses 16 kHz. Arrays use samples first, with an optional channel axis.
-  Supply the same sample rate, channel count and decoded sample type throughout one stream.
+  Supply the same sample rate, channel layout and decoded sample type throughout one stream.
+  Extensible WAV files supply their speaker positions. Unlabeled PCM follows the first segment's layout.
   Supported types are uint8, int16, int32 and normalized float32/float64. WAV PCM24 is read into int32.
   The motion model receives mono 16 kHz audio. Playback retains the input samples and channels.
 - `piece.mp4` is owned by the caller and survives stream closure. `first_frame` and `frame_count` describe
@@ -199,8 +200,8 @@ with avatar.speak_stream("reply.mp4", seed=1) as stream:
   automatically. `close()` or an exceptional exit discards unfinished output. With `out` given, encoded
   pieces and PCM are spooled to the system temporary directory until finalization. Joining copies the
   video track and encodes the original joined PCM losslessly. With `out=None`, completed media files
-  are released after each push. Mono and stereo 8- or 16-bit integer inputs use ALAC. Wider channel
-  layouts use uncompressed 16-bit PCM for those inputs. Float and 32-bit inputs use their native
+  are released after each push. Conventional mono and stereo 8- or 16-bit integer inputs use ALAC.
+  Other channel layouts use uncompressed 16-bit PCM for those inputs. Float and 32-bit inputs use their native
   uncompressed PCM format. FFmpeg and the player must support the MP4 audio codec and channel layout.
 
 **M4 Pro measurements.** All 36 natural-pause cases and all 32 warm timing probes returned the first MP4

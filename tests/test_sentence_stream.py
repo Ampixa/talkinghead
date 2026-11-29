@@ -59,9 +59,9 @@ def cheap_images(monkeypatch):
     monkeypatch.setattr(sentence_stream.SentenceStream, "_render_crops", images)
 
 
-def pcm_bytes(path, fmt):
+def pcm_bytes(path, fmt, *options):
     return subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", str(path),
-                                    "-map", "0:a", "-f", fmt, "-"])
+                                    "-map", "0:a", *options, "-f", fmt, "-"])
 
 
 def check_label(path):
@@ -110,6 +110,27 @@ def test_multichannel_piece_and_join_preserve_sample_order(avatar, cheap_images,
             path.write_bytes(piece.mp4)
             assert pcm_bytes(path, fmt) == samples.tobytes()
     assert pcm_bytes(out, fmt) == pcm.tobytes()
+
+
+@pytest.mark.parametrize(("layout", "channels"), [("3.0", 3), ("quad", 4)])
+def test_wav_speaker_positions_survive_playback_downmix(avatar, cheap_images, tmp_path, layout, channels):
+    rate = 24000
+    pcm = np.zeros((2112, channels), dtype="<i2")
+    pcm[:, 2] = np.arange(len(pcm)) % 512 * 32
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    wav, out = tmp_path / "input.wav", tmp_path / "joined.mp4"
+    subprocess.run([ff, "-v", "error", "-f", "s16le", "-ar", str(rate), "-ch_layout", layout,
+                    "-i", "pipe:0", "-c:a", "pcm_s16le", str(wav)], input=pcm.tobytes(), check=True)
+    stereo = pcm_bytes(wav, "s16le", "-ac", "2")
+    assert any(stereo)
+    with avatar.speak_stream(out) as stream:
+        for source in (wav.read_bytes(), io.BytesIO(wav.read_bytes()), wav):
+            piece = stream.push(source)
+            path = tmp_path / "piece.mp4"
+            path.write_bytes(piece.mp4)
+            assert pcm_bytes(path, "s16le") == pcm.tobytes()
+            assert pcm_bytes(path, "s16le", "-ac", "2") == stereo
+    assert pcm_bytes(out, "s16le", "-ac", "2") == stereo * 3
 
 
 def test_invalid_input_retry_and_abort(avatar, cheap_images, tmp_path):
@@ -262,8 +283,8 @@ def test_in_memory_wav_and_explicit_raw_bytes():
     buffer = io.BytesIO()
     wavfile.write(buffer, 24000, pcm)
     for wav in (buffer.getvalue(), memoryview(buffer.getvalue()), io.BytesIO(buffer.getvalue())):
-        samples, rate, _ = sentence_stream._read_audio(wav)
+        samples, rate, _, _ = sentence_stream._read_audio(wav)
         assert rate == 24000
         np.testing.assert_array_equal(samples, pcm)
-    raw, rate, _ = sentence_stream._read_audio((buffer.getvalue(), 16000))
+    raw, rate, _, _ = sentence_stream._read_audio((buffer.getvalue(), 16000))
     assert rate == 16000 and len(raw) == len(buffer.getvalue()) // 2

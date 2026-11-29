@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import weakref
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,15 +40,41 @@ class SentencePiece:
 _ENCODER_LEFT = 52
 _ENCODER_RIGHT = 19
 _RAW = {"int16": "s16le", "int32": "s32le", "float32": "f32le", "float64": "f64le", "uint8": "u8"}
+_DEFAULT_MASK = {1: 0x4, 2: 0x3}  # front center, or front left + front right
+
+
+def _speaker_mask(wav):
+    """Read dwChannelMask from WAVEFORMATEXTENSIBLE. scipy returns only rate and samples."""
+    start = wav.tell()
+    try:
+        header = wav.read(12)
+        order = "big" if header[:4] == b"RIFX" else "little"
+        while len(chunk := wav.read(8)) == 8:
+            size = int.from_bytes(chunk[4:], order)
+            if chunk[:4] == b"fmt ":
+                fmt = wav.read(min(size, 24))
+                if int.from_bytes(fmt[:2], order) == 0xfffe:
+                    if len(fmt) < 24:
+                        raise ValueError("truncated extensible WAV format")
+                    return int.from_bytes(fmt[20:24], order) or None
+                return None
+            wav.seek(size + size % 2, io.SEEK_CUR)
+        raise ValueError("missing WAV format chunk")
+    finally:
+        wav.seek(start)
 
 
 def _read_audio(segment):
+    mask = None
     if isinstance(segment, (bytes, bytearray, memoryview)):
         header = bytes(memoryview(segment).cast("B")[:12])
         if header[:4] in (b"RIFF", b"RIFX", b"RF64") and header[8:] == b"WAVE":
             segment = io.BytesIO(segment)
     if isinstance(segment, (str, os.PathLike)) or callable(getattr(segment, "read", None)):
-        rate, pcm = wavfile.read(segment)
+        source = nullcontext(segment) if hasattr(segment, "read") else open(segment, "rb")
+        with source as wav:
+            mask = _speaker_mask(wav)
+            rate, pcm = wavfile.read(wav)
     elif isinstance(segment, tuple):
         pcm, rate = segment
     else:
@@ -70,7 +97,9 @@ def _read_audio(segment):
         if pcm.dtype.kind == "u":
             mono -= scale
         mono /= scale
-    return pcm, int(rate), mono.astype(np.float32)
+    if mask is not None and mask.bit_count() != pcm.shape[1]:
+        raise ValueError("WAV speaker mask does not match the channel count")
+    return pcm, int(rate), mono.astype(np.float32), mask
 
 
 def _model_audio(audio, rate):
@@ -201,14 +230,21 @@ class SentenceStream:
                           "-i", "pipe:0", *audio_args, "-c:v", *codec, "-pix_fmt", "yuv420p",
                           "-c:a", self.audio_codec, "-metadata", f"comment={VIDEO_COMMENT}", "-movflags", "+faststart", path)
 
+    def _audio_input(self, path):
+        fmt, rate, channels, mask = self.audio_format
+        layout = ["-ac", channels] if mask == _DEFAULT_MASK.get(channels) else ["-ch_layout", hex(mask)]
+        return ["-f", fmt, "-ar", rate, *layout, "-i", path]
+
     def push(self, segment):
         """Render one WAV path/buffer, PCM array/bytes, or (PCM, sample_rate) pair."""
         started = time.perf_counter()
         with self.avatar._render_lock:
             if self.closed:
                 raise RuntimeError("the sentence stream is closed")
-            pcm, rate, mono = _read_audio(segment)
-            fmt = (_RAW[pcm.dtype.name], rate, pcm.shape[1])
+            pcm, rate, mono, mask = _read_audio(segment)
+            if mask is None:
+                mask = self.audio_format[3] if self.audio_format is not None else _DEFAULT_MASK.get(pcm.shape[1])
+            fmt = (_RAW[pcm.dtype.name], rate, pcm.shape[1], mask)
             if self.audio_format is not None and fmt != self.audio_format:
                 raise ValueError(f"PCM format changed from {self.audio_format} to {fmt}")
             try:
@@ -216,7 +252,7 @@ class SentenceStream:
                 if pcm.dtype.name in ("int16", "uint8"):
                     # FFmpeg's ALAC encoder silently remixes some multichannel layouts.
                     # Signed 16-bit PCM also represents every unsigned 8-bit sample exactly.
-                    self.audio_codec = "alac" if pcm.shape[1] <= 2 else "pcm_s16le"
+                    self.audio_codec = "alac" if mask in _DEFAULT_MASK.values() else "pcm_s16le"
                 else:
                     self.audio_codec = "pcm_" + fmt[0]
                 total_samples = self.samples + len(pcm)
@@ -224,7 +260,7 @@ class SentenceStream:
                 n = total - self.frames
                 raw = self.dir / "segment.pcm"
                 pcm.tofile(raw)
-                args = ["-f", fmt[0], "-ar", rate, "-ac", fmt[2], "-i", raw]
+                args = self._audio_input(raw)
                 path = self.dir / f"{self.pieces}.mp4"
                 if self.writer is None:
                     info = self.avatar.info
@@ -275,12 +311,11 @@ class SentenceStream:
 
     def _join(self):
         self.out.parent.mkdir(parents=True, exist_ok=True)
-        fmt, rate, channels = self.audio_format
         with tempfile.NamedTemporaryFile(dir=self.out.parent, suffix=".mp4", delete=False) as f:
             dest = Path(f.name)
         try:
-            cmd = _ffmpeg("-f", "concat", "-safe", 1, "-i", self.dir / "video.txt", "-f", fmt, "-ar", rate,
-                          "-ac", channels, "-i", self.dir / "audio.pcm", "-map", "0:v", "-map", "1:a",
+            cmd = _ffmpeg("-f", "concat", "-safe", 1, "-i", self.dir / "video.txt",
+                          *self._audio_input(self.dir / "audio.pcm"), "-map", "0:v", "-map", "1:a",
                           "-c:v", "copy", "-c:a", self.audio_codec, "-metadata", f"comment={VIDEO_COMMENT}",
                           "-movflags", "+faststart", dest)
             res = subprocess.run(cmd, capture_output=True)
