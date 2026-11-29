@@ -216,6 +216,9 @@ class Compositor:
     def composite(self, source_index, chw, source=None):
         self._put((source_index, chw.astype(np.float16), source))  # half the bytes of fp32, < 0.25 LSB after x255
 
+    def decode_batch(self, features, source):
+        self._put((features, source))
+
     def start_segment(self, settings, deadline):
         self.deadline = deadline
         self._put(settings)

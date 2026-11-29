@@ -24,6 +24,7 @@ from ._compositor import Compositor
 from .avatar import FPS, SR, VIDEO_COMMENT, _emotion
 from .gestures import _prosody_gestures, gesture_offsets
 from .ops.condition_handler import _mirror_index
+from .renderers import CoreMLRenderer
 
 
 @dataclass(frozen=True)
@@ -212,6 +213,9 @@ class SentenceStream:
             self.motion = _SentenceMotion(avatar, emotion, seed)
             avatar._ensure_renderer()
             gain = float(avatar.info["is_image_flag"]) if head_motion is None else float(head_motion)
+            render = getattr(avatar, "_render", None)
+            self.decoder_worker = (isinstance(render, CoreMLRenderer) and render.decoder_units == "CPU_AND_NE"
+                                   and avatar.info["is_image_flag"])
             self.stitch = avatar._motion_stitch(gain, random.Random(seed))
         self.tmp = tempfile.TemporaryDirectory(prefix="speak-stream-")
         self.dir = Path(self.tmp.name)
@@ -238,7 +242,14 @@ class SentenceStream:
             pairs = [self.stitch(info["x_s_info_lst"][k], motion[i + j], **controls[i + j])
                      for j, k in enumerate(source)]
             appearance = [info["f_s_lst"][k].astype(np.float32, copy=False) for k in source]
-            images = render(appearance, *(np.concatenate(x).astype(np.float32) for x in zip(*pairs)))
+            keys = [np.concatenate(x).astype(np.float32) for x in zip(*pairs)]
+            if self.decoder_worker:
+                # Core ML's Python bridge holds the GIL during prediction. Run the
+                # NE decoder with the compositor while the parent warps the next batch.
+                features = render.warp_batch(appearance, *keys)
+                self.writer.decode_batch(features, source)
+                continue
+            images = render(appearance, *keys)
             for k, image in zip(source, images):
                 src = None if info["is_image_flag"] else (info["img_rgb_lst"][k], info["M_c2o_lst"][k])
                 self.writer.composite(k, image, src)
@@ -293,7 +304,11 @@ class SentenceStream:
                 if self.writer is None:
                     info = self.avatar.info
                     sources = [(info["img_rgb_lst"][0], info["M_c2o_lst"][0])] if info["is_image_flag"] else []
-                    self.writer = Compositor(None, sources, sentences=True)
+                    decoder = None
+                    if self.decoder_worker:
+                        render = self.avatar._render
+                        decoder = (render.decoder.proxy.get_compiled_model_path(), render.decoder_units)
+                    self.writer = Compositor(None, (sources, decoder), sentences=True)
                     self._abort_writer = weakref.finalize(self, self.writer.abort)
                 deadline = time.monotonic() + (self.timeout or max(30.0, 5.0 * len(pcm) / rate))
                 self.writer.start_segment(self._segment_settings(path, pcm), deadline)

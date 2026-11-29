@@ -5,6 +5,7 @@ import time
 from fractions import Fraction
 
 import av
+import numpy as np
 
 from ._compositor import PutBack
 
@@ -38,7 +39,19 @@ class SentenceEncoder:
         return packet
 
 
-def write_segment(stream, sources, putback, encoder, last, settings):
+def crops(job, decoder):
+    if decoder is None:
+        yield job
+        return
+    features, indices = job
+    images = decoder.predict(features)
+    if len(images) != len(indices):
+        raise RuntimeError("Core ML returned the wrong batch size")
+    for index, output in zip(indices, images):
+        yield index, next(iter(output.values()))[0].astype(np.float16), None
+
+
+def write_segment(stream, sources, decoder, putback, encoder, last, settings):
     path, pcm, rate, layout, audio_codec, fps, comment = settings
     first = None
     count = 0
@@ -55,16 +68,18 @@ def write_segment(stream, sources, putback, encoder, last, settings):
             job = pickle.load(stream)
             if job == "finish":
                 break
-            if job != "hold":
-                index, crop, src = job
-                image, affine = src if src is not None else sources[index]
-                last = putback(image, putback.to_hwc(crop), affine)
-            if first is None:
-                first = time.perf_counter()
-            packet = encoder.packet(last, count)
-            packet.stream = video
-            dest.mux(packet)
-            count += 1
+            jobs = (None,) if job == "hold" else crops(job, decoder)
+            for item in jobs:
+                if item is not None:
+                    index, crop, src = item
+                    image, affine = src if src is not None else sources[index]
+                    last = putback(image, putback.to_hwc(crop), affine)
+                if first is None:
+                    first = time.perf_counter()
+                packet = encoder.packet(last, count)
+                packet.stream = video
+                dest.mux(packet)
+                count += 1
         fmt = {"uint8": "u8", "int16": "s16", "int32": "s32", "float32": "flt", "float64": "dbl"}[pcm.dtype.name]
         for start in range(0, len(pcm), 4096):
             frame = av.AudioFrame.from_ndarray(pcm[start:start + 4096].reshape(1, -1), format=fmt, layout=layout)
@@ -81,13 +96,17 @@ def write_segment(stream, sources, putback, encoder, last, settings):
 
 def main():
     stream = sys.stdin.buffer
-    sources = pickle.load(stream)
+    sources, decoder_config = pickle.load(stream)
+    decoder = None
+    if decoder_config is not None:
+        from .renderers import _CoreMLModel
+        decoder = _CoreMLModel(*decoder_config)
     putback, encoder, last = PutBack(), None, None
     while (command := pickle.load(stream)) is not None:
         size, settings = command
         if encoder is None:
             encoder = SentenceEncoder(*size, settings[-2])
-        last = write_segment(stream, sources, putback, encoder, last, settings)
+        last = write_segment(stream, sources, decoder, putback, encoder, last, settings)
 
 
 if __name__ == "__main__":

@@ -295,10 +295,12 @@ class CoreMLRenderer:
         self.decoder, self.decoder_units, self.decoder_psnr = dec, units, psnr
         log.info("Core ML decoder on %s (%.1f dB vs reference)", units, psnr)
 
-    def __call__(self, f_s, kp_s, kp_d):
+    def warp_batch(self, f_s, kp_s, kp_d):
         feeds = [{"f_s": f_s[i], "kp_s": kp_s[i:i + 1], "kp_d": kp_d[i:i + 1]} for i in range(len(kp_s))]
-        feats = self.warp.predict(feeds)
-        outs = self.decoder.predict([{"feat": next(iter(f.values()))} for f in feats])
+        return [{"feat": next(iter(f.values()))} for f in self.warp.predict(feeds)]
+
+    def __call__(self, f_s, kp_s, kp_d):
+        outs = self.decoder.predict(self.warp_batch(f_s, kp_s, kp_d))
         return np.concatenate([next(iter(o.values())) for o in outs], 0)
 
 
