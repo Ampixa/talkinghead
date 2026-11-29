@@ -50,19 +50,21 @@ def _ensure_global_pool():
         global _GLOBAL_POOL_SHARED
         if _GLOBAL_POOL_READY:
             return
-        _GLOBAL_POOL_READY = True
         if not hasattr(ort, "set_global_thread_pool_sizes"):  # e.g. an older onnxruntime already in the user's env
             log.warning("onnxruntime %s has no global thread pool API; using per-session threads (slower). "
                         "pip install --upgrade onnxruntime for full speed.", getattr(ort, "__version__", "?"))
+            _GLOBAL_POOL_READY = True
             return
         # Limiting Apple silicon to its performance cores is 20-30% faster than spilling onto efficiency cores.
         try:
             ort.set_global_thread_pool_sizes(_performance_cores(), 1)
-        except RuntimeError as exc:
+        except Exception as exc:
+            # The native ORT Fail type does not inherit RuntimeError on every wheel.
             if "Global thread pools have already been created" not in str(exc):
                 raise RuntimeError(f"cannot configure ONNX Runtime global thread pools: {exc}") from exc
             log.info("using the ONNX Runtime global thread pool configured by the host application")
         _GLOBAL_POOL_SHARED = True
+        _GLOBAL_POOL_READY = True
 
 
 def _session_options():
