@@ -1,7 +1,10 @@
 """Batch-one realtime warp and decoder exported with fp32 inputs and outputs."""
+import json
 import logging
 import platform
 import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -42,16 +45,43 @@ class OnnxRenderer:
             options.enable_mem_pattern = False
             options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
 
-        def session(model):
+        def session(model, directory=None):
             path = weights.path(f"web/{model}.onnx")
+            if directory is not None:
+                options.enable_profiling = True
+                options.profile_file_prefix = str(Path(directory) / model)
             result = ort.InferenceSession(str(path), sess_options=options, providers=[(ep, settings)])
             if result.get_providers()[0] != ep:
                 raise RuntimeError(f"{model} requested {ep}, ORT loaded {result.get_providers()}")
             result.disable_fallback()
             return result
 
-        self.warp = session("warp")
-        self.decoder = session("decoder")
+        self.placement = {}
+        if name == "cpu":
+            self.warp = session("warp")
+            self.decoder = session("decoder")
+        else:
+            # ORT may register a GPU provider but assign an entire graph to CPU.
+            # The trace includes the executing provider of each kernel and can be
+            # closed before timing. Keep CPU shape/control kernels permissible.
+            with TemporaryDirectory(prefix="talkinghead-ort-") as tmp:
+                self.warp = session("warp", tmp)
+                self.decoder = session("decoder", tmp)
+                fs, source, driven = _probe_inputs()
+                try:
+                    self(fs, source, driven)
+                finally:
+                    profiles = {model: Path(getattr(self, model).end_profiling()) for model in ("warp", "decoder")}
+                for model, profile in profiles.items():
+                    counts = {}
+                    for event in json.loads(profile.read_text(encoding="utf-8")):
+                        args = event.get("args", {})
+                        provider = args.get("provider")
+                        if provider and not args.get("op_name", "").startswith("Memcpy"):
+                            counts[provider] = counts.get(provider, 0) + 1
+                    if not counts.get(ep):
+                        raise RuntimeError(f"{model} has no compute kernels on {ep}: {counts}")
+                    self.placement[model] = counts
 
     def __call__(self, f_s, kp_s, kp_d):
         # Fixed batch-one graphs, including when retrying a failed native batch.
@@ -65,12 +95,17 @@ class OnnxRenderer:
         return frames[0] if len(frames) == 1 else np.concatenate(frames)
 
 
-def ranked(names, attempts):
-    """Measure both networks with host transfers. Release probe sessions between EPs for 4 GB GPUs."""
+def _probe_inputs():
     rng = np.random.default_rng(1)
     fs = [rng.standard_normal((1, 32, 16, 64, 64), dtype=np.float32)]
     kp = rng.uniform(-0.6, 0.6, (1, 21, 3)).astype(np.float32)
     driven = kp + rng.normal(0, 0.03, kp.shape).astype(np.float32)
+    return fs, kp, driven
+
+
+def ranked(names, attempts):
+    """Measure both networks with host transfers. Release probe sessions between EPs for 4 GB GPUs."""
+    fs, kp, driven = _probe_inputs()
     # A finite but incorrect GPU result must not win on speed. Compare the complete
     # pair of graphs to the fp32 CPU result on the same inputs before ranking it.
     reference = None

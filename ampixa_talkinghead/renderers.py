@@ -457,7 +457,10 @@ class _RendererChain:
                 last_failure = exc.with_traceback(None)
                 continue
             self.backend = name
-            self.attempts.append({"backend": name, "status": "loaded"})
+            loaded = {"backend": name, "status": "loaded"}
+            if getattr(self.active, "placement", None):
+                loaded["kernels"] = self.active.placement
+            self.attempts.append(loaded)
             return
 
     def _failed(self, name, stage, exc):
