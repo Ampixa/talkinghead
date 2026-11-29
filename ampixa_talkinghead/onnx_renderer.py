@@ -44,6 +44,8 @@ class OnnxRenderer:
         if name == "directml":
             options.enable_mem_pattern = False
             options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+            # The fused warp hung the RTX 3050 Ti device with ORT 1.24.4.
+            options.add_session_config_entry("ep.dml.disable_graph_fusion", "1")
 
         def session(model, directory=None):
             path = weights.path(f"web/{model}.onnx")
