@@ -40,3 +40,25 @@ def test_render_failure_preserves_existing_output(tmp_path, monkeypatch):
     assert error.value.code == 1
     assert out.read_bytes() == b"original"
     assert list(tmp_path.iterdir()) == [out]
+
+
+def test_render_directory_retries_windows_encoder_lock(tmp_path, monkeypatch):
+    from ampixa_talkinghead import cli
+
+    cleanup = cli.shutil.rmtree
+    calls = []
+
+    def delayed_close(path):
+        calls.append(path)
+        if len(calls) == 1:
+            locked = PermissionError("encoder still owns the output")
+            locked.winerror = 32
+            raise locked
+        cleanup(path)
+
+    monkeypatch.setattr(cli.shutil, "rmtree", delayed_close)
+    with pytest.raises(RuntimeError, match="original render failure"):
+        with cli._render_directory(tmp_path) as scratch:
+            raise RuntimeError("original render failure")
+    assert calls == [scratch, scratch]
+    assert not scratch.exists()
