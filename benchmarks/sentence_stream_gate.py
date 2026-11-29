@@ -74,8 +74,12 @@ def evaluate(avatar, audio, case, args):
             segments = np.split(pcm, cuts)
             for i, segment in enumerate(segments):
                 t0 = time.perf_counter()
-                upcoming = (segments[i + 1], rate) if i + 1 < len(segments) else None
-                piece = stream.push((segment, rate), next_segment=upcoming)
+                # These source files are already available in full. Give the API
+                # up to four seconds of queued PCM, crossing a short next sentence
+                # if needed. Emitted pieces retain the original pause boundaries.
+                end_sample = cuts[i] if i < len(cuts) else len(pcm)
+                upcoming = (pcm[end_sample:end_sample + 4 * rate], rate) if i < len(cuts) else None
+                piece = stream.push((segment, rate), next_segment=upcoming, final=upcoming is None)
                 t1 = time.perf_counter()
                 temp = args.media / f"{case}_piece.mp4"
                 temp.write_bytes(piece.mp4)

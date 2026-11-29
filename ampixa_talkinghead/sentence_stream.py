@@ -164,18 +164,19 @@ class _SentenceMotion:
             self.avatar._noise = old_noise
             a2m.kp_cond, a2m.clip_idx, self.rng.bit_generator.state = state
         end = min(result.shape[1], available - base)
-        result = a2m._smo(result[:, :end], max(0, self.frames - base), total - base)
+        result = a2m._smo(result[:, :end], max(0, self.frames - 1 - base), total - base)
         new = result[:, self.frames - base:total - base].copy()
         # Correct the boundary discrepancy between the old prediction and the one
         # with new right context. Release the correction over the model's overlap.
         if self.previous is not None and new.shape[1]:
-            # A preview already conditions the old endpoint on the next sound.
-            # Keep the seam smooth without holding that mouth shape for ten frames.
-            release = a2m.smo_k_d if self.had_preview else a2m.overlap_v2
-            length = min(new.shape[1], release)
-            u = np.arange(1, length + 1, dtype=np.float32) / release
+            length = min(new.shape[1], a2m.overlap_v2)
+            u = np.arange(1, length + 1, dtype=np.float32) / a2m.overlap_v2
             fade = (0.5 + 0.5 * np.cos(np.pi * u))[None, :, None]
-            new[:, :length] += (self.previous - new[:, :1]) * fade
+            # Match the previously emitted prediction at the same instant. When
+            # both windows already had enough context, retain the natural change.
+            anchor = (result[:, self.frames - 1 - base:self.frames - base]
+                      if self.had_preview else new[:, :1])
+            new[:, :length] += (self.previous - anchor) * fade
         self.had_preview = preview is not None
         if new.shape[1]:
             self.previous = new[:, -1:].copy()
@@ -204,7 +205,7 @@ class SentenceStream:
         self.gestures = [] if self.auto or gestures is None else list(gestures)
         self.gesture_rng = random.Random(seed)
         self.last_auto = {}
-        self.closed = False
+        self.closed = self.final_pushed = False
         self.samples = self.frames = self.pieces = 0
         self.audio_format = None
         self.writer = None
@@ -212,10 +213,10 @@ class SentenceStream:
         with avatar._render_lock:
             self.motion = _SentenceMotion(avatar, emotion, seed)
             avatar._ensure_renderer()
-            gain = float(avatar.info["is_image_flag"]) if head_motion is None else float(head_motion)
             render = getattr(avatar, "_render", None)
             self.decoder_worker = (isinstance(render, CoreMLRenderer) and render.decoder_units == "CPU_AND_NE"
                                    and avatar.info["is_image_flag"])
+            gain = float(avatar.info["is_image_flag"]) if head_motion is None else float(head_motion)
             self.stitch = avatar._motion_stitch(gain, random.Random(seed))
         self.tmp = tempfile.TemporaryDirectory(prefix="speak-stream-")
         self.dir = Path(self.tmp.name)
@@ -265,12 +266,16 @@ class SentenceStream:
         layout = ["-ac", channels] if mask == _DEFAULT_MASK.get(channels) else ["-ch_layout", hex(mask)]
         return ["-f", fmt, "-ar", rate, *layout, "-i", path]
 
-    def push(self, segment, *, next_segment=None):
+    def push(self, segment, *, next_segment=None, final=False):
         """Render one sentence. Optional already-available next audio supplies motion context only."""
         started = time.perf_counter()
         with self.avatar._render_lock:
             if self.closed:
                 raise RuntimeError("the sentence stream is closed")
+            if self.final_pushed:
+                raise RuntimeError("the final sentence has already been pushed")
+            if final and next_segment is not None:
+                raise ValueError("the final sentence cannot have a next segment")
             pcm, rate, mono, mask = _read_audio(segment)
             if mask is None:
                 mask = self.audio_format[3] if self.audio_format is not None else _DEFAULT_MASK.get(pcm.shape[1])
@@ -299,6 +304,9 @@ class SentenceStream:
                     self.audio_codec = "pcm_" + fmt[0]
                 total_samples = self.samples + len(pcm)
                 total = (total_samples * FPS + rate - 1) // rate
+                if final:
+                    self.stitch.stream_end = total
+                    self.final_pushed = True
                 n = total - self.frames
                 path = self.dir / f"{self.pieces}.mp4"
                 if self.writer is None:

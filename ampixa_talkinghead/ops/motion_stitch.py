@@ -109,20 +109,23 @@ def _blink_starts(blink_n, open_n, rng):
         i += 1
 
 
-def _set_eye_blink_idx(N, blink_n=15, open_n=-1):
+def _set_eye_blink_idx(N, blink_n=15, open_n=-1, rng=random):
     idx = [0] * N
-    for start, end_gap in _blink_starts(blink_n, open_n, random):
+    for start, end_gap in _blink_starts(blink_n, open_n, rng):
         if start >= N - max(end_gap, blink_n):
             break
         idx[start:start + blink_n] = range(blink_n)
     return idx
 
 
-def _stream_blinks(blink_n, open_n, rng):
+def _stream_blinks(blink_n, open_n, rng, end_frame=lambda: None):
     frame = 0
-    for start, _ in _blink_starts(blink_n, open_n, rng):
+    for start, gap in _blink_starts(blink_n, open_n, rng):
         for _ in range(frame, start):
             yield 0
+        end = end_frame()
+        if end is not None and start >= end - max(gap, blink_n):
+            break
         yield from range(blink_n)
         frame = start + blink_n
     while True:
@@ -351,7 +354,13 @@ class MotionStitch:
                 N = 3000 if self.N_d == -1 else self.N_d
                 self.delta_eye_idx_list = _set_eye_blink_idx(N, len(self.delta_eye_arr), self.delta_eye_open_n)
             else:
-                self.stream_blinks = _stream_blinks(len(self.delta_eye_arr), self.delta_eye_open_n, blink_rng)
+                # Whole-file setup builds this initial schedule, then set_Nd
+                # draws the actual schedule for the reply. Use the same RNG position.
+                n = 3000 if self.N_d == -1 else self.N_d
+                _set_eye_blink_idx(n, len(self.delta_eye_arr), self.delta_eye_open_n, blink_rng)
+                self.stream_end = None
+                self.stream_blinks = _stream_blinks(len(self.delta_eye_arr), self.delta_eye_open_n, blink_rng,
+                                                   lambda: self.stream_end)
 
         self.pose_s = None
         self.x_s = None
