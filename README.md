@@ -178,7 +178,7 @@ with avatar.speak_stream("reply.mp4", seed=1) as stream:
         player.enqueue(piece.mp4, duration=piece.duration_s)  # your nonblocking player
 ```
 
-- Input can be a WAV path, a NumPy PCM array, little-endian signed 16-bit PCM bytes, or
+- Input can be a WAV path, WAV bytes, a binary WAV file object, a NumPy PCM array, raw little-endian signed 16-bit PCM bytes, or
   `(pcm, sample_rate)`. Bare PCM uses 16 kHz. Arrays use samples first, with an optional channel axis.
   Supply the same sample rate, channel count and decoded sample type throughout one stream.
   Supported types are uint8, int16, int32 and normalized float32/float64. WAV PCM24 is read into int32.
@@ -201,6 +201,15 @@ with avatar.speak_stream("reply.mp4", seed=1) as stream:
   video track and encodes the original joined PCM losslessly. With `out=None`, completed media files
   are released after each push. Integer PCM16 uses ALAC. Float and 32-bit PCM use uncompressed MP4
   audio and require support for that format in FFmpeg and the player.
+
+**M4 Pro measurements.** All 36 natural-pause cases and all 32 warm timing probes returned the first MP4
+within the first sentence's duration plus 0.5 s. A 1 s sentence was playable in 0.87–1.11 s, and a 4 s
+sentence in 3.43–3.74 s. Across the 36 replies, rendering and finalization used 0.933 s per second of audio
+in aggregate. One reply (Mona Lisa with `nepali_male_2`) took 1.050 s per second, and five short-duration
+probes also exceeded real time. The per-case lip-sync floor was −0.3 LSE-C against whole-reply
+`speak()`. On face15, `english_male_2` dropped 0.393 and `nepali_female_2` dropped 0.398.
+This branch misses both the sustained playback and per-case lip-sync requirements.
+[Sentence benchmark](benchmarks/sentence_stream_gate.py)
 
 ## Which tier does this machine get?
 
@@ -425,7 +434,7 @@ emotion-capable motion model and real-time renderer shipped after missing their 
 This makes a photo of a person appear to say words they never said. Only animate photos you have the right to use,
 of people who agree to it, or public-domain artworks. Don't use it to deceive, impersonate, harass or defraud.
 
-Every video written by `speak()` carries the MP4 metadata tag
+Every video written by `speak()` or `speak_stream()` carries the MP4 metadata tag
 `comment=AI-generated video (ampixa talkinghead, ...)`. That tag is easy to strip; it is a label, not a watermark.
 There is no visible or invisible watermark. If you publish a video, say that it is AI-generated.
 
