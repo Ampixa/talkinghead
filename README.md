@@ -161,57 +161,68 @@ HuBERT, LMDM and stitching with ONNX Runtime while the renderer uses Core ML, so
 
 `avatar.last_stats` holds the timings of the last `speak()` call.
 
-## Rendering one sentence at a time
+## Experimental sentence streaming
 
-On the `speak-stream` branch, `Avatar.speak_stream(out=None, emotion=None, head_motion=None, gestures=None,
-seed=1)` opens a sentence stream. Each blocking `push` returns one self-contained MP4 with full-size H.264
-video and the segment's lossless audio. Queue it to a player that runs independently so rendering the next
-sentence can overlap playback. In an async service, run the blocking calls on a worker thread.
+Install the optional encoder from this checkout with `python -m pip install '.[stream]'`.
+Keep an `Avatar` warm across replies. A blocking `push()` returns an independently playable MP4 with the
+sentence's full-size H.264 picture and lossless audio. Run playback on a different thread or event loop.
+The renderer and encoder can then produce the next sentence while the previous one plays.
 
 ```python
+import time
 from ampixa_talkinghead import Avatar
 
-avatar = Avatar("face.jpg")  # keep this instance warm across replies
+avatar = Avatar("face.jpg")
 with avatar.speak_stream("reply.mp4", seed=1) as stream:
-    for wav in sentence_wav_paths:
-        piece = stream.push(wav)
-        player.enqueue(piece.mp4, duration=piece.duration_s)  # your nonblocking player
+    for index, (sentence, queued_audio, is_last) in enumerate(tts_segments):
+        piece = stream.push(sentence, next_segment=queued_audio, final=is_last)
+        player.enqueue(piece.mp4, duration=piece.duration_s)
+        if index == 0:
+            player.start_at(time.monotonic() + start_buffer_s)
+
+avatar.close_stream_worker()  # optional when finished with the warm avatar
 ```
 
-- Input can be a WAV path, WAV bytes, a binary WAV file object, a NumPy PCM array, raw little-endian signed 16-bit PCM bytes, or
-  `(pcm, sample_rate)`. Bare PCM uses 16 kHz. Arrays use samples first, with an optional channel axis.
-  Supply the same sample rate, channel layout and decoded sample type throughout one stream.
-  Extensible WAV files supply their speaker positions. Unlabeled PCM follows the first segment's layout.
-  Supported types are uint8, int16, int32 and normalized float32/float64. WAV PCM24 is read into int32.
-  The motion model receives mono 16 kHz audio. Playback retains the input samples and channels.
-- `piece.mp4` is owned by the caller and survives stream closure. `first_frame` and `frame_count` describe
-  the global 25 fps timeline. `first_frame_s` measures elapsed wall time inside `push` until the first
-  composited frame exists internally. The MP4 becomes available when `push` returns. Use the
-  sample-derived `duration_s` for playback scheduling. On a cut between video frames, the local video and
-  audio duration can differ by less than one frame. A segment shorter than the remainder of the current
-  frame can carry a held picture and add zero frames to the final video.
-- Each sentence provides its full future audio context up to its end. Complete 80-frame motion windows
-  are checkpointed and a partial window can be recomputed when the next sentence arrives. The stream
-  keeps enough audio history for the four-layer encoder, carries the pose reference and blink clock, and
-  tapers the motion correction over the model's ten-frame overlap. Scripted gestures use seconds from
-  the start of the reply. Automatic gestures use sentence-local prosody with a persistent random
-  generator, event spacing and active gestures.
-- `end()` finalizes and returns the optional output path. A successful context-manager exit calls it
-  automatically. `close()` or an exceptional exit discards unfinished output. With `out` given, encoded
-  pieces and PCM are spooled to the system temporary directory until finalization. Joining copies the
-  video track and encodes the original joined PCM losslessly. With `out=None`, completed media files
-  are released after each push. Conventional mono and stereo 8- or 16-bit integer inputs use ALAC.
-  Other channel layouts use uncompressed 16-bit PCM for those inputs. Float and 32-bit inputs use their native
-  uncompressed PCM format. FFmpeg and the player must support the MP4 audio codec and channel layout.
+Here `tts_segments` yields the current sentence, any immediately available audio after it, and whether
+the producer knows this sentence ends the reply. `player.enqueue` and `player.start_at` represent your
+player's nonblocking queue and scheduled start. Set `start_buffer_s` to the extra wall-clock delay **after**
+the first MP4 is ready. Keep pushing during this delay. Time spent waiting for a TTS producer adds to the
+required buffer. The measured values below assume the source audio is already queued.
 
-**M4 Pro measurements.** All 36 natural-pause cases and all 32 warm timing probes returned the first MP4
-within the first sentence's duration plus 0.5 s. A 1 s sentence was playable in 0.87–1.11 s, and a 4 s
-sentence in 3.43–3.74 s. Across the 36 replies, rendering and finalization used 0.933 s per second of audio
-in aggregate. One reply (Mona Lisa with `nepali_male_2`) took 1.050 s per second, and five short-duration
-probes also exceeded real time. The per-case lip-sync floor was −0.3 LSE-C against whole-reply
-`speak()`. On face15, `english_male_2` dropped 0.393 and `nepali_female_2` dropped 0.398.
-This branch misses both the sustained playback and per-case lip-sync requirements.
-[Sentence benchmark](benchmarks/sentence_stream_gate.py)
+- `next_segment` is optional. Pass one queued sentence or concatenate a short prefix of consecutive ready
+  PCM segments in their original order. Pass `None` when the queue is empty. The motion model consumes only
+  the part that can affect the current 80-frame window and its audio encoder. Preview samples are never
+  emitted, added to the timeline, or committed as history. Push the next sentence normally. A WAV file
+  object supplied as preview retains its position. Marking the last push with `final=True` keeps new blinks out of the
+  closing interval. A blink already in progress continues. Further pushes raise an error.
+- A sentence or preview can be a WAV path, WAV bytes, a seekable binary WAV file, a NumPy PCM array,
+  raw little-endian signed 16-bit samples, or `(pcm, sample_rate)`. Bare PCM uses 16 kHz. Arrays are
+  samples-first with an optional channel axis. Keep the sample rate, speaker layout and sample type
+  consistent. Supported types are uint8, int16, int32 and normalized float32/float64. WAV PCM24 decodes
+  to int32. Extensible WAVs supply speaker positions. Unlabeled PCM follows the first segment's layout.
+- `piece.mp4` belongs to the caller. `first_frame` and `frame_count` refer to the global 25 fps clock.
+  `first_frame_s` measures time to the first composited frame inside the push. Playback can start after the
+  MP4 returns. Schedule it using the sample-derived `duration_s`. A cut between frames can give a piece
+  a video/audio duration difference under one frame. A sub-frame piece can show a held picture while adding
+  zero frames to the joined video.
+- `speak_stream(out=None, emotion=None, head_motion=None, gestures=None, seed=1, *, timeout=None)` carries
+  pose, blink and gesture state across pushes. A compositor and H.264 session span the reply. On Apple it
+  drains VideoToolbox at each cut. A Neural Engine photo decoder can run in the compositor while the parent
+  runs the next warp. On Windows libx264 emits each frame without reordering. After a successful reply the
+  avatar retains at most one idle worker. The next reply starts with a fresh H.264 session and motion state.
+- `timeout` sets the deadline in seconds for render-lock acquisition and encoder queue/acknowledgement waits
+  during a push. The default lock wait is 30 s and the default encoding deadline is the greater of 30 s and
+  five times the sentence duration. An encoder timeout raises `TimeoutError`, reaps the worker and discards
+  the unfinished join. A lock timeout leaves the stream reusable. Calls into caller-provided file objects
+  and native inference in the calling process must return before Python can check the deadline.
+- `end()` returns the optional output path. A successful context-manager exit calls it. `close()` or an
+  exceptional exit discards unfinished output. With `out` set, the stream spools the native PCM and pieces
+  to its temporary directory, then atomically publishes the join. Conventional mono/stereo integer inputs
+  up to 16 bits use ALAC. Wider layouts use uncompressed 16-bit PCM for those inputs. Other types retain their
+  native PCM format. Players must support the resulting audio codec and layout.
+
+Streaming is opt-in. Measurements on this branch apply to the specific encoder, device and queued-audio
+conditions recorded in the [sentence benchmark](benchmarks/sentence_stream_gate.py).
 
 ## Which tier does this machine get?
 
