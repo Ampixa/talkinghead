@@ -34,6 +34,7 @@ Issues = "https://github.com/Ampixa/talkinghead/issues"
 Models = "https://huggingface.co/ampixa/talkinghead"
 
 [project.optional-dependencies]
+stream = ["av>=17.1,<18"]
 torch = ["torch>=2.1"]
 tensorrt = ["tensorrt", "torch>=2.1"]
 

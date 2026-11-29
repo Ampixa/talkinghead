@@ -192,12 +192,10 @@ def test_float_pcm_keeps_every_bit(avatar, cheap_images, tmp_path):
 
 
 def test_encoder_failure_propagates_and_preserves_destination(avatar, cheap_images, tmp_path, monkeypatch):
-    import sys
-
     out = tmp_path / "existing.mp4"
     out.write_bytes(b"original")
     stream = avatar.speak_stream(out)
-    monkeypatch.setattr(stream, "_encoder_command", lambda *args: [sys.executable, "-c", "raise SystemExit(4)"])
+    monkeypatch.setattr(stream, "_segment_settings", lambda *args: ((0, 0), ()))
     with pytest.raises(RuntimeError, match="compositor"):
         stream.push(bytes(1280))
     assert stream.closed and not stream.dir.exists()
@@ -288,3 +286,53 @@ def test_in_memory_wav_and_explicit_raw_bytes():
         np.testing.assert_array_equal(samples, pcm)
     raw, rate, _, _ = sentence_stream._read_audio((buffer.getvalue(), 16000))
     assert rate == 16000 and len(raw) == len(buffer.getvalue()) // 2
+
+
+def test_hung_encoder_times_out_without_overwriting_output(avatar, cheap_images, tmp_path):
+    import os
+    import signal
+    import time
+
+    if not hasattr(signal, "SIGSTOP"):
+        pytest.skip("this fault injection requires POSIX SIGSTOP")
+    out = tmp_path / "existing.mp4"
+    out.write_bytes(b"existing")
+    with avatar.speak_stream(out, timeout=3) as stream:
+        stream.push(bytes(1280))
+        proc = stream.writer.proc
+        os.kill(proc.pid, signal.SIGSTOP)
+        started = time.monotonic()
+        with pytest.raises(TimeoutError, match="compositor"):
+            stream.push(bytes(640 * 20 * 2))
+        assert time.monotonic() - started < 8
+        assert proc.poll() is not None and stream.closed
+    assert out.read_bytes() == b"existing"
+
+
+def test_preview_changes_motion_without_advancing_clocks(avatar):
+    rng = np.random.default_rng(9)
+    audio = rng.uniform(-1, 1, 80 * 640).astype(np.float32)
+    boundary = 23 * 640
+    model = sentence_stream._SentenceMotion(avatar, None, 1)
+    actual, _ = model.advance(audio[:boundary], 16000, 23, audio[boundary:])
+    whole, _ = sentence_stream._SentenceMotion(avatar, None, 1).advance(audio, 16000, 80)
+    for frame, reference in zip(actual, whole):
+        for key in frame:
+            np.testing.assert_array_equal(frame[key], reference[key])
+    assert model.frames == 23
+    np.testing.assert_array_equal(model.history, audio[:boundary])
+
+
+def test_preview_is_not_consumed_or_muxed(avatar, cheap_images, tmp_path):
+    later = io.BytesIO()
+    wavfile.write(later, 16000, np.full(640, 200, np.int16))
+    later.seek(0)
+    with avatar.speak_stream() as stream:
+        first = stream.push(bytes(1280), next_segment=later)
+        assert later.tell() == 0
+        second = stream.push(later)
+    for index, piece in enumerate((first, second)):
+        path = tmp_path / f"{index}.mp4"
+        path.write_bytes(piece.mp4)
+        np.testing.assert_array_equal(np.frombuffer(pcm_bytes(path, "s16le"), dtype="<i2"),
+                                      np.full(640, index * 200, np.int16))

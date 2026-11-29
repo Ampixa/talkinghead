@@ -15,6 +15,7 @@ import queue
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import cv2
@@ -157,6 +158,12 @@ class Compositor:
         args = [] if sentences else [str(path)]
         self.proc = subprocess.Popen([sys.executable, "-m", module, *args], stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE if sentences else None)
+        self.deadline = None
+        self.replies = None
+        if sentences:
+            self.replies = queue.Queue()
+            self.reader = threading.Thread(target=self._read_replies, daemon=True)
+            self.reader.start()
         self.jobs = queue.Queue(maxsize=depth)
         self.error = None
         self.thread = threading.Thread(target=self._feed, args=(sources,), daemon=True)
@@ -177,9 +184,23 @@ class Compositor:
             # Closing stdin also wakes a child waiting for a partially serialized job.
             self.error = exc
 
+    def _read_replies(self):
+        try:
+            for line in self.proc.stdout:
+                self.replies.put(line)
+        finally:
+            self.replies.put(None)
+
+    def _remaining(self):
+        if self.deadline is None:
+            return None
+        remaining = self.deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("sentence compositor exceeded the push deadline")
+        return remaining
+
     def _check(self):
         if self.error is not None or self.proc.poll() is not None:
-            self.proc.wait()
             raise RuntimeError(f"compositor process failed (exit code {self.proc.returncode}, {self.error!r}); "
                                "its traceback is on stderr above")
 
@@ -187,7 +208,7 @@ class Compositor:
         while True:  # never block forever on a dead child: re-check it every second while the queue is full
             self._check()
             try:
-                self.jobs.put(item, timeout=1.0)
+                self.jobs.put(item, timeout=min(1.0, self._remaining() or 1.0))
                 return
             except queue.Full:
                 continue
@@ -195,39 +216,51 @@ class Compositor:
     def composite(self, source_index, chw, source=None):
         self._put((source_index, chw.astype(np.float16), source))  # half the bytes of fp32, < 0.25 LSB after x255
 
-    def start_segment(self, command):
-        self._put(command)
+    def start_segment(self, settings, deadline):
+        self.deadline = deadline
+        self._put(settings)
 
     def hold_frame(self):
         self._put("hold")
 
     def finish_segment(self):
         self._put("finish")
-        reply = self.proc.stdout.readline()
+        try:
+            reply = self.replies.get(timeout=self._remaining())
+        except queue.Empty as exc:
+            raise TimeoutError("sentence compositor timed out finishing the MP4") from exc
         if not reply:
-            raise RuntimeError(f"sentence compositor exited before completing MP4 (exit {self.proc.wait()})") from self.error
+            raise RuntimeError(f"sentence compositor exited before completing MP4 (exit {self.proc.poll()})") from self.error
         return float(reply)
 
     def abort(self):
-        # The writer owns FFmpeg. Let it cancel and reap the encoder before
-        # removing its output directory, including on platforms with file locks.
-        while self.thread.is_alive():
-            try:
-                self.jobs.put(None, timeout=0.1)
-                break
-            except queue.Full:
-                continue
-        self.thread.join()
-        self.proc.wait()
-        if self.proc.stdout is not None:
+        # The sentence encoder lives inside this process. Killing it also wakes
+        # a feeder blocked writing pixels and a reader waiting for an acknowledgement.
+        self.proc.kill()
+        self.proc.wait(timeout=5)
+        try:
+            self.jobs.put_nowait(None)
+        except queue.Full:
+            # The feeder already has work that will encounter the closed pipe.
+            pass
+        self.thread.join(timeout=5)
+        if self.replies is not None:
+            self.reader.join(timeout=5)
             self.proc.stdout.close()
+        if self.thread.is_alive():
+            raise RuntimeError("compositor feeder failed to stop after process exit")
 
     def close(self):
         self._put(None)
-        self.thread.join()
+        timeout = self._remaining()
+        self.thread.join(timeout=timeout)
+        if self.thread.is_alive():
+            raise TimeoutError("compositor feeder timed out during close")
+        status = self.proc.wait(timeout=self._remaining())
         if self.proc.stdout is not None:
+            self.reader.join(timeout=self._remaining())
             self.proc.stdout.close()
-        if self.proc.wait() != 0 or self.error is not None:
+        if status != 0 or self.error is not None:
             raise RuntimeError(f"compositor process failed (exit code {self.proc.returncode}, {self.error!r})")
 
     def abort(self):

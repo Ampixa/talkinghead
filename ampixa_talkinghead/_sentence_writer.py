@@ -1,42 +1,80 @@
-"""Paste back and encode sentences while the parent runs the next inference batch."""
+"""One compositor and one H.264 encoder per stream, with an independent MP4 per push."""
 import pickle
-import subprocess
 import sys
-import tempfile
 import time
+from fractions import Fraction
+
+import av
 
 from ._compositor import PutBack
 
 
-def write_segment(stream, sources, putback, last, command):
+class SentenceEncoder:
+    def __init__(self, width, height, fps):
+        self.time_base = Fraction(1, fps)
+        self.codec = av.CodecContext.create("libx264", "w")
+        self.codec.width = width
+        self.codec.height = height
+        self.codec.pix_fmt = "yuv420p"
+        self.codec.time_base = self.time_base
+        self.codec.framerate = fps
+        self.codec.max_b_frames = 0
+        self.codec.options = {"tune": "zerolatency", "preset": "veryfast", "crf": "18"}
+        self.codec.thread_count = 4
+        self.index = 0
+
+    def packet(self, rgb, local_index):
+        frame = av.VideoFrame.from_ndarray(rgb, format="rgb24")
+        frame.pts = self.index
+        if local_index == 0:
+            frame.pict_type = av.video.frame.PictureType.I
+        packets = self.codec.encode(frame)
+        if len(packets) != 1 or packets[0].pts != self.index or (local_index == 0 and not packets[0].is_keyframe):
+            raise RuntimeError("sentence encoder failed to produce an independently decodable frame on time")
+        self.index += 1
+        packet = packets[0]
+        packet.dts = packet.pts = local_index
+        packet.duration = 1
+        return packet
+
+
+def write_segment(stream, sources, putback, encoder, last, settings):
+    path, pcm, rate, layout, audio_codec, fps, comment = settings
     first = None
-    with tempfile.TemporaryFile() as errors, subprocess.Popen(command, stdin=subprocess.PIPE, stderr=errors) as proc:
-        try:
-            while True:
-                job = pickle.load(stream)
-                if job is None:
-                    proc.kill()
-                    return None  # Popen context waits for the encoder
-                if job == "finish":
-                    break
-                if job != "hold":
-                    index, crop, src = job
-                    image, affine = src if src is not None else sources[index]
-                    last = putback(image, putback.to_hwc(crop), affine)
-                if first is None:
-                    first = time.perf_counter()
-                proc.stdin.write(memoryview(last))
-            proc.stdin.close()
-        except BrokenPipeError:
-            proc.wait()
-            errors.seek(0)
-            raise RuntimeError(f"encoder closed its input: {errors.read().decode(errors='replace')}")
-        except BaseException:
-            proc.kill()
-            raise
-        if proc.wait():
-            errors.seek(0)
-            raise RuntimeError(f"encoder failed: {errors.read().decode(errors='replace')}")
+    count = 0
+    with av.open(path, mode="w", options={"movflags": "+faststart"}) as dest:
+        dest.metadata["comment"] = comment
+        video = dest.add_mux_stream("h264", rate=fps, width=encoder.codec.width, height=encoder.codec.height,
+                                    time_base=encoder.time_base)
+        sound = dest.add_stream(audio_codec, rate=rate)
+        sound.layout = layout
+        # Select 16-bit ALAC explicitly. Its first supported input format is planar 32-bit.
+        if audio_codec == "alac":
+            sound.format = "s16p"
+        while True:
+            job = pickle.load(stream)
+            if job == "finish":
+                break
+            if job != "hold":
+                index, crop, src = job
+                image, affine = src if src is not None else sources[index]
+                last = putback(image, putback.to_hwc(crop), affine)
+            if first is None:
+                first = time.perf_counter()
+            packet = encoder.packet(last, count)
+            packet.stream = video
+            dest.mux(packet)
+            count += 1
+        fmt = {"uint8": "u8", "int16": "s16", "int32": "s32", "float32": "flt", "float64": "dbl"}[pcm.dtype.name]
+        for start in range(0, len(pcm), 4096):
+            frame = av.AudioFrame.from_ndarray(pcm[start:start + 4096].reshape(1, -1), format=fmt, layout=layout)
+            frame.sample_rate = rate
+            frame.pts = start
+            frame.time_base = Fraction(1, rate)
+            for packet in sound.encode(frame):
+                dest.mux(packet)
+        for packet in sound.encode(None):
+            dest.mux(packet)
     print(first, flush=True)
     return last
 
@@ -44,11 +82,12 @@ def write_segment(stream, sources, putback, last, command):
 def main():
     stream = sys.stdin.buffer
     sources = pickle.load(stream)
-    putback, last = PutBack(), None
+    putback, encoder, last = PutBack(), None, None
     while (command := pickle.load(stream)) is not None:
-        last = write_segment(stream, sources, putback, last, command)
-        if last is None:
-            return
+        size, settings = command
+        if encoder is None:
+            encoder = SentenceEncoder(*size, settings[-2])
+        last = write_segment(stream, sources, putback, encoder, last, settings)
 
 
 if __name__ == "__main__":

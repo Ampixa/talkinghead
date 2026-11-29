@@ -285,10 +285,10 @@ class Avatar:
         return info
 
     # ---- speak ----
-    def speak_stream(self, out=None, emotion=None, head_motion=None, gestures=None, seed=1):
+    def speak_stream(self, out=None, emotion=None, head_motion=None, gestures=None, seed=1, *, timeout=None):
         """Open a sentence stream. push() returns one self-contained, lossless-audio MP4."""
         from .sentence_stream import SentenceStream
-        return SentenceStream(self, out, emotion, head_motion, gestures, seed)
+        return SentenceStream(self, out, emotion, head_motion, gestures, seed, timeout)
 
     def speak(self, audio, out, emotion=None, head_motion=None, gestures=None, seed=1):
         """Render `audio` (any format librosa reads; resampled to 16 kHz) to the mp4 `out`. Returns out as a Path.

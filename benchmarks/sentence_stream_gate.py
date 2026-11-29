@@ -71,9 +71,11 @@ def evaluate(avatar, audio, case, args):
 
         stream.stitch.stitch_net = capture_kp
         with patch.object(motion_stitch, "transform_keypoint", capture):
-            for segment in np.split(pcm, cuts):
+            segments = np.split(pcm, cuts)
+            for i, segment in enumerate(segments):
                 t0 = time.perf_counter()
-                piece = stream.push((segment, rate))
+                upcoming = (segments[i + 1], rate) if i + 1 < len(segments) else None
+                piece = stream.push((segment, rate), next_segment=upcoming)
                 t1 = time.perf_counter()
                 temp = args.media / f"{case}_piece.mp4"
                 temp.write_bytes(piece.mp4)

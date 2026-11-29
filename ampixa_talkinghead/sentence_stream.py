@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import copy
 import io
+import importlib.util
 import math
 import os
 import random
 import subprocess
-import sys
 import tempfile
 import time
 import weakref
@@ -124,12 +124,22 @@ class _SentenceMotion:
         self.overlap = self.previous = None
         self.history = np.empty(0, np.float32)
 
-    def advance(self, mono, rate, total):
+    def advance(self, mono, rate, total, preview=None):
         audio = np.concatenate((self.history, mono))
-        y = _model_audio(audio, rate)
-        feat = self.avatar._audio_features(y, total - self.audio_start)
-        cond = self.ch(feat, self.audio_start)
+        # Only windows touching an emitted frame (or its smoothing neighbour)
+        # need future samples. Never checkpoint predicted audio as committed input.
         a2m = self.driver
+        available = total
+        model_input = audio
+        if preview is not None:
+            last = (total - 1 + a2m.smo_k_d // 2) // a2m.valid_clip_len * a2m.valid_clip_len
+            horizon = last + a2m.seq_frames + _ENCODER_RIGHT
+            limit = math.ceil((horizon - self.audio_start) * rate / FPS)
+            model_input = np.concatenate((audio, preview[:max(0, limit - len(audio))]))
+            available = self.audio_start + (len(model_input) * FPS + rate - 1) // rate
+        y = _model_audio(model_input, rate)
+        feat = self.avatar._audio_features(y, available - self.audio_start)
+        cond = self.ch(feat, self.audio_start)
         start, base = self.next_window, self.base
         result = None if self.overlap is None else self.overlap.copy()
         # The model uses the same random draw when a provisional window gains context.
@@ -137,7 +147,7 @@ class _SentenceMotion:
         old_noise = self.avatar._noise
         self.avatar._noise = lambda: self.rng.standard_normal((1, a2m.seq_frames, 265), dtype=np.float32)
         try:
-            while start < total:
+            while start < min(available, total + a2m.smo_k_d // 2):
                 idx = start - self.audio_start
                 window = cond[idx:idx + a2m.seq_frames]
                 window = np.pad(window, ((0, a2m.seq_frames - len(window)), (0, 0)), mode="edge")
@@ -152,15 +162,20 @@ class _SentenceMotion:
         finally:
             self.avatar._noise = old_noise
             a2m.kp_cond, a2m.clip_idx, self.rng.bit_generator.state = state
-        result = a2m._smo(result[:, :total - base], 0, total - base)
-        new = result[:, self.frames - base:].copy()
+        end = min(result.shape[1], available - base)
+        result = a2m._smo(result[:, :end], max(0, self.frames - base), total - base)
+        new = result[:, self.frames - base:total - base].copy()
         # Correct the boundary discrepancy between the old prediction and the one
         # with new right context. Release the correction over the model's overlap.
         if self.previous is not None and new.shape[1]:
-            length = min(new.shape[1], a2m.overlap_v2)
-            u = np.arange(1, length + 1, dtype=np.float32) / a2m.overlap_v2
+            # A preview already conditions the old endpoint on the next sound.
+            # Keep the seam smooth without holding that mouth shape for ten frames.
+            release = a2m.smo_k_d if self.had_preview else a2m.overlap_v2
+            length = min(new.shape[1], release)
+            u = np.arange(1, length + 1, dtype=np.float32) / release
             fade = (0.5 + 0.5 * np.cos(np.pi * u))[None, :, None]
             new[:, :length] += (self.previous - new[:, :1]) * fade
+        self.had_preview = preview is not None
         if new.shape[1]:
             self.previous = new[:, -1:].copy()
         # Keep a frame-aligned native-rate suffix, including resampler history.
@@ -168,7 +183,7 @@ class _SentenceMotion:
         keep_from = max(0, self.next_window - _ENCODER_LEFT) // period * period
         self.history = audio[(keep_from - self.audio_start) * rate // FPS:].copy()
         self.audio_start, self.frames = keep_from, total
-        return a2m.cvt_fmt(new), y
+        return a2m.cvt_fmt(new), y[:math.ceil(len(audio) * SR / rate)]
 
 
 def _ffmpeg(*args):
@@ -176,7 +191,12 @@ def _ffmpeg(*args):
 
 
 class SentenceStream:
-    def __init__(self, avatar, out, emotion, head_motion, gestures, seed):
+    def __init__(self, avatar, out, emotion, head_motion, gestures, seed, timeout):
+        if importlib.util.find_spec("av") is None:
+            raise ImportError("install ampixa-talkinghead[stream] to use experimental sentence streaming")
+        if timeout is not None and (not math.isfinite(timeout) or timeout <= 0):
+            raise ValueError("timeout must be positive and finite")
+        self.timeout = timeout
         self.avatar = avatar
         self.out = None if out is None else Path(out)
         self.auto = gestures == "auto"
@@ -223,20 +243,19 @@ class SentenceStream:
                 src = None if info["is_image_flag"] else (info["img_rgb_lst"][k], info["M_c2o_lst"][k])
                 self.writer.composite(k, image, src)
 
-    def _encoder_command(self, audio_args, path):
+    def _segment_settings(self, path, pcm):
         h, w = self.avatar.info["img_rgb_lst"][0].shape[:2]
-        codec = ["h264_videotoolbox", "-b:v", "10M"] if sys.platform == "darwin" else ["libx264", "-crf", "18"]
-        return _ffmpeg("-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", FPS,
-                          "-i", "pipe:0", *audio_args, "-c:v", *codec, "-pix_fmt", "yuv420p",
-                          "-c:a", self.audio_codec, "-metadata", f"comment={VIDEO_COMMENT}", "-movflags", "+faststart", path)
+        _, rate, channels, mask = self.audio_format
+        layout = hex(mask) if mask is not None else f"{channels}c"
+        return (w, h), (str(path), pcm, rate, layout, self.audio_codec, FPS, VIDEO_COMMENT)
 
     def _audio_input(self, path):
         fmt, rate, channels, mask = self.audio_format
         layout = ["-ac", channels] if mask == _DEFAULT_MASK.get(channels) else ["-ch_layout", hex(mask)]
         return ["-f", fmt, "-ar", rate, *layout, "-i", path]
 
-    def push(self, segment):
-        """Render one WAV path/buffer, PCM array/bytes, or (PCM, sample_rate) pair."""
+    def push(self, segment, *, next_segment=None):
+        """Render one sentence. Optional already-available next audio supplies motion context only."""
         started = time.perf_counter()
         with self.avatar._render_lock:
             if self.closed:
@@ -247,6 +266,18 @@ class SentenceStream:
             fmt = (_RAW[pcm.dtype.name], rate, pcm.shape[1], mask)
             if self.audio_format is not None and fmt != self.audio_format:
                 raise ValueError(f"PCM format changed from {self.audio_format} to {fmt}")
+            preview = None
+            if next_segment is not None:
+                # Peeking must not consume a seekable file that the caller pushes next.
+                pos = next_segment.tell() if callable(getattr(next_segment, "read", None)) else None
+                try:
+                    future, future_rate, preview, future_mask = _read_audio(next_segment)
+                finally:
+                    if pos is not None:
+                        next_segment.seek(pos)
+                if (future_rate != rate or future.shape[1] != pcm.shape[1] or future.dtype != pcm.dtype
+                        or (future_mask is not None and future_mask != mask)):
+                    raise ValueError("preview PCM format differs from the current segment")
             try:
                 self.audio_format = fmt
                 if pcm.dtype.name in ("int16", "uint8"):
@@ -258,17 +289,15 @@ class SentenceStream:
                 total_samples = self.samples + len(pcm)
                 total = (total_samples * FPS + rate - 1) // rate
                 n = total - self.frames
-                raw = self.dir / "segment.pcm"
-                pcm.tofile(raw)
-                args = self._audio_input(raw)
                 path = self.dir / f"{self.pieces}.mp4"
                 if self.writer is None:
                     info = self.avatar.info
                     sources = [(info["img_rgb_lst"][0], info["M_c2o_lst"][0])] if info["is_image_flag"] else []
                     self.writer = Compositor(None, sources, sentences=True)
                     self._abort_writer = weakref.finalize(self, self.writer.abort)
-                self.writer.start_segment(self._encoder_command(args, path))
-                motion, y = self.motion.advance(mono, rate, total)
+                deadline = time.monotonic() + (self.timeout or max(30.0, 5.0 * len(pcm) / rate))
+                self.writer.start_segment(self._segment_settings(path, pcm), deadline)
+                motion, y = self.motion.advance(mono, rate, total, preview)
                 controls = self._controls(y[-math.ceil(len(mono) * SR / rate):], n, rate)
                 if n:
                     self._render_crops(motion, controls)
@@ -284,7 +313,6 @@ class SentenceStream:
                             files.write(f"file '{path.name}'\nduration {n / FPS:.8f}\n")
                 if self.out is None or not n:
                     path.unlink()
-                raw.unlink()
                 self.samples, self.frames = total_samples, total
                 self.pieces += 1
                 return piece
@@ -300,6 +328,7 @@ class SentenceStream:
             try:
                 if not self.samples:
                     raise ValueError("cannot end an empty sentence stream")
+                self.writer.deadline = time.monotonic() + (self.timeout or 30.0)
                 self.writer.close()
                 self._abort_writer.detach()
                 self.writer = None
@@ -318,7 +347,7 @@ class SentenceStream:
                           *self._audio_input(self.dir / "audio.pcm"), "-map", "0:v", "-map", "1:a",
                           "-c:v", "copy", "-c:a", self.audio_codec, "-metadata", f"comment={VIDEO_COMMENT}",
                           "-movflags", "+faststart", dest)
-            res = subprocess.run(cmd, capture_output=True)
+            res = subprocess.run(cmd, capture_output=True, timeout=self.timeout or max(30.0, self.samples / self.audio_format[1]))
             if res.returncode:
                 raise RuntimeError(f"joining sentences failed: {res.stderr.decode(errors='replace')}")
             os.replace(dest, self.out)
