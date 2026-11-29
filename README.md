@@ -222,8 +222,27 @@ required buffer. The measured values below assume the source audio is already qu
   up to 16 bits use ALAC. Wider layouts use uncompressed 16-bit PCM for those inputs. Other types retain their
   native PCM format. Players must support the resulting audio codec and layout.
 
-Streaming is opt-in. Measurements on this branch apply to the specific encoder, device and queued-audio
-conditions recorded in the [sentence benchmark](benchmarks/sentence_stream_gate.py).
+On the M4 Pro (macOS 26, Core ML), the 36 mixed-length replies measured 1.650 pooled real-time factor
+under concurrent benchmark load. Starting immediately would have stalled in 34 replies. Waiting 10.182 s
+after the first MP4 covered all 36 measured timelines. These are finite, fully queued replies. A fixed
+buffer eventually runs out if rendering stays slower than playback on an open-ended stream.
+
+| Equal sentence duration | Extra delay covering all eight trials |
+|---|---:|
+| 1 s | 0.683 s |
+| 2 s | 1.313 s |
+| 3 s | 3.471 s |
+| 4 s | 1.165 s |
+
+Each trial used two consecutive pushes. The table rounds the longest measured delay **up** to the next
+millisecond. Compute the buffer for your own player from actual arrival times. At each arrival, subtract
+the first arrival time and the audio duration already queued before this piece. The largest positive result
+is the minimum extra startup delay for that reply.
+
+The M2 Ultra (macOS 14.6, Core ML GPU) completed short 1 s and 2 s end-to-end probes with exact audio.
+Its pooled real-time factor was 0.868 versus 0.847 on the preceding stream implementation. On M4 Pro,
+two Mona Lisa clips missed the 40 dB minimum-frame gate. Sentence streaming remains experimental.
+The benchmark supplies up to four seconds of already queued audio. [Benchmark](benchmarks/sentence_stream_gate.py)
 
 ## Which tier does this machine get?
 
