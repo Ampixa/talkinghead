@@ -305,7 +305,8 @@ class Avatar:
         stats = self._render_video(motion, n, gesture_offsets(spec, len(motion)), head_motion, out, str(audio))
         log.info("speak: %d frames, audio+motion %.1f s, render %.1f s (%.1f ms/frame loop, %s)", n, t1 - t0,
                  stats["render_s"], stats["ms_per_frame"], self.backend)
-        self.last_stats = {"frames": n, "audio_motion_s": round(t1 - t0, 2), **stats, "backend": self.backend}
+        self.last_stats = {"frames": n, "audio_motion_s": round(t1 - t0, 2), **stats, "backend": self.backend,
+                           "renderer_attempts": list(self._render.attempts)}
         return out
 
     def _audio_features(self, wav, n):

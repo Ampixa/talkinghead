@@ -414,20 +414,30 @@ class _RendererChain:
             yield "torch-cpu", functools.partial(TorchRenderer, kind, "cpu")
 
     def _advance(self):
-        try:
-            name, factory = next(self._candidates)
-        except (StopIteration, ImportError, RuntimeError, OSError) as exc:
-            failures = [f"{a['backend']}: {a.get('error', a.get('probe_error'))}" for a in self.attempts
-                        if "error" in a or "probe_error" in a]
-            raise RuntimeError(f"no usable renderer ({'; '.join(failures)}): {exc}") from exc
-        try:
-            self.active = factory()
-        except Exception as exc:
-            self._failed(name, "init", exc)
-            self._advance()
+        last_failure = None
+        while True:
+            try:
+                name, factory = next(self._candidates)
+            except (StopIteration, ImportError, RuntimeError, OSError) as exc:
+                failures = [f"{a['backend']}: {a.get('error', a.get('probe_error'))}" for a in self.attempts
+                            if "error" in a or "probe_error" in a]
+                if isinstance(exc, StopIteration) and last_failure is not None:
+                    cause = last_failure
+                else:
+                    cause = exc
+                    if last_failure is not None:
+                        cause.__context__ = last_failure
+                raise RuntimeError(f"no usable renderer ({'; '.join(failures)}): {exc}") from cause
+            try:
+                self.active = factory()
+            except Exception as exc:
+                self._failed(name, "init", exc)
+                # Keep the exception chain without retaining a half-loaded GPU engine.
+                last_failure = exc.with_traceback(None)
+                continue
+            self.backend = name
+            self.attempts.append({"backend": name, "status": "loaded"})
             return
-        self.backend = name
-        self.attempts.append({"backend": name, "status": "loaded"})
 
     def _failed(self, name, stage, exc):
         self.active = None
@@ -471,24 +481,33 @@ def device_report(seconds=2.0, renderer="realtime"):
     f_s = [rng.standard_normal((1, 32, 16, 64, 64)).astype(np.float32)] * render.batch
     kp_s = rng.uniform(-0.6, 0.6, (render.batch, 21, 3)).astype(np.float32)
     kp_d = (kp_s + rng.normal(0, 0.03, kp_s.shape)).astype(np.float32)
-    render(f_s, kp_s, kp_d)  # warm-up
-    frames, t0 = 0, time.perf_counter()
-    while time.perf_counter() - t0 < seconds:
-        render(f_s, kp_s, kp_d)
-        frames += len(kp_s)
-    ms = 1000 * (time.perf_counter() - t0) / frames
-    backend = render.backend
+    if seconds <= 0 or not np.isfinite(seconds):
+        raise ValueError("seconds must be finite and positive")
+    while True:
+        render(f_s, kp_s, kp_d)  # warm up the selected backend
+        backend = render.backend
+        frames, t0 = 0, time.perf_counter()
+        while time.perf_counter() - t0 < seconds:
+            render(f_s, kp_s, kp_d)
+            if render.backend != backend:
+                break
+            frames += len(kp_s)
+        else:
+            ms = 1000 * (time.perf_counter() - t0) / frames
+            break
     used = getattr(render.active, "kind", "realtime")
     return {"tier": "realtime" if used == "realtime" and ms <= REALTIME_MS else "offline", "backend": backend,
-            "renderer": used, "ms_per_frame": round(ms, 1), "device": _device_name(), "attempts": render.attempts}
+            "renderer": used, "ms_per_frame": round(ms, 1), "device": _device_name(backend), "attempts": render.attempts}
 
 
-def _device_name():
+def _device_name(backend):
     if platform.system() == "Darwin":
         r = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True)
         if r.returncode == 0 and r.stdout.strip():
             return r.stdout.strip()
         log.warning("sysctl failed (%s); reporting the platform name instead", r.stderr.strip())
+    if backend not in ("tensorrt", "torch-cuda", "onnx-cuda"):
+        return f"{platform.system()} {platform.machine()} ({backend})"
     try:
         torch = _torch()
         if torch.cuda.is_available():
