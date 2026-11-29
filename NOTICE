@@ -64,3 +64,9 @@ The MIT permission notice above applies.
 MediaPipe (https://github.com/google-ai-edge/mediapipe), Apache License 2.0.
 The face landmarker model (face_landmarker.task, shipped with the weights) and
 the mediapipe Python package are used for the face crop and eye state.
+
+Packaged example media
+----------------------
+
+The CC0 portraits and CC BY 4.0 Google FLEURS speech clips have separate
+credits and licence links in ampixa_talkinghead/web/examples/README.md.

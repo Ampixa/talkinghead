@@ -7,7 +7,7 @@ name = "ampixa-talkinghead"
 version = "0.1.0"
 description = "Lip-synced talking-head video from one photo and a speech clip; real time on Apple silicon."
 readme = "README.md"
-license = "Apache-2.0"
+license = "Apache-2.0 AND MIT AND CC0-1.0 AND CC-BY-4.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 dependencies = [
