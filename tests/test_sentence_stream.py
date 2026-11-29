@@ -181,3 +181,52 @@ def test_model_resampling_matches_file_path(rate):
     actual = sentence_stream._model_audio(y, rate)
     expected = librosa.resample(y, orig_sr=rate, target_sr=16000)
     np.testing.assert_array_equal(actual, expected)
+
+
+@pytest.mark.parametrize("auto", [False, True])
+def test_public_push_carries_blinks_gestures_and_relative_pose(avatar, monkeypatch, auto):
+    from ampixa_talkinghead.ops import motion_stitch
+
+    src = avatar.info["x_s_info_lst"][0]
+    src["scale"][:] = 1
+    avatar.kw.update(N_d=-1, use_d_keys=None, relative_d=True, drive_eye=True,
+                     delta_eye_arr=np.repeat(np.arange(5, dtype=np.float32)[:, None], 63, axis=1),
+                     delta_eye_open_n=4, fade_out_keys=("exp",), fade_type="d0", flag_stitching=False,
+                     overall_ctrl_info={})
+    del avatar._motion_stitch
+    avatar._stitch = None
+
+    class Renderer:
+        batch = 4
+
+        def __call__(self, app, x, y):
+            return np.zeros((len(app), 3, 8, 8), np.float32)
+
+    avatar._render = Renderer()
+    events = [{"t": .08, "type": "nod", "dur": .40, "amp": 3}]
+    if auto:
+        generated = iter([events, []])
+        monkeypatch.setattr(sentence_stream, "_prosody_gestures", lambda *a: next(generated))
+
+    blink, offsets = [], []
+    fix = motion_stitch._fix_exp_for_x_d_info_v2
+    ctrl = motion_stitch.ctrl_motion
+
+    def capture_eye(d, s, delta, *masks):
+        blink.append(delta.flat[0])
+        return fix(d, s, delta, *masks)
+
+    def capture_control(d, **kwargs):
+        offsets.append({k: v for k, v in kwargs.items() if k.startswith("delta_")})
+        return ctrl(d, **kwargs)
+
+    monkeypatch.setattr(motion_stitch, "_fix_exp_for_x_d_info_v2", capture_eye)
+    monkeypatch.setattr(motion_stitch, "ctrl_motion", capture_control)
+    with avatar.speak_stream(gestures="auto" if auto else events) as stream:
+        stream.push(bytes(6 * 640 * 2))
+        pose_at_start = stream.stitch.d0
+        stream.push(bytes(7 * 640 * 2))
+        assert stream.stitch.d0 is pose_at_start
+        assert stream.stitch.idx == 13
+    assert blink[4:9] == [0, 1, 2, 3, 4]  # seam falls between the second and third blink samples
+    assert offsets == gesture_offsets(events, 13)
