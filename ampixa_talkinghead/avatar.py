@@ -7,6 +7,7 @@ The renderer stays loaded across speak() calls. See README.md for measured paren
 or run benchmarks/rss_gate.py with a representative face and audio clip.
 """
 import gc
+import importlib.util
 import json
 import logging
 import math
@@ -146,6 +147,10 @@ class Avatar:
                 (renderer in ("auto", "realtime") and renderers.apple_silicon())):
             return "onnx"
         if renderer != "full" and os.environ.get("AMPIXA_TH_ORT_FALLBACK"):
+            if importlib.util.find_spec("tensorrt") is None:
+                # No native NVIDIA renderer can run. Avoid allocating PyTorch GPU
+                # buffers during registration ahead of a measured ORT fallback.
+                return "onnx"
             try:
                 renderers._torch()
             except (ImportError, OSError, RuntimeError) as exc:

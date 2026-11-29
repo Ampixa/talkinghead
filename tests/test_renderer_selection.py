@@ -27,10 +27,21 @@ def test_opt_in_recovers_before_registration_with_broken_torch(monkeypatch, capl
         raise OSError("missing runtime DLL")
 
     monkeypatch.setattr(renderers, "apple_silicon", lambda: False)
+    monkeypatch.setattr(onnx_renderer.importlib.util, "find_spec", lambda name: object())
     monkeypatch.setattr(renderers, "_torch", broken)
     monkeypatch.setenv("AMPIXA_TH_ORT_FALLBACK", "auto")
     assert Avatar._select_network_backend("auto", "auto") == "onnx"
     assert "missing runtime DLL" in caplog.text
+
+
+def test_absent_tensorrt_selects_onnx_networks_only_on_opt_in(monkeypatch):
+    monkeypatch.setattr(renderers, "apple_silicon", lambda: False)
+    monkeypatch.setattr(onnx_renderer.importlib.util, "find_spec", lambda name: None)
+    monkeypatch.delenv("AMPIXA_TH_ORT_FALLBACK", raising=False)
+    assert Avatar._select_network_backend("auto", "auto") == "torch"
+    monkeypatch.setenv("AMPIXA_TH_ORT_FALLBACK", "directml")
+    assert Avatar._select_network_backend("auto", "auto") == "onnx"
+    assert Avatar._select_network_backend("torch", "auto") == "torch"
 
 
 def test_device_report_times_at_least_one_batch(monkeypatch):
