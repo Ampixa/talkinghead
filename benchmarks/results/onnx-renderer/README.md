@@ -18,13 +18,16 @@ explicit CPU-only ONNX candidate.
 
 ```sh
 python benchmarks/e2e_onnx_gate.py \
-  --reference-root ../talkinghead-baseline --reference-backend onnx --reference-expect coreml \
+  --reference-root ../talkinghead-baseline --reference-revision 41fa7b667e98abe4f0e3a900c714d39d276cb240 \
+  --reference-backend onnx --reference-expect coreml \
   --candidate-renderer onnx-cpu --candidate-backend onnx --candidate-expect onnx-cpu \
   --monalisa ~/github/ditto/runs/showcase/faces/monalisa.jpg \
   --output-dir videos --output-json frames.json
 python benchmarks/syncnet_onnx_gate.py --e2e-report frames.json --video-dir videos --output sync.json \
   --python ~/github/ditto/.venv/bin/python --scorer ~/github/ditto/tools/syncnet_score.py
 ```
+
+Renderer qualification checks both Git source trees, the frozen reference commit and the actual backend of each worker. Use `--same-checkout-networks` for the original small-network comparison.
 
 On Windows the native reference uses torch small networks and TensorRT. Use `--candidate-provider-dir .ort-cuda` to
 load the CUDA wheel only in the candidate worker.

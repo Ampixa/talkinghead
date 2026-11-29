@@ -24,10 +24,9 @@ def render_worker(args):
     avatar.speak(args.audio, args.video, seed=1)
     if args.backend != avatar.network_backend:
         raise RuntimeError(f"requested small networks {args.backend}, got {avatar.network_backend}")
-    if args.expect and (avatar.backend != args.expect or any(
-        "error" in attempt for attempt in getattr(avatar._render, "attempts", ())
-    )):
-        raise RuntimeError(f"requested {args.expect}, got {avatar.backend}, attempts={getattr(avatar._render, 'attempts', [])}")
+    attempts = getattr(avatar._render, "attempts", ())
+    if any("error" in attempt for attempt in attempts) or (args.expect and avatar.backend != args.expect):
+        raise RuntimeError(f"requested {args.expect}, got {avatar.backend}, attempts={attempts}")
     print(json.dumps({"setup_s": round(setup_s, 3), "network_backend": avatar.network_backend, **avatar.last_stats}, separators=(",", ":")))
 
 
@@ -70,8 +69,30 @@ def video_psnr(reference, candidate):
     }
 
 
+def checkout_revision(root):
+    def git(*command):
+        return subprocess.check_output(["git", "-C", str(root), *command], text=True).strip()
+
+    if Path(git("rev-parse", "--show-toplevel")).resolve() != root:
+        raise ValueError(f"{root} must be the root of a Git checkout")
+    if git("status", "--porcelain", "--untracked-files=all", "--", "ampixa_talkinghead"):
+        raise ValueError(f"the renderer source under {root} differs from its Git revision")
+    return git("rev-parse", "HEAD")
+
+
 def orchestrate(args):
     root = Path(__file__).resolve().parents[1]
+    checkouts = {side: (getattr(args, side + "_root") or root).resolve(strict=True)
+                 for side in ("reference", "candidate")}
+    revisions = {}
+    if not args.same_checkout_networks:
+        if checkouts["reference"] == checkouts["candidate"]:
+            raise ValueError("renderer qualification requires separate reference and candidate checkouts")
+        revisions = {side: checkout_revision(path) for side, path in checkouts.items()}
+        if revisions["reference"] != args.reference_revision:
+            raise ValueError(f"expected reference {args.reference_revision}, found {revisions['reference']}")
+    elif checkouts["reference"] != checkouts["candidate"]:
+        raise ValueError("--same-checkout-networks requires one checkout for both workers")
     faces = {name: root / "examples/faces" / f"{name}.jpg" for name in ("face04", "face15", "face06")}
     faces["monalisa"] = args.monalisa.resolve()
     cases = {f"{name}_{clip}": (face, root / "examples/audio" / f"{clip}.wav")
@@ -84,7 +105,8 @@ def orchestrate(args):
     for name, (face, audio) in cases.items():
         if not face.is_file() or not audio.is_file():
             raise FileNotFoundError(f"missing input for {name}: face={face}, audio={audio}")
-        entry = {"face": str(face), "audio": str(audio)}
+        entry = {"face": str(face), "audio": str(audio),
+                 "comparison": "small-networks" if args.same_checkout_networks else "renderer"}
         videos = {}
         variants = (
             ("torch", args.reference_backend, args.reference_weights),
@@ -100,7 +122,7 @@ def orchestrate(args):
             if expected:
                 command.extend(["--expect", expected])
             worker_env = env.copy()
-            worker_root = (getattr(args, prefix + "_root") or root).resolve()
+            worker_root = checkouts[prefix]
             paths = [str(worker_root)]
             provider_dir = getattr(args, prefix + "_provider_dir")
             if provider_dir:
@@ -122,6 +144,7 @@ def orchestrate(args):
                 raise RuntimeError(f"{name}/{label} ({backend}) produced no worker result")
             try:
                 entry[label] = {"requested_network_backend": backend, "weights": str(weight_root) if weight_root else None,
+                                "source_revision": revisions.get(prefix),
                                 **json.loads(lines[-1])}
             except json.JSONDecodeError as exc:
                 raise RuntimeError(f"invalid worker result for {name}/{label} ({backend}): {lines[-1]!r}") from exc
@@ -146,6 +169,9 @@ def main():
     parser.add_argument("--worker", action="store_true")
     parser.add_argument("--renderer", default="auto")
     parser.add_argument("--expect")
+    parser.add_argument("--reference-revision", help="full frozen reference Git commit for renderer qualification")
+    parser.add_argument("--same-checkout-networks", action="store_true",
+                        help="compare small-network backends within one checkout; never qualifies a renderer release")
     parser.add_argument("--monalisa", type=Path, default=Path.home() / "github/ditto/runs/showcase/faces/monalisa.jpg")
     for prefix in ("reference", "candidate"):
         parser.add_argument(f"--{prefix}-root", type=Path)
@@ -170,6 +196,10 @@ def main():
     else:
         if not args.output_dir or not args.output_json:
             parser.error("comparison mode requires --output-dir and --output-json")
+        if not args.same_checkout_networks and not all((args.reference_root, args.reference_revision,
+                                                        args.reference_expect, args.candidate_expect)):
+            parser.error("renderer qualification requires --reference-root, --reference-revision, --reference-expect "
+                         "and --candidate-expect; use --same-checkout-networks for the small-network diagnostic")
         orchestrate(args)
 
 
