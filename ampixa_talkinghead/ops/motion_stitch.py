@@ -91,49 +91,42 @@ def _mix_s_d_info(
     return x_d_info
 
 
-def _set_eye_blink_idx(N, blink_n=15, open_n=-1):
-    """
-    open_n:
-        -1: no blink
-        0: random open_n
-        >0: fix open_n
-        list: loop open_n
-    """
-    OPEN_MIN = 60
-    OPEN_MAX = 100
-
-    idx = [0] * N
+def _blink_starts(blink_n, open_n, rng):
     if isinstance(open_n, int):
-        if open_n < 0:  # no blink
-            return idx
-        elif open_n > 0:  # fix open_n
-            open_ns = [open_n]
-        else:  # open_n == 0:  # random open_n, 60-100
-            open_ns = []
+        if open_n < 0:
+            return
+        gaps = [open_n] if open_n else []
     elif isinstance(open_n, list):
-        open_ns = open_n  # loop open_n
+        gaps = open_n
     else:
-        raise ValueError()
+        raise ValueError(f"invalid blink interval {open_n!r}")
+    start = gaps[0] if gaps else rng.randint(60, 100)
+    end_gap = gaps[-1] if gaps else rng.randint(60, 100)
+    i = 1
+    while True:
+        yield start, end_gap
+        start += blink_n + (gaps[i % len(gaps)] if gaps else rng.randint(60, 100))
+        i += 1
 
-    blink_idx = list(range(blink_n))
 
-    start_n = open_ns[0] if open_ns else random.randint(OPEN_MIN, OPEN_MAX)
-    end_n = open_ns[-1] if open_ns else random.randint(OPEN_MIN, OPEN_MAX)
-    max_i = N - max(end_n, blink_n)
-    cur_i = start_n
-    cur_n_i = 1
-    while cur_i < max_i:
-        idx[cur_i : cur_i + blink_n] = blink_idx
-
-        if open_ns:
-            cur_n = open_ns[cur_n_i % len(open_ns)]
-            cur_n_i += 1
-        else:
-            cur_n = random.randint(OPEN_MIN, OPEN_MAX)
-
-        cur_i = cur_i + blink_n + cur_n
-
+def _set_eye_blink_idx(N, blink_n=15, open_n=-1):
+    idx = [0] * N
+    for start, end_gap in _blink_starts(blink_n, open_n, random):
+        if start >= N - max(end_gap, blink_n):
+            break
+        idx[start:start + blink_n] = range(blink_n)
     return idx
+
+
+def _stream_blinks(blink_n, open_n, rng):
+    frame = 0
+    for start, _ in _blink_starts(blink_n, open_n, rng):
+        for _ in range(frame, start):
+            yield 0
+        yield from range(blink_n)
+        frame = start + blink_n
+    while True:
+        yield 0
 
 
 def _fix_exp_for_x_d_info(x_d_info, x_s_info, delta_eye=None, drive_eye=True):
@@ -307,6 +300,7 @@ class MotionStitch:
         d0=None,
         ch_info=None,
         overall_ctrl_info=None,
+        blink_rng=None,
     ):
         self.is_image_flag = is_image_flag
         if use_d_keys is None:
@@ -351,11 +345,13 @@ class MotionStitch:
         self.fix_exp_a2 = (1 - _a1) + _a1 * _a2
         self.fix_exp_a3 = _a2
 
+        self.stream_blinks = None
         if self.drive_eye and self.delta_eye_arr is not None:
-            N = 3000 if self.N_d == -1 else self.N_d
-            self.delta_eye_idx_list = _set_eye_blink_idx(
-                N, len(self.delta_eye_arr), self.delta_eye_open_n
-            )
+            if blink_rng is None:
+                N = 3000 if self.N_d == -1 else self.N_d
+                self.delta_eye_idx_list = _set_eye_blink_idx(N, len(self.delta_eye_arr), self.delta_eye_open_n)
+            else:
+                self.stream_blinks = _stream_blinks(len(self.delta_eye_arr), self.delta_eye_open_n, blink_rng)
 
         self.pose_s = None
         self.x_s = None
@@ -426,7 +422,8 @@ class MotionStitch:
         delta_eye = 0
         if self.drive_eye and self.delta_eye_arr is not None:
             delta_eye = self.delta_eye_arr[
-                self.delta_eye_idx_list[self.idx % len(self.delta_eye_idx_list)]
+                next(self.stream_blinks) if self.stream_blinks is not None
+                else self.delta_eye_idx_list[self.idx % len(self.delta_eye_idx_list)]
             ][None]
         x_d_info = _fix_exp_for_x_d_info_v2(
             x_d_info,

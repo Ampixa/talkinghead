@@ -12,7 +12,7 @@ GESTURES = {  # type -> (angle, oscillations): added on top of the speech-driven
 }
 
 
-def gesture_offsets(spec, n, fps=25):
+def gesture_offsets(spec, n, fps=25, *, first_frame=0):
     """list of {"t": seconds, "type": GESTURES key, "dur": seconds, "amp": degrees} ->
     per-frame {"delta_pitch"/"delta_yaw"/"delta_roll": deg}. Oscillating types (nod, shake) are sines under a Hann
     envelope; one-way types (tilt, look_*) are a Hann bump (go there and come back). Frames without gestures get {}."""
@@ -24,7 +24,7 @@ def gesture_offsets(spec, n, fps=25):
         s0, m = int(round(g["t"] * fps)), max(2, int(round(g.get("dur", 0.8) * fps)))
         amp = g.get("amp", 8.0) * (-1 if g["type"] in ("look_left", "look_up") else 1)
         for j in range(m):
-            i = s0 + j
+            i = s0 + j - first_frame
             if not 0 <= i < n:
                 continue
             u = j / (m - 1)
@@ -40,10 +40,13 @@ def auto_gestures(wav, strength=1.0, seed=0):
     every other one gets a nod (alternating keeps it from looking metronomic). Phrase end = speech followed by >= 0.3 s
     below the speech floor. Amplitudes in degrees x strength, jittered by a seeded RNG. Returns a gesture list."""
     y, sr = librosa.load(wav, sr=16000)
-    hop = sr // 25
+    return _prosody_gestures(y, strength, random.Random(seed))
+
+
+def _prosody_gestures(y, strength, rng):
+    hop = 16000 // 25
     db = librosa.amplitude_to_db(librosa.feature.rms(y=y, frame_length=2 * hop, hop_length=hop)[0], ref=np.max)
     speech = db > np.median(db) - 3
-    rng = random.Random(seed)
     out, last = [], -10.0
     peaks = [i for i in range(2, len(db) - 2) if db[i] == db[i - 2:i + 3].max() and db[i] > np.median(db) + 6]
     for k, i in enumerate(sorted(peaks, key=lambda i: -db[i])):

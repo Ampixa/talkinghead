@@ -14,6 +14,7 @@ import math
 import os
 import random
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -123,6 +124,7 @@ class Avatar:
     """
 
     def __init__(self, source, detector=None, renderer="auto", network_backend="auto"):
+        self._render_lock = threading.RLock()
         self.kw = load_defaults()
         self.detect = detector
         self.renderer_choice = renderer
@@ -282,6 +284,11 @@ class Avatar:
         return info
 
     # ---- speak ----
+    def speak_stream(self, out=None, emotion=None, head_motion=None, gestures=None, seed=1):
+        """Open a sentence stream. push() returns one self-contained, lossless-audio MP4."""
+        from .sentence_stream import SentenceStream
+        return SentenceStream(self, out, emotion, head_motion, gestures, seed)
+
     def speak(self, audio, out, emotion=None, head_motion=None, gestures=None, seed=1):
         """Render `audio` (any format librosa reads; resampled to 16 kHz) to the mp4 `out`. Returns out as a Path.
 
@@ -293,6 +300,10 @@ class Avatar:
                    "dur": seconds, "amp": degrees}.
         seed: motion sampling seed (same seed + inputs = same video).
         """
+        with self._render_lock:
+            return self._speak(audio, out, emotion, head_motion, gestures, seed)
+
+    def _speak(self, audio, out, emotion, head_motion, gestures, seed):
         if head_motion is None:
             head_motion = 1.0 if self.info["is_image_flag"] else 0.0
         out = Path(out)
@@ -306,12 +317,7 @@ class Avatar:
         _seed(seed)
         noise_rng = np.random.default_rng(seed)
         self._noise = lambda: noise_rng.standard_normal((1, 80, 265), dtype=np.float32)
-        if self._motion is None:
-            if self.network_backend == "onnx":
-                from .onnx_runtime import OneStepMotion
-                self._motion = OneStepMotion(self._onnx_networks(), lambda: self._noise())
-            else:
-                self._motion = _TorchOneStepMotion(lambda: self._noise())
+        self._ensure_motion()
         motion = self._motion_seq(feat, _emotion(emotion, self.kw["emo"]))
         t1 = time.perf_counter()
         spec = []
@@ -325,6 +331,14 @@ class Avatar:
         self.last_stats = {"frames": n, "audio_motion_s": round(t1 - t0, 2), **stats, "backend": self.backend,
                            "renderer_attempts": list(self._render.attempts)}
         return out
+
+    def _ensure_motion(self):
+        if self._motion is None:
+            if self.network_backend == "onnx":
+                from .onnx_runtime import OneStepMotion
+                self._motion = OneStepMotion(self._onnx_networks(), lambda: self._noise())
+            else:
+                self._motion = _TorchOneStepMotion(lambda: self._noise())
 
     def _audio_features(self, wav, n):
         if self.network_backend == "onnx":
@@ -347,7 +361,7 @@ class Avatar:
         with torch.no_grad():
             return self._audio(torch.from_numpy(y.astype(np.float32))[None], n)[0].float().numpy()
 
-    def _motion_seq(self, aud_feat, emo):
+    def _motion_driver(self, emo):
         kw = self.kw
         ch = ConditionHandler(use_emo=True, use_sc=True, use_eye_open=True, use_eye_ball=True, seq_frames=80)
         # ch_info (template source) is used as shipped: the accepted lip-sync numbers were measured with it
@@ -356,6 +370,10 @@ class Avatar:
         a2m.setup(ch.x_s_info_0, overlap_v2=kw["overlap_v2"], fix_kp_cond=kw["fix_kp_cond"],
                   fix_kp_cond_dim=kw["fix_kp_cond_dim"], sampling_timesteps=1, online_mode=False,
                   v_min_max_for_clip=kw["v_min_max_for_clip"], smo_k_d=kw["smo_k_d"])
+        return ch, a2m
+
+    def _motion_seq(self, aud_feat, emo):
+        ch, a2m = self._motion_driver(emo)
         cond = ch(aud_feat, 0)
         n, res = len(cond), None
         for idx in range(0, n, a2m.valid_clip_len):
@@ -366,8 +384,7 @@ class Avatar:
         res = a2m._smo(res[:, :n], 0, n)
         return a2m.cvt_fmt(res)
 
-    def _render_video(self, motion, n, gest, head_motion, out, audio):
-        kw, info = self.kw, self.info
+    def _ensure_renderer(self):
         if self._render is None:
             self._render, self.backend = renderers.create(self.renderer_choice)
         if self._stitch is None:
@@ -389,6 +406,9 @@ class Avatar:
                         return st(torch.from_numpy(kp_s), torch.from_numpy(kp_d)).numpy()
 
                 self._stitch = stitch
+
+    def _motion_stitch(self, head_motion, blink_rng=None):
+        kw, info = self.kw, self.info
         ctrl = dict(kw["overall_ctrl_info"])
         if head_motion != 1.0:
             ctrl["pose_gain"] = float(head_motion)
@@ -397,7 +417,13 @@ class Avatar:
                  delta_eye_arr=kw["delta_eye_arr"], delta_eye_open_n=kw["delta_eye_open_n"],
                  fade_out_keys=tuple(kw["fade_out_keys"]), fade_type=kw["fade_type"], flag_stitching=kw["flag_stitching"],
                  is_image_flag=info["is_image_flag"], x_s_info=info["x_s_info_lst"][0], d0=None, ch_info=kw["ch_info"],
-                 overall_ctrl_info=ctrl)
+                 overall_ctrl_info=ctrl, blink_rng=blink_rng)
+        return ms
+
+    def _render_video(self, motion, n, gest, head_motion, out, audio):
+        info = self.info
+        self._ensure_renderer()
+        ms = self._motion_stitch(head_motion)
         ms.set_Nd(n)
 
         video = out.with_name(out.stem + ".video.mp4")
