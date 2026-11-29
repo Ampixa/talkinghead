@@ -551,5 +551,53 @@
       ],
       "entries": 184
     }
+  },
+  "m4_monalisa": {
+    "method": "Diagnostic only. Replayed real registered/stitched inputs at frames 0 and 108 (seed 1, Nepali, CPU ONNX small networks), before compositing. The border is the outside one-eighth of the decoded frame on each edge.",
+    "crop": [
+      {
+        "frame": 0,
+        "decoder_units": "CPU_AND_NE",
+        "core_vs_ort": 53.25604042418557,
+        "torch_fp32_vs_ort": 89.25608994103416,
+        "core_vs_torch_fp32": 53.289647744099476,
+        "common_ort_decoder_different_warps": 69.2468036120928,
+        "common_ort_warp_different_decoders": 53.40425903808321
+      },
+      {
+        "frame": 108,
+        "decoder_units": "CPU_AND_NE",
+        "core_vs_ort": 53.223140083115794,
+        "torch_fp32_vs_ort": 86.9621739349796,
+        "core_vs_torch_fp32": 53.24443142949043,
+        "common_ort_decoder_different_warps": 67.15011710583661,
+        "common_ort_warp_different_decoders": 53.3666088472567
+      }
+    ],
+    "decoded": [
+      {
+        "frame": 0,
+        "shape": [
+          1920,
+          1288
+        ],
+        "global_db": 39.897774738582974,
+        "outer_eighth_db": 42.06399772179946,
+        "inside_db": 38.740135209194946,
+        "outer_error_share": 0.265678346157074
+      },
+      {
+        "frame": 108,
+        "shape": [
+          1920,
+          1288
+        ],
+        "global_db": 34.4186155557409,
+        "outer_eighth_db": 34.37097839572628,
+        "inside_db": 34.456031341847414,
+        "outer_error_share": 0.4423251450061798
+      }
+    ],
+    "codec": "h264_videotoolbox, 10 Mbit/s. ffprobe reported matching I-frame positions every 12 frames in both videos."
   }
 }
