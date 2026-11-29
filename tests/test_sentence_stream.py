@@ -349,15 +349,48 @@ def test_push_lock_timeout_leaves_stream_reusable(avatar, cheap_images):
             entered.set()
             release.wait(timeout=10)
 
-    with avatar.speak_stream(timeout=1) as stream:
+    with avatar.speak_stream(timeout=10) as stream:
+        stream.push(bytes(1280))
+        stream.timeout = 0.1
         worker = threading.Thread(target=hold)
         worker.start()
         try:
             assert entered.wait(timeout=2)
             with pytest.raises(TimeoutError, match="render lock"):
                 stream.push(bytes(1280))
-            assert stream.samples == 0 and not stream.closed
+            assert stream.samples == 640 and not stream.closed
         finally:
             release.set()
             worker.join(timeout=2)
+        stream.timeout = 10
         assert stream.push(bytes(1280)).frame_count == 1
+
+
+def test_warm_avatar_reuses_and_releases_idle_compositor(avatar, cheap_images):
+    with avatar.speak_stream() as first:
+        piece = first.push(bytes(2560))
+        writer = first.writer
+    with avatar.speak_stream() as second:
+        repeat = second.push(bytes(2560))
+        assert second.writer is writer
+    assert piece.mp4 == repeat.mp4
+    avatar.close_stream_worker()
+    assert writer.proc.poll() is not None
+    avatar.close_stream_worker()
+
+
+def test_reset_failure_preserves_existing_join(avatar, cheap_images, tmp_path, monkeypatch):
+    out = tmp_path / "existing.mp4"
+    out.write_bytes(b"original")
+    stream = avatar.speak_stream(out)
+    stream.push(bytes(1280))
+    proc = stream.writer.proc
+
+    def failed_reset():
+        raise TimeoutError("reset timed out")
+
+    monkeypatch.setattr(stream.writer, "reset", failed_reset)
+    with pytest.raises(TimeoutError, match="reset timed out"):
+        stream.end()
+    assert stream.closed and proc.poll() is not None
+    assert out.read_bytes() == b"original"

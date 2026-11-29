@@ -119,6 +119,12 @@ def main():
         encoder_type = SentenceEncoder
     try:
         while (command := pickle.load(stream)) is not None:
+            if command == "reset":
+                if encoder is not None:
+                    encoder.close()
+                encoder = last = None
+                print("ready", flush=True)
+                continue
             size, settings = command
             if encoder is None:
                 encoder = encoder_type(*size, settings[-2])

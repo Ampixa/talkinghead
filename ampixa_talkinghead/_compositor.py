@@ -176,7 +176,7 @@ class Compositor:
                 while True:
                     job = self.jobs.get()
                     pickle.dump(job, pipe, protocol=pickle.HIGHEST_PROTOCOL)
-                    if job == "finish":
+                    if job in ("finish", "reset"):
                         pipe.flush()  # parent is waiting for the MP4 acknowledgement
                     if job is None:
                         break
@@ -226,15 +226,23 @@ class Compositor:
     def hold_frame(self):
         self._put("hold")
 
-    def finish_segment(self):
-        self._put("finish")
+    def _reply(self):
         try:
             reply = self.replies.get(timeout=self._remaining())
         except queue.Empty as exc:
             raise TimeoutError("sentence compositor timed out finishing the MP4") from exc
         if not reply:
             raise RuntimeError(f"sentence compositor exited before completing MP4 (exit {self.proc.poll()})") from self.error
-        return float(reply)
+        return reply
+
+    def finish_segment(self):
+        self._put("finish")
+        return float(self._reply())
+
+    def reset(self):
+        self._put("reset")
+        if self._reply() != b"ready\n":
+            raise RuntimeError("sentence compositor did not reset the encoder")
 
     def abort(self):
         # The sentence encoder lives inside this process. Killing it also wakes

@@ -327,13 +327,19 @@ class SentenceStream:
                 n = total - self.frames
                 path = self.dir / f"{self.pieces}.mp4"
                 if self.writer is None:
-                    info = self.avatar.info
-                    sources = [(info["img_rgb_lst"][0], info["M_c2o_lst"][0])] if info["is_image_flag"] else []
-                    decoder = None
-                    if self.decoder_worker:
-                        render = self.avatar._render
-                        decoder = (render.decoder.proxy.get_compiled_model_path(), render.decoder_units)
-                    self.writer = Compositor(None, (sources, decoder), sentences=True)
+                    idle = getattr(self.avatar, "_idle_sentence_worker", None)
+                    if idle is None:
+                        info = self.avatar.info
+                        sources = [(info["img_rgb_lst"][0], info["M_c2o_lst"][0])] if info["is_image_flag"] else []
+                        decoder = None
+                        if self.decoder_worker:
+                            render = self.avatar._render
+                            decoder = (render.decoder.proxy.get_compiled_model_path(), render.decoder_units)
+                        self.writer = Compositor(None, (sources, decoder), sentences=True)
+                    else:
+                        self.writer, idle_finalizer = idle
+                        self.avatar._idle_sentence_worker = None
+                        idle_finalizer.detach()
                     self._abort_writer = weakref.finalize(self, self.writer.abort)
                 deadline = entered + (self.timeout or max(30.0, 5.0 * len(pcm) / rate))
                 self.writer.start_segment(self._segment_settings(path, pcm), deadline)
@@ -369,11 +375,20 @@ class SentenceStream:
                 if not self.samples:
                     raise ValueError("cannot end an empty sentence stream")
                 self.writer.deadline = time.monotonic() + (self.timeout or 30.0)
-                self.writer.close()
-                self._abort_writer.detach()
-                self.writer = None
+                cache_worker = getattr(self.avatar, "_idle_sentence_worker", None) is None
+                if cache_worker:
+                    # Keep at most one warm process per avatar. Reset H.264 rate
+                    # control and held frames so a new reply is deterministic.
+                    self.writer.reset()
+                else:
+                    self.writer.close()
                 if self.out is not None:
                     self._join()
+                if cache_worker:
+                    finalizer = weakref.finalize(self.avatar, self.writer.abort)
+                    self.avatar._idle_sentence_worker = (self.writer, finalizer)
+                self._abort_writer.detach()
+                self.writer = None
                 return self.out
             finally:
                 self.close()

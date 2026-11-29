@@ -290,6 +290,15 @@ class Avatar:
         from .sentence_stream import SentenceStream
         return SentenceStream(self, out, emotion, head_motion, gestures, seed, timeout)
 
+    def close_stream_worker(self):
+        """Release the idle sentence worker of a warm avatar. Active streams own their workers."""
+        with self._render_lock:
+            idle = getattr(self, "_idle_sentence_worker", None)
+            if idle is not None:
+                self._idle_sentence_worker = None
+                _, finalizer = idle
+                finalizer()
+
     def speak(self, audio, out, emotion=None, head_motion=None, gestures=None, seed=1):
         """Render `audio` (any format librosa reads; resampled to 16 kHz) to the mp4 `out`. Returns out as a Path.
 
