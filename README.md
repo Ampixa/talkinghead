@@ -20,13 +20,13 @@ uv installs the CLI in its own Python 3.11 environment. Run these commands from 
 uv tool install --python 3.11 "git+https://github.com/Ampixa/talkinghead.git@install-ux"
 ```
 
-**Windows CPU, PowerShell** (offline rendering)
+**Windows CPU tool install, PowerShell (experimental)**. CPU rendering passed in a fresh venv. A separate tool render hit a file lock while the laptop was low on memory.
 
 ```powershell
 uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@install-ux"
 ```
 
-**Windows NVIDIA, PowerShell** (RTX 3050 Ti laptop, driver 610.62)
+**Windows NVIDIA, PowerShell (experimental first-time engine build)**. TensorRT rendering passed with cached engines on an RTX 3050 Ti laptop (driver 610.62). A cold engine build ran out of memory on the shared laptop.
 
 ```powershell
 uv tool install --python 3.11 --torch-backend cu121 "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git@install-ux"
