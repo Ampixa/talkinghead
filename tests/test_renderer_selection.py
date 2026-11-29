@@ -51,3 +51,24 @@ def test_bad_output_disqualifies_fast_provider(monkeypatch):
     attempts = []
     assert onnx_renderer.ranked(["cuda", "cpu"], attempts) == ["cpu"]
     assert "minimum 40 dB" in attempts[-1]["probe_error"]
+
+
+def test_opt_in_fallback_preserves_native_priority(monkeypatch):
+    class Cpu:
+        batch = 1
+
+    class Native:
+        batch = 4
+
+        def __init__(self):
+            raise OSError("native engine could not load")
+
+    monkeypatch.setenv("AMPIXA_TH_ORT_FALLBACK", "cpu")
+    monkeypatch.setattr(renderers, "apple_silicon", lambda: False)
+    monkeypatch.setattr(renderers, "torch_device", lambda: "cuda")
+    monkeypatch.setattr(renderers, "TensorRTRenderer", Native)
+    monkeypatch.setattr(onnx_renderer, "OnnxRenderer", lambda name: Cpu())
+    chain, name = renderers.create("auto")
+    assert name == "onnx-cpu"
+    assert [(entry["backend"], entry.get("stage")) for entry in chain.attempts] == [
+        ("tensorrt", "init"), ("onnx-cpu", None)]
