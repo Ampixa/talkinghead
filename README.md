@@ -12,24 +12,24 @@ paintings are public domain; photos: Wikimedia Commons and Alisha Rai (credits i
 ## Install and render a demo
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git, then run the command for your machine.
-uv installs the CLI in its own Python 3.11 environment. Run these commands from any folder.
+These commands pin the reviewed source revision and install the CLI in its own Python 3.11 environment. Run these commands from any folder.
 
 **Apple silicon, macOS 14 or newer**
 
 ```sh
-uv tool install --python 3.11 "git+https://github.com/Ampixa/talkinghead.git@install-ux"
+uv tool install --python 3.11 "git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"
 ```
 
 **Windows CPU tool install, PowerShell (experimental)**. CPU rendering passed in a fresh venv. A separate tool render hit a file lock while the laptop was low on memory.
 
 ```powershell
-uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@install-ux"
+uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"
 ```
 
 **Windows NVIDIA, PowerShell (experimental first-time engine build)**. TensorRT rendering passed with cached engines on an RTX 3050 Ti laptop (driver 610.62). A cold engine build ran out of memory on the shared laptop.
 
 ```powershell
-uv tool install --python 3.11 --torch-backend cu121 "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git@install-ux"
+uv tool install --python 3.11 --torch-backend cu121 "ampixa-talkinghead[tensorrt] @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"
 ```
 
 **Render the bundled example**, then try your own files. First use downloads the model files for your backend
@@ -42,10 +42,10 @@ talkinghead photo.jpg speech.wav -o out.mp4
 
 If your shell cannot find `talkinghead`, run `uv tool update-shell` and reopen the terminal.
 On Apple silicon with pipx and Python 3.11 installed, use
-`pipx install --python python3.11 "git+https://github.com/Ampixa/talkinghead.git@install-ux"`.
+`pipx install --python python3.11 "git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"`.
 
 **Linux CPU (experimental).** Opt in with
-`uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@install-ux"`.
+`uv tool install --python 3.11 --torch-backend cpu "ampixa-talkinghead[torch] @ git+https://github.com/Ampixa/talkinghead.git@887c7fc0581cd58ec68ab5f3951722befa861109"`.
 The Ubuntu machine was busy during install validation.
 
 The bundled example rendered on an M4 Pro (macOS 26.5.2), an M2 Ultra (macOS 14.6), and a Windows Ryzen 5 5600H
