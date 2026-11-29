@@ -102,13 +102,47 @@ def evaluate(avatar, audio, case, args):
         changes = np.linalg.norm(np.diff(trace, axis=0), axis=1)
         metrics[name] = dict(p95=float(np.percentile(np.delete(changes, seams), 95)),
                              seams=changes[seams].tolist())
-    return dict(case=case, rate=rate, cuts=cuts, setup=setup, finalize=finalize, pcm_sha256=digest, metrics=metrics, pieces=pieces)
+    buffer = playback_buffer([p["playable"] for p in pieces], [p["duration"] for p in pieces])
+    return dict(case=case, rate=rate, cuts=cuts, setup=setup, finalize=finalize, pcm_sha256=digest,
+                metrics=metrics, pieces=pieces, buffer=buffer)
+
+
+def playback_buffer(pushes, durations):
+    """Minimum extra delay after the first playable MP4, for sequential ready inputs."""
+    render_time = audio_time = buffer = 0.0
+    for push, previous_audio in zip(pushes[1:], durations[:-1]):
+        render_time += push
+        audio_time += previous_audio
+        buffer = max(buffer, render_time - audio_time)
+    return buffer
+
+
+def duration_probes(avatar, face, audio, directory):
+    rate, pcm = wavfile.read(audio)
+    for seconds in (1, 2, 3, 4):
+        segment = (pcm[:seconds * rate], rate)
+        path = directory / "timing.mp4"
+        started = time.perf_counter()
+        with avatar.speak_stream(path, seed=1) as stream:
+            created = time.perf_counter()
+            first = stream.push(segment, next_segment=segment)
+            ready = time.perf_counter()
+            stream.push(segment, final=True)
+            second = time.perf_counter()
+        done = time.perf_counter()
+        path.unlink()
+        yield dict(face=face, seconds=seconds, first_frame=created-started+first.first_frame_s,
+                   playable=ready-started, second=second-ready, finalize=done-second,
+                   rtf=(done-started)/(2*seconds),
+                   buffer=playback_buffer([ready-started, second-ready], [seconds, seconds]))
 
 
 def main():
     p = argparse.ArgumentParser()
     for name in ("kokoro", "monalisa", "media", "traces", "report"):
         p.add_argument("--"+name, type=Path, required=True)
+    p.add_argument("--duration-probes", action="store_true",
+                   help="use two equal sentences of 1, 2, 3 and 4 seconds on each warm avatar")
     args = p.parse_args()
     args.traces.mkdir(parents=True, exist_ok=True)
     args.media.mkdir(parents=True, exist_ok=True)
@@ -120,6 +154,10 @@ def main():
             warm_rate, warm_pcm = wavfile.read(root / "audio" / "english_female_1.wav")
             with avatar.speak_stream() as warm:
                 warm.push((warm_pcm[:warm_rate], warm_rate))
+            if args.duration_probes:
+                for row in duration_probes(avatar, face.stem, root / "audio" / "english_female_1.wav", args.media):
+                    print(json.dumps(row), file=out)
+                continue
             for audio in [*sorted((root/"audio").glob("*.wav")), args.kokoro]:
                 row = evaluate(avatar, audio, f"{face.stem}_{audio.stem}", args)
                 print(json.dumps(row), file=out)
