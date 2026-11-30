@@ -441,3 +441,17 @@ def test_piece_decode_matches_continuous_video_across_nonkeyframe_cuts(avatar, m
     joined = decode(out)
     np.testing.assert_array_equal(joined, visible)
     assert not np.array_equal(joined[0], joined[1])
+
+
+def test_neural_engine_decoder_overlap_sees_through_renderer_chain(avatar):
+    from ampixa_talkinghead.renderers import CoreMLRenderer, _RendererChain
+    native = CoreMLRenderer.__new__(CoreMLRenderer)
+    native.decoder_units = "CPU_AND_NE"
+    chain = _RendererChain.__new__(_RendererChain)
+    chain.active = native
+    avatar._render = chain
+    stream = avatar.speak_stream()
+    try:
+        assert stream.decoder_worker
+    finally:
+        stream.close()

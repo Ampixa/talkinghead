@@ -232,7 +232,8 @@ class SentenceStream:
             self.motion = _SentenceMotion(avatar, emotion, seed)
             avatar._ensure_renderer()
             render = getattr(avatar, "_render", None)
-            self.decoder_worker = (isinstance(render, CoreMLRenderer) and render.decoder_units == "CPU_AND_NE"
+            native = getattr(render, "active", render)  # renderers.create() wraps the backend in a fallback chain
+            self.decoder_worker = (isinstance(native, CoreMLRenderer) and native.decoder_units == "CPU_AND_NE"
                                    and avatar.info["is_image_flag"])
             gain = float(avatar.info["is_image_flag"]) if head_motion is None else float(head_motion)
             self.stitch = avatar._motion_stitch(gain, random.Random(seed))
