@@ -9,6 +9,13 @@ Turn one photo and a speech clip into a lip-synced talking-head video. English a
 paintings are public domain; photos: Wikimedia Commons and Alisha Rai (credits in <a href="https://github.com/Ampixa/talkinghead/blob/main/examples/ATTRIBUTION.md">examples/ATTRIBUTION.md</a>; videos from CC BY-SA photos are CC BY-SA)</sub></p>
 
 
+## What's faster in this release
+
+- **Windows GPUs without TensorRT (DirectX 12):** the new ONNX Runtime renderer runs on the GPU through DirectML.
+  An RTX 3050 Ti laptop rendered at 113–123 ms/frame, against 1.8–2.0 s/frame on its CPU, and every frame stayed
+  above 40 dB against the reference. Setup is in [ONNX Runtime renderers](#trying-an-onnx-runtime-renderer).
+- **Apple silicon and NVIDIA with TensorRT:** unchanged; they stay first where they work.
+
 ## Install and render a demo
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Git, then run the command for your machine.
