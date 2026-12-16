@@ -88,6 +88,29 @@ avatar.speak("speech.wav", "out2.mp4", emotion="happy", head_motion=1.2, gesture
 - **Small**: the real-time model set is a 172.9 MB download (Core ML) or 168 MB (ONNX for TensorRT); the full-quality set is 248 MB.
 - **Lip sync close to the original Ditto, not equal to it**: see [Measured](#measured) for what was measured on which build.
 
+## Silent clips for chat avatars
+
+Generate these once from the same closed-mouth photo you use for speech:
+
+```python
+avatar.blink("blink.mp4", duration=4.0)  # occasional blinks, otherwise still
+avatar.idle("idle.mp4", duration=6.0)    # blinks plus gentle head drift
+```
+
+Both methods return the output `Path`. They take no audio and produce a 25 fps MP4 with no audio track. Clips
+start and end at the photo's pose for looping. `duration` defaults to 4 seconds, must be at least 1 second, and is
+rounded up to a whole frame. Pass `seed=` to vary the blink timing. These modes support photos only and don't load
+or run the speech models.
+
+```bash
+talkinghead portrait.jpg --mode blink -o blink.mp4
+talkinghead portrait.jpg --mode idle --duration 6 -o idle.mp4
+```
+
+In your chat UI, loop the silent clip while waiting (for example, `<video autoplay muted loop playsinline>`),
+play the speech clip when it is ready, then resume the silent loop when speech ends. Switching clips is handled by
+your player; the generated silent clip does not blend into or out of speech.
+
 ## Local web app
 
 ```bash
@@ -159,7 +182,7 @@ HuBERT, LMDM and stitching with ONNX Runtime while the renderer uses Core ML, so
   `look_left`, `look_right`, `look_up`; `t` and `dur` in seconds, `amp` in degrees).
 - `seed`: the same seed and inputs give the same video.
 
-`avatar.last_stats` holds the timings of the last `speak()` call.
+`avatar.last_stats` holds the timings of the last `speak()`, `blink()`, or `idle()` call.
 
 ## Which tier does this machine get?
 
@@ -384,7 +407,7 @@ emotion-capable motion model and real-time renderer shipped after missing their 
 This makes a photo of a person appear to say words they never said. Only animate photos you have the right to use,
 of people who agree to it, or public-domain artworks. Don't use it to deceive, impersonate, harass or defraud.
 
-Every video written by `speak()` carries the MP4 metadata tag
+Every video written by `speak()`, `blink()`, or `idle()` carries the MP4 metadata tag
 `comment=AI-generated video (ampixa talkinghead, ...)`. That tag is easy to strip; it is a label, not a watermark.
 There is no visible or invisible watermark. If you publish a video, say that it is AI-generated.
 

@@ -4,6 +4,8 @@ import numpy as np
 from scipy.special import softmax
 
 
+EYE_KEYPOINTS = (11, 13, 15, 16, 18)
+
 
 """
 # __call__
@@ -137,18 +139,17 @@ def _set_eye_blink_idx(N, blink_n=15, open_n=-1):
 
 
 def _fix_exp_for_x_d_info(x_d_info, x_s_info, delta_eye=None, drive_eye=True):
-    _eye = [11, 13, 15, 16, 18]
     _lip = [6, 12, 14, 17, 19, 20]
     alpha = np.zeros((21, 3), dtype=x_d_info["exp"].dtype)
     alpha[_lip] = 1
     if delta_eye is None and drive_eye:  # use d eye
-        alpha[_eye] = 1
+        alpha[EYE_KEYPOINTS, :] = 1
     alpha = alpha.reshape(1, -1)
     x_d_info["exp"] = x_d_info["exp"] * alpha + x_s_info["exp"] * (1 - alpha)
 
     if delta_eye is not None and drive_eye:
         alpha = np.zeros((21, 3), dtype=x_d_info["exp"].dtype)
-        alpha[_eye] = 1
+        alpha[EYE_KEYPOINTS, :] = 1
         alpha = alpha.reshape(1, -1)
         x_d_info["exp"] = (delta_eye + x_s_info["exp"]) * alpha + x_d_info["exp"] * (
             1 - alpha
@@ -333,17 +334,16 @@ class MotionStitch:
         self.fade_type = fade_type
         self.flag_stitching = flag_stitching
 
-        _eye = [11, 13, 15, 16, 18]
         _lip = [6, 12, 14, 17, 19, 20]
         _a1 = np.zeros((21, 3), dtype=np.float32)
         _a1[_lip] = 1
         _a2 = 0
         if self.drive_eye:
             if self.delta_eye_arr is None:
-                _a1[_eye] = 1
+                _a1[EYE_KEYPOINTS, :] = 1
             else:
                 _a2 = np.zeros((21, 3), dtype=np.float32)
-                _a2[_eye] = 1
+                _a2[EYE_KEYPOINTS, :] = 1
                 _a2 = _a2.reshape(1, -1)
         _a1 = _a1.reshape(1, -1)
 
