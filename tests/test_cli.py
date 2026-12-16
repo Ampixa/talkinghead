@@ -23,6 +23,37 @@ def test_example_uses_packaged_inputs(tmp_path, monkeypatch):
     assert Path("demo.mp4").read_bytes() == b"completed"
 
 
+@pytest.mark.parametrize("mode", ["blink", "idle"])
+def test_silent_mode_uses_photo_without_audio(mode, tmp_path, monkeypatch):
+    class Avatar:
+        last_stats = {"frames": 50, "backend": "test", "ms_per_frame": 1}
+
+        def __init__(self, photo):
+            assert photo.name == "face15.jpg" and photo.is_file()
+
+    def render(self, out, *, duration):
+        assert duration == 2
+        out.write_bytes(b"silent")
+        return out
+
+    monkeypatch.setattr(Avatar, mode, render, raising=False)
+    monkeypatch.setattr(ampixa_talkinghead, "Avatar", Avatar)
+    out = tmp_path / "silent.mp4"
+    assert main(["--example", "--mode", mode, "--duration", "2", "-o", str(out)]) == 0
+    assert out.read_bytes() == b"silent"
+
+
+@pytest.mark.parametrize("args", [
+    ["photo.jpg", "voice.wav", "--mode", "blink"],
+    ["--example", "--mode", "idle", "--duration", "nan"],
+    ["--example", "--duration", "2"],
+])
+def test_cli_rejects_conflicting_mode_options(args):
+    with pytest.raises(SystemExit) as error:
+        main(args)
+    assert error.value.code == 2
+
+
 def test_render_failure_preserves_existing_output(tmp_path, monkeypatch):
     class Avatar:
         def __init__(self, photo):

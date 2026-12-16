@@ -2,8 +2,9 @@
 
 Pipeline per speak(): audio features (HuBERT student) -> motion (one-step motion model) -> render (see renderers.py)
 -> paste-back + H.264 in a child process (_compositor.py) -> mux the audio.
+Blink and idle clips use procedural keypoints instead of audio features and speech motion.
 
-The renderer stays loaded across speak() calls. See README.md for measured parent and process-tree RSS,
+The renderer stays loaded across calls. See README.md for measured parent and process-tree RSS,
 or run benchmarks/rss_gate.py with a representative face and audio clip.
 """
 import gc
@@ -16,6 +17,7 @@ import random
 import subprocess
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import cv2
 import imageio
@@ -24,6 +26,7 @@ import librosa
 import numpy as np
 
 from . import renderers, weights
+from ._ambient import ambient_keypoints
 from ._compositor import Compositor
 from .detector import FaceLandmarks
 from .gestures import auto_gestures, gesture_offsets
@@ -113,7 +116,7 @@ class _TorchOneStepMotion:
 
 
 class Avatar:
-    """Avatar(source) registers the face once; speak(wav, out_mp4) renders a lip-synced video.
+    """Register a face once, then render speech with speak() or silent photo loops with blink() and idle().
 
     source: a photo (~1-3 s setup), or a video (EXPERIMENTAL "dubbing": the video's own head motion is kept, mouth and expression
     follow the new audio; setup ~0.56 s per frame on M4 Pro; source frames are mirrored back and forth to cover the audio).
@@ -319,10 +322,43 @@ class Avatar:
             spec = auto_gestures(str(audio), 1.0, seed=seed)
         elif gestures:
             spec = list(gestures)
-        stats = self._render_video(motion, n, gesture_offsets(spec, len(motion)), head_motion, out, str(audio))
+        gest = gesture_offsets(spec, len(motion))
+        ms = self._speech_stitch(n, head_motion)
+
+        def keypoints(i, src):
+            return ms(self.info["x_s_info_lst"][src], motion[i], **gest[i])
+
+        stats = self._render_video(len(motion), keypoints, out, str(audio))
         log.info("speak: %d frames, audio+motion %.1f s, render %.1f s (%.1f ms/frame loop, %s)", n, t1 - t0,
                  stats["render_s"], stats["ms_per_frame"], self.backend)
         self.last_stats = {"frames": n, "audio_motion_s": round(t1 - t0, 2), **stats, "backend": self.backend,
+                           "renderer_attempts": list(self._render.attempts)}
+        return out
+
+    def blink(self, out, duration=4.0, *, seed=1):
+        """Render a silent, loopable MP4 from a photo: blink without moving the head or mouth.
+
+        Duration is in seconds (at least 1); returns the output Path. Seed controls blink timing.
+        """
+        return self._ambient(out, duration, seed, idle=False)
+
+    def idle(self, out, duration=4.0, *, seed=1):
+        """Like blink(), with gentle head motion that settles back to the source pose at the loop boundary."""
+        return self._ambient(out, duration, seed, idle=True)
+
+    def _ambient(self, out, duration, seed, *, idle):
+        if not self.info["is_image_flag"]:
+            raise ValueError("blink() and idle() require a photo source")
+        if not math.isfinite(duration) or duration < 1.0:
+            raise ValueError("duration must be a finite number of seconds, at least 1")
+        out = Path(out)
+        if out.suffix.lower() != ".mp4":
+            raise ValueError("use an .mp4 output filename")
+        n = math.ceil(duration * FPS)
+        frame = ambient_keypoints(self.info["x_s_info_lst"][0], self.kw["delta_eye_arr"], n, FPS, seed, idle=idle)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        stats = self._render_video(n, lambda i, src: frame(i), out)
+        self.last_stats = {"frames": n, "audio_motion_s": 0.0, **stats, "backend": self.backend,
                            "renderer_attempts": list(self._render.attempts)}
         return out
 
@@ -366,10 +402,8 @@ class Avatar:
         res = a2m._smo(res[:, :n], 0, n)
         return a2m.cvt_fmt(res)
 
-    def _render_video(self, motion, n, gest, head_motion, out, audio):
+    def _speech_stitch(self, n, head_motion):
         kw, info = self.kw, self.info
-        if self._render is None:
-            self._render, self.backend = renderers.create(self.renderer_choice)
         if self._stitch is None:
             if self.network_backend == "onnx":
                 self._stitch = self._onnx_networks().stitch
@@ -399,8 +433,30 @@ class Avatar:
                  is_image_flag=info["is_image_flag"], x_s_info=info["x_s_info_lst"][0], d0=None, ch_info=kw["ch_info"],
                  overall_ctrl_info=ctrl)
         ms.set_Nd(n)
+        return ms
 
-        video = out.with_name(out.stem + ".video.mp4")
+    def _render_video(self, n, keypoints, out, audio=None):
+        if self._render is None:
+            self._render, self.backend = renderers.create(self.renderer_choice)
+        with TemporaryDirectory(dir=out.parent) as temp:
+            video, output = Path(temp) / "video.mp4", Path(temp) / "output.mp4"
+            stats = self._composite_video(n, keypoints, video)
+            cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-i", str(video)]
+            if audio is not None:
+                cmd += ["-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac"]
+            else:
+                cmd += ["-map", "0:v", "-movflags", "+faststart"]
+            cmd += ["-c:v", "copy", "-metadata",
+                    "comment=AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)", str(output)]
+            try:
+                subprocess.run(cmd, check=True, capture_output=True, text=True)
+            except subprocess.CalledProcessError as e:
+                raise RuntimeError(f"ffmpeg mux failed: {e.stderr.strip()}") from e
+            output.replace(out)
+        return stats
+
+    def _composite_video(self, n, keypoints, video):
+        info = self.info
         photo = info["is_image_flag"]
         comp = Compositor(video, [(info["img_rgb_lst"][0], info["M_c2o_lst"][0])] if photo else [])
         render, n_src = self._render, len(info["x_s_info_lst"])
@@ -408,10 +464,10 @@ class Avatar:
         t0 = time.perf_counter()
         try:
             batch = render.batch
-            for first in range(0, len(motion), batch):
-                ids = range(first, min(first + batch, len(motion)))
-                kp = [ms(info["x_s_info_lst"][_mirror_index(i, n_src)], motion[i], **gest[i]) for i in ids]
+            for first in range(0, n, batch):
+                ids = range(first, min(first + batch, n))
                 src = [_mirror_index(i, n_src) for i in ids]
+                kp = [keypoints(i, k) for i, k in zip(ids, src)]
                 # photo: the same fp32 object every batch, so renderers keep it on the device; video: fp16 -> fp32 per frame
                 f_s = [f_s_lst[0]] * len(src) if photo else [f_s_lst[k].astype(np.float32) for k in src]
                 imgs = render(f_s, np.concatenate([k[0] for k in kp]).astype(np.float32),
@@ -428,19 +484,5 @@ class Avatar:
                 comp.abort()
             except OSError:
                 log.exception("could not finish cleaning up the failed compositor")
-            try:
-                video.unlink(missing_ok=True)
-            except OSError:
-                log.exception("could not remove incomplete compositor output %s", video)
             raise
-        render_s = time.perf_counter() - t0
-        try:
-            subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error", "-y", "-i", str(video), "-i", audio,
-                            "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
-                            "-metadata", "comment=AI-generated video (ampixa talkinghead, github.com/Ampixa/talkinghead)", str(out)],
-                           check=True, capture_output=True, text=True)
-        except subprocess.CalledProcessError as e:
-            raise RuntimeError(f"ffmpeg mux failed: {e.stderr.strip()}") from e
-        finally:
-            video.unlink(missing_ok=True)
-        return {"render_s": round(render_s, 2), "ms_per_frame": round(1000 * loop_s / len(motion), 1)}
+        return {"render_s": round(time.perf_counter() - t0, 2), "ms_per_frame": round(1000 * loop_s / n, 1)}
